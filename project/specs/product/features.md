@@ -20,10 +20,6 @@ Each feature is a folder in `specs/`. Shared logic used by several features live
 | `compare` | Compare two scenarios |
 | `export` | Export data and reports |
 
-## Notes
-- `export` is built together with each feature, not as a separate step.
-- `future-district` and `data-sync` share the same functions for adding buildings and roads.
-
 ## Out of scope
 - 112 call handling.
 - Hospital bed availability.
