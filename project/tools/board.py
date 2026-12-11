@@ -1,0 +1,121 @@
+"""Build the board page from board/tasks and board/questions.
+
+Usage: python tools/board.py [out_dir]   (default: board/_site)
+"""
+import html
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BOARD = ROOT / "board"
+STATUSES = ["blocked", "building", "review", "todo", "done"]
+
+
+def read(path):
+    text = path.read_text(encoding="utf-8")
+    m = re.match(r"---\n(.*?)\n---\n?(.*)", text, re.S)
+    if not m:
+        return {}, text.strip()
+    meta = {}
+    for line in m.group(1).splitlines():
+        if ":" in line:
+            k, v = line.split(":", 1)
+            meta[k.strip()] = v.split("#", 1)[0].strip()
+    return meta, m.group(2).strip()
+
+
+def esc(s):
+    return html.escape(s or "")
+
+
+def main():
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD / "_site"
+    tasks = [read(p) for p in sorted((BOARD / "tasks").glob("*.md"))]
+    questions = [read(p) for p in sorted((BOARD / "questions").glob("*.md"),
+                                         key=lambda p: int(re.sub(r"\D", "", p.stem.split("-")[0]) or 0))]
+    open_q = [q for q in questions if q[0].get("status") != "answered"]
+    done_q = [q for q in questions if q[0].get("status") == "answered"]
+
+    total = len(tasks)
+    done = sum(1 for m, _ in tasks if m.get("status") == "done")
+
+    # progress per feature (first folder of the spec id)
+    feats = {}
+    for m, _ in tasks:
+        f = m.get("spec", "?").split("/")[0]
+        feats.setdefault(f, [0, 0])
+        feats[f][1] += 1
+        if m.get("status") == "done":
+            feats[f][0] += 1
+
+    def qblock(m, body):
+        return (f'<div class="q"><div class="qh"><span class="mono">{esc(m.get("id"))}</span>'
+                f'<span class="sub">blocks {esc(m.get("blocks"))} · asked {esc(m.get("asked"))}</span></div>'
+                f'<pre>{esc(body)}</pre>'
+                + (f'<div class="ans"><span class="cap">Answer</span> {esc(m.get("answer"))}</div>' if m.get("answer") else "")
+                + "</div>")
+
+    cols = []
+    for s in STATUSES:
+        items = [(m, b) for m, b in tasks if m.get("status", "todo") == s]
+        rows = "".join(
+            f'<div class="t"><div class="mono">{esc(m.get("spec"))}</div>'
+            f'<div class="sub">{esc(m.get("owner") or "unassigned")} · {esc(m.get("updated"))}</div>'
+            + (f'<div class="note">{esc(b)}</div>' if b else "") + "</div>"
+            for m, b in items)
+        cols.append(f'<section class="col {s}"><div class="ch"><span class="cap">{s}</span>'
+                    f'<span class="num sub">{len(items)}</span></div><div class="list">{rows}</div></section>')
+
+    feat_rows = "".join(
+        f'<div class="fr"><span>{esc(f)}</span><span class="bar"><i style="width:{100 * d / n:.0f}%"></i></span>'
+        f'<span class="num">{d}/{n}</span></div>' for f, (d, n) in sorted(feats.items()))
+
+    page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Board</title><style>
+:root{{--bg:#FAF9F7;--surface:#FFF;--border:#E6E2DC;--muted:#6B655C;--text:#24211D;--accent:#4A55A2;--warn:#A86B0C;--err:#A8322D;--ok:#2F7A4F}}
+*{{box-sizing:border-box;margin:0;padding:0}}
+body{{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px;padding:28px 32px}}
+.mono{{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px}}
+.num{{font-variant-numeric:tabular-nums}} .sub{{color:var(--muted)}}
+.cap{{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}}
+header{{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:22px}}
+header h1{{font-size:18px;font-weight:600}} header .r{{margin-left:auto;text-align:right}}
+.big{{font-size:28px;font-weight:600}}
+h2{{margin:0 0 10px}}
+.qs{{margin-bottom:26px}}
+.q{{background:var(--surface);border:1px solid var(--border);border-radius:4px;margin-bottom:10px}}
+.qh{{display:flex;gap:14px;padding:10px 14px;border-bottom:1px solid var(--border)}}
+.q pre{{white-space:pre-wrap;font-family:inherit;padding:12px 14px;line-height:1.5}}
+.ans{{padding:10px 14px;border-top:1px solid var(--border)}}
+.grid{{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:26px}}
+.ch{{display:flex;justify-content:space-between;padding:0 2px 8px}}
+.col.blocked .cap{{color:var(--err)}} .col.building .cap{{color:var(--accent)}}
+.list{{background:var(--surface);border:1px solid var(--border);border-radius:4px}}
+.t{{padding:9px 12px;border-bottom:1px solid var(--border)}} .t:last-child{{border-bottom:0}}
+.note{{margin-top:4px}}
+.feats{{max-width:520px}}
+.fr{{display:grid;grid-template-columns:150px 1fr 48px;gap:12px;align-items:center;padding:5px 0}}
+.bar{{height:6px;background:var(--border);position:relative}} .bar i{{position:absolute;inset:0 auto 0 0;background:var(--accent)}}
+.fr .num{{text-align:right}}
+.empty{{color:var(--muted);padding:6px 0 18px}}
+</style></head><body>
+<header>
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4A55A2" stroke-width="1.2"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="#4A55A2"/></svg>
+<div><h1>Sofia Coverage · board</h1><div class="sub">built {date.today().isoformat()}</div></div>
+<div class="r"><div class="big num">{done}/{total}</div><div class="sub">specs done</div></div>
+</header>
+<div class="qs"><h2 class="cap">Waiting for you · {len(open_q)}</h2>
+{"".join(qblock(m, b) for m, b in open_q) or '<div class="empty">Nothing waiting.</div>'}</div>
+<div class="grid">{"".join(cols)}</div>
+<div class="feats"><h2 class="cap">By feature</h2>{feat_rows}</div>
+{('<div class="qs" style="margin-top:26px"><h2 class="cap">Answered</h2>' + "".join(qblock(m, b) for m, b in done_q) + "</div>") if done_q else ""}
+</body></html>"""
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    print(out / "index.html")
+
+
+if __name__ == "__main__":
+    main()
