@@ -8,3 +8,8 @@ def database_url() -> str:
 
 def heartbeat_dir() -> str:
     return os.environ.get("HEARTBEAT_DIR", "/tmp")
+
+
+def data_dir():
+    from pathlib import Path
+    return Path(os.environ.get("DATA_DIR", "/data"))

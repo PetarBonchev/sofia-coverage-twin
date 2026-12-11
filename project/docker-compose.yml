@@ -7,6 +7,8 @@ x-server: &server
   env_file: .env
   environment:
     DATABASE_URL: postgresql://sct:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/sct
+  volumes:
+    - osm-data:/data
   depends_on:
     db:
       condition: service_healthy
@@ -77,3 +79,4 @@ services:
 
 volumes:
   db-data:
+  osm-data:
