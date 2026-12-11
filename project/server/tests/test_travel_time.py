@@ -30,7 +30,8 @@ def test_base_speed(road, limit, want):
 @pytest.mark.parametrize("node, mode, want", [
     ("none", "emergency", 0), ("none", "car", 0),
     ("traffic_signals", "emergency", 5), ("traffic_signals", "car", 20),
-    ("roundabout", "emergency", 6), ("crossing", "emergency", 1), ("intersection", "emergency", 2),
+    ("roundabout", "emergency", 6), ("signal_crossing", "emergency", 2), ("crossing", "emergency", 1),
+    ("intersection", "emergency", 2),
 ])
 def test_node_delay(node, mode, want):
     assert tt.node_delay(node, mode, P) == want

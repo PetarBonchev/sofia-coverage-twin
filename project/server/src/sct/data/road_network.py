@@ -21,7 +21,7 @@ DRIVABLE = {
 }
 NO_ACCESS = {"no", "private"}
 IMPLIED_ONEWAY = {"motorway"}           # OSM convention
-NODE_TYPES = ("traffic_signals", "roundabout", "crossing", "intersection", "none")
+NODE_TYPES = ("traffic_signals", "roundabout", "signal_crossing", "crossing", "intersection", "none")
 
 # Bulgarian zone limits (OSM maxspeed=BG:*)
 ZONE_KMH = {"BG:urban": 50, "BG:rural": 90, "BG:trunk": 120, "BG:motorway": 140, "BG:living_street": 20}
@@ -143,9 +143,9 @@ def build_from(ways: list[_Way], node_tags: dict[int, dict]) -> Network:
             return "traffic_signals"
         if n in on_roundabout and (n in joins_roundabout or len(arms[n]) >= 3):
             return "roundabout"
-        if t.get("highway") == "crossing" and t.get("crossing") not in ("traffic_signals",) \
-                and t.get("crossing:signals") not in ("yes",):
-            return "crossing"
+        if t.get("highway") == "crossing":
+            signalled = t.get("crossing") == "traffic_signals" or t.get("crossing:signals") == "yes"
+            return "signal_crossing" if signalled else "crossing"
         if len(arms[n]) >= 3:
             return "intersection"
         return "none"

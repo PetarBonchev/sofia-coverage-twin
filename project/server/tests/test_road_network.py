@@ -85,7 +85,7 @@ def test_rule5_node_types(tmp_path):
     types = {i: net.nodes[i].node_type for i in net.nodes}
     assert types[2] == "traffic_signals"
     assert types[3] == "crossing"
-    assert 4 not in net.nodes or types[4] != "crossing"   # signalled crossing is not `crossing`
+    assert types[4] == "signal_crossing"                   # rule 5, Q2
     assert types[10] == "roundabout"
     assert types[1] == "none"
     assert 11 not in net.nodes and 12 not in net.nodes    # ring nodes with no join are not split

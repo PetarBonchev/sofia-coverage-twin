@@ -56,8 +56,10 @@ _PARAMS: list[Parameter] = [
     Parameter("base_speed_kmh", {"motorway": 100, "trunk": 70, "primary": 50, "secondary": 45, "tertiary": 40, "residential": 30, "service": 15, "other": 25}, "km/h by road_type", "core/logic/travel-time/base-speed"),
     # core/logic/travel-time/intersections (research §2); car delays left open by the spec
     Parameter("node_delay_s", {
-        "emergency": {"traffic_signals": 5, "roundabout": 6, "crossing": 1, "intersection": 2, "none": 0},
-        "car": {"traffic_signals": 20, "roundabout": None, "crossing": None, "intersection": None, "none": 0},
+        "emergency": {"traffic_signals": 5, "roundabout": 6, "signal_crossing": 2, "crossing": 1, "intersection": 2,
+                      "none": 0},
+        "car": {"traffic_signals": 20, "roundabout": None, "signal_crossing": None, "crossing": None,
+                "intersection": None, "none": 0},
     }, "s by vehicle mode and node_type", "core/logic/travel-time/intersections"),
     # core/logic/travel-time/segment-time (research §6)
     Parameter("overspeed", 1.2, "factor", "core/logic/travel-time/segment-time"),
