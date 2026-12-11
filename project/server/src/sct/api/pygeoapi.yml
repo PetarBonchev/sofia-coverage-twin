@@ -33,6 +33,10 @@ metadata:
     name: local
     url: http://localhost:8000
 resources:
+  coverage:
+    type: process
+    processor:
+      name: sct.api.pga.CoverageProcessor
   sleep:
     type: process
     processor:

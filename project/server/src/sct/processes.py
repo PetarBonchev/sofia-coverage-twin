@@ -37,7 +37,42 @@ def _sleep(inputs: dict, ctx: Context) -> dict:
     return {"steps": steps}
 
 
+STATE = None   # set by the worker: sct.worker.state.StateCache
+
+
+def _coverage(inputs: dict, ctx: Context) -> dict:
+    """Times per street for both services (core/stack rule 5), cached per
+    scenario and data version (rule 7)."""
+    from sct import compute, scenario as S
+    from sct.worker.state import StateCache, cached
+    global STATE
+    if STATE is None:
+        STATE = StateCache()
+    try:
+        s = S.parse(inputs.get("scenario"))
+    except S.ScenarioError as e:
+        raise ProcessError(e.code, e.params)
+
+    def work():
+        state = STATE.get(ctx.conn, ctx.data_version)
+        try:
+            r = compute.run(ctx.conn, state, s, ctx.report)
+        except S.ScenarioError as e:
+            raise ProcessError(e.code, e.params)
+        return {"scenario": s.to_json(), "weather": r.conditions.weather,
+                "street_time_s": {svc: compute.street_times_json(state, r, svc) for svc in compute.SERVICES}}
+
+    result, hit = cached(ctx.conn, "coverage", s.key(ctx.data_version), ctx.data_version, work)
+    return {**result, "cached": hit}
+
+
 REGISTRY: dict[str, Process] = {
+    "coverage": Process(
+        run=_coverage,
+        description="Times per street for both services under a scenario",
+        inputs={"scenario": {"title": "scenario", "schema": {"type": "object"}, "minOccurs": 0, "maxOccurs": 1}},
+        outputs={"street_time_s": {"title": "street_time_s", "schema": {"type": "object"}}},
+    ),
     "sleep": Process(
         run=_sleep,
         description="Test process: waits in steps and reports progress",

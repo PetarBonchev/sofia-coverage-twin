@@ -28,3 +28,8 @@ class SleepProcessor(BaseProcessor):
 
     def execute(self, data, outputs=None):  # pragma: no cover - the worker runs it
         raise NotImplementedError("queued by sct.api.app")
+
+
+class CoverageProcessor(SleepProcessor):
+    def __init__(self, processor_def):
+        BaseProcessor.__init__(self, processor_def, _metadata("coverage"))
