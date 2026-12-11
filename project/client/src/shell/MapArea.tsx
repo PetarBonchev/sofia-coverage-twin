@@ -31,11 +31,11 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
       )}
       {!fullScreen && !actionBarHidden && (
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">
-          <button type="button" className="btn"><Glyph name="station" /> {t("actions.station")}</button>
-          <button type="button" className="btn"><Glyph name="station" /> {t("actions.crews")}</button>
-          <button type="button" className="btn"><Glyph name="works" /> {t("actions.works")}</button>
-          <button type="button" className="btn"><Glyph name="district" /> {t("actions.district")}</button>
-          <button type="button" className="btn"><Glyph name="incident" /> {t("actions.incident")}</button>
+          <button type="button" className="btn" aria-label={t("actions.station")} title={t("actions.station")}><Glyph name="station" /> <span className="btn-label">{t("actions.station")}</span></button>
+          <button type="button" className="btn" aria-label={t("actions.crews")} title={t("actions.crews")}><Glyph name="station" /> <span className="btn-label">{t("actions.crews")}</span></button>
+          <button type="button" className="btn" aria-label={t("actions.works")} title={t("actions.works")}><Glyph name="works" /> <span className="btn-label">{t("actions.works")}</span></button>
+          <button type="button" className="btn" aria-label={t("actions.district")} title={t("actions.district")}><Glyph name="district" /> <span className="btn-label">{t("actions.district")}</span></button>
+          <button type="button" className="btn" aria-label={t("actions.incident")} title={t("actions.incident")}><Glyph name="incident" /> <span className="btn-label">{t("actions.incident")}</span></button>
           <button type="button" className="btn btn-primary">{t("actions.recommend")}</button>
           <ScenarioPicker />
           <GlyphButton name="chevronDown" label={t("actions.hide_bar")} onClick={onToggleActionBar} />

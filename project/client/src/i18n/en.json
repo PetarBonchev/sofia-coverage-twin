@@ -54,7 +54,24 @@
     }
   },
   "data": {
-    "title": "Data"
+    "title": "Data",
+    "group": {
+      "roads": "Roads",
+      "weather": "Weather",
+      "population": "Population",
+      "districts": "Districts"
+    },
+    "none": "not loaded",
+    "loaded": "loaded",
+    "once": {
+      "population": "2021 census"
+    },
+    "age_fresh": "up to date",
+    "age_hours_one": "{{count}} h old",
+    "age_hours_other": "{{count}} h old",
+    "age_days_one": "{{count}} day old",
+    "age_days_other": "{{count}} days old",
+    "status_failed": "Data ages could not be loaded."
   },
   "map": {
     "label": "Map",
@@ -114,5 +131,8 @@
     "invalid_time": "The time is not valid. Pick a date and an hour.",
     "invalid_weather": "The weather is not valid. Pick one from the list.",
     "no_data_version": "No map data yet. Wait for the first sync, then save."
+  },
+  "notice": {
+    "data_version_gone": "Data from {{wanted}} is no longer available; results use the data from {{used}} and may differ."
   }
 }

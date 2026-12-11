@@ -1,4 +1,4 @@
-.app { display: grid; grid-template-columns: auto 1fr auto; height: 100vh; overflow: hidden; }
+.app { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: minmax(0, 1fr); height: 100vh; overflow: hidden; }
 .app.full-screen { grid-template-columns: 1fr; }
 .muted { color: var(--color-muted); }
 .row-between { display: flex; justify-content: space-between; align-items: baseline; }
@@ -32,7 +32,8 @@
 .left { overflow-y: auto; }
 
 /* map */
-.map-area { position: relative; min-width: 0; }
+.map-area { position: relative; min-width: 0; container-type: inline-size; }
+@container (max-width: 860px) { .action-bar .btn-label { display: none; } }
 .map-canvas { position: absolute; inset: 0; background: #E9E6E1; }
 .top-strip { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
 .top-strip > * { pointer-events: auto; display: flex; gap: 8px; }
@@ -85,3 +86,7 @@
 .picker-list button { display: flex; gap: 8px; align-items: center; width: 100%; padding: 8px 12px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--color-text); }
 .picker-list button:hover { background: var(--color-accent-light); }
 .check-mark { margin-left: auto; color: var(--color-accent); }
+.data-ages li { padding: 2px 0; }
+.data-failed { font-size: 12px; margin: 4px 0 0; }
+.picker > .btn { max-width: 230px; }
+.picker-current { overflow: hidden; text-overflow: ellipsis; min-width: 0; }

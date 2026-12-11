@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 import traceback
 import uuid
 
@@ -26,8 +27,12 @@ def submit(conn: psycopg.Connection, process_id: str, inputs: dict) -> dict:
                   "scenario_id": saved["id"]}
     data_version = inputs.get("data_version")
     if data_version is not None:
+        # a dated version that is gone is restored by the worker (data-sync/data rule 5)
         if not conn.execute("SELECT 1 FROM data_version WHERE id = %s", (data_version,)).fetchone():
-            raise ApiError(404, "data_version_not_found", {"id": data_version})
+            try:
+                date.fromisoformat(data_version)
+            except (TypeError, ValueError):
+                raise ApiError(404, "data_version_not_found", {"id": data_version})
     elif process.needs_data:
         data_version = newest_version(conn)
         if data_version is None:
@@ -94,7 +99,19 @@ def run(conn: psycopg.Connection, job: dict) -> None:
 
     try:
         process = REGISTRY[job["process"]]
+        notice = None
+        if job["data_version"] is not None and process.needs_data:
+            from sct.sync.pipeline import resolve
+            used, notice = resolve(conn, job["data_version"])
+            if used is None:
+                raise ProcessError("no_data_version")
+            if used != job["data_version"]:
+                conn.execute("UPDATE job SET data_version = %s WHERE id = %s", (used, job["id"]))
+                conn.commit()
+                job = {**job, "data_version": used}
         out = process.run(job["inputs"], Context(conn, job["data_version"], report))
+        if notice and isinstance(out, dict):
+            out = {**out, "notice": notice}
         conn.execute("UPDATE job SET status = 'done', progress = 1, result = %s, updated_at = now() WHERE id = %s",
                      (json.dumps(out), job["id"]))
     except ProcessError as e:

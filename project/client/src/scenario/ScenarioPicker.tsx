@@ -29,7 +29,7 @@ export function ScenarioPicker({ api = scenariosApi }: { api?: typeof scenariosA
   return (
     <div className="picker" ref={box}>
       <button type="button" className="btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="muted">{t("actions.scenario")}</span> {current} <Glyph name="chevronDown" />
+        <span className="muted">{t("actions.scenario")}</span> <span className="picker-current">{current}</span> <Glyph name="chevronDown" />
       </button>
       {open && (
         <div className="picker-list box">

@@ -16,7 +16,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 
-from sct import jobs, scenarios_store
+from sct import data_status, jobs, scenarios_store
 from sct.errors import ApiError, error_body
 from sct.heartbeat import db_ok
 from sct.settings import database_url
@@ -70,6 +70,11 @@ async def scenario_item(request: Request):
         if request.method == "PATCH":
             return JSONResponse(scenarios_store.update(conn, sid, await _json(request)))
         return JSONResponse(scenarios_store.get(conn, sid))
+
+
+async def data_status_route(request: Request):
+    with _conn() as conn:
+        return JSONResponse({"groups": data_status.status(conn)})
 
 
 async def job_status(request: Request):
@@ -129,6 +134,7 @@ def _pygeoapi():
 routes = [
     Route("/api/v1/health", health),
     Route("/api/v1/processes/{process_id}/execution", execute, methods=["POST"]),
+    Route("/api/v1/data-status", data_status_route),
     Route("/api/v1/scenarios", scenarios, methods=["GET", "POST"]),
     Route("/api/v1/scenarios/{scenario_id}", scenario_item, methods=["GET", "PATCH", "DELETE"]),
     Route("/api/v1/jobs/{job_id}", job_status),

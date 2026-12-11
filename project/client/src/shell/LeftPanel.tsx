@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Glyph, GlyphButton, type GlyphName } from "../style/glyphs";
 import { Rings } from "../style/Rings";
+import { DataSection } from "./DataSection";
 import { ScenarioSection } from "../scenario/ScenarioSection";
 import type { Screen } from "./useShell";
 
@@ -43,12 +44,7 @@ export function LeftPanel({ collapsed, onToggle, screen, onNavigate }: {
         ))}
       </nav>
       {!collapsed && <ScenarioSection />}
-      {!collapsed && (
-        <section className="left-section left-data" aria-labelledby="data-title">
-          <h2 id="data-title" className="section-title">{t("data.title")}</h2>
-          <ul className="data-ages" data-testid="data-ages" />
-        </section>
-      )}
+      {!collapsed && <DataSection />}
     </aside>
   );
 }

@@ -67,7 +67,7 @@ def test_rule4_data_version_is_repeated(client, db):
     assert r.json()["data_version"] == "2026-12-07"
     jobs.run_next(db)
     assert client.get(f"/api/v1/jobs/{r.json()['job_id']}/results").json()["data_version"] == "2026-12-07"
-    r = client.post("/api/v1/processes/sleep/execution", json={"inputs": {"data_version": "1999-01-01"}})
+    r = client.post("/api/v1/processes/sleep/execution", json={"inputs": {"data_version": "not-a-version"}})
     assert r.status_code == 404 and is_error(r.json(), "data_version_not_found")
 
 
