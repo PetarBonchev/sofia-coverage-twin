@@ -26,7 +26,7 @@
 
 ## Out of scope
 - Per-street traffic data.
-- A calendar of holidays (the user picks the day type).
+- A calendar of holidays (the scenario has a `holiday` flag, see scenarios/data).
 
 ## Open questions
 - Research `city_congestion` (7 × 24).

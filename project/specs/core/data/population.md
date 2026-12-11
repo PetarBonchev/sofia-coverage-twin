@@ -36,4 +36,3 @@
 ## Open questions
 - Research `hour_curve` (starting idea: 0 at night, rising 07–09, 1 at 09–17, falling 17–19).
 - Weekends: ENACT-POP has no weekday/weekend split. Use the night pattern for weekend days?
-- Scenario time: traffic uses season, population uses month. Derive both from one scenario date?
