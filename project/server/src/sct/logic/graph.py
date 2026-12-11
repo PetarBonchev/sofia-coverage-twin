@@ -24,6 +24,7 @@ class Graph:
     speed_limit_kmh: np.ndarray   # float, nan when none
     contraflow: np.ndarray        # bool
     reverse: np.ndarray           # segment index of the opposite direction, -1 if none
+    geoms: list | None = None     # shapely LineStrings in EPSG:32634 (metres); None = straight lines
 
     @property
     def n_nodes(self) -> int:
@@ -69,14 +70,21 @@ def build(nodes: list[tuple], segments: list[tuple]) -> Graph:
     )
 
 
-def load(conn: psycopg.Connection, data_version: str) -> Graph:
+def load(conn: psycopg.Connection, data_version: str, with_geometry: bool = True) -> Graph:
     nodes = conn.execute(
         "SELECT id, node_type, ST_X(geom), ST_Y(geom) FROM data.road_node WHERE data_version = %s ORDER BY id",
         (data_version,)).fetchall()
     segs = conn.execute(
         "SELECT id, from_node, to_node, length_m, road_type, speed_limit_kmh, contraflow FROM data.road_segment "
         "WHERE data_version = %s ORDER BY id", (data_version,)).fetchall()
-    return build(nodes, segs)
+    g = build(nodes, segs)
+    if with_geometry:
+        from shapely import from_wkb
+        rows = conn.execute(
+            "SELECT ST_AsBinary(ST_Transform(geom, 32634)) FROM data.road_segment WHERE data_version = %s ORDER BY id",
+            (data_version,)).fetchall()
+        g.geoms = list(from_wkb([bytes(r[0]) for r in rows]))
+    return g
 
 
 def from_test_city(city: dict) -> Graph:

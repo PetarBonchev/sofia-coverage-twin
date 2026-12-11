@@ -1,0 +1,110 @@
+"""Snapping a point to the road network (core/logic/travel-time/snapping)."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import shapely
+from pyproj import Transformer
+
+from sct.logic.graph import Graph
+
+METRIC = "EPSG:32634"
+_TO_METRIC = Transformer.from_crs("EPSG:4326", METRIC, always_xy=True)
+
+
+@dataclass(frozen=True)
+class Snap:
+    segment: int          # segment index in the Graph
+    f: float              # share of the segment's length from its start, 0-1
+    walk_m: float
+
+
+UNREACHABLE = None
+
+
+class Snapper:
+    """Nearest-segment lookup. The two directions of a street share one line,
+    so only one of each pair is indexed; rule 4 tries the other direction."""
+
+    def __init__(self, g: Graph):
+        self.g = g
+        if g.geoms is not None:
+            lines = np.array(g.geoms, dtype=object)
+        else:
+            x, y = _TO_METRIC.transform(g.node_lon, g.node_lat)
+            lines = shapely.linestrings(np.stack([
+                np.stack([x[g.seg_from], y[g.seg_from]], axis=1),
+                np.stack([x[g.seg_to], y[g.seg_to]], axis=1)], axis=1))
+        idx = np.arange(g.n_segments)
+        keep = (g.reverse < 0) | (idx < g.reverse)
+        self.indexed = idx[keep]
+        self.lines = lines
+        self.tree = shapely.STRtree(lines[keep])
+
+    def snap_many(self, lon: np.ndarray, lat: np.ndarray, max_walk: float) -> list[Snap | None]:
+        """Rules 1-3 for many points at once."""
+        x, y = _TO_METRIC.transform(np.asarray(lon, float), np.asarray(lat, float))
+        pts = shapely.points(x, y)
+        (pi, ti), dist = self.tree.query_nearest(pts, return_distance=True, all_matches=False)
+        out: list[Snap | None] = [UNREACHABLE] * len(pts)
+        for p, t, d in zip(pi.tolist(), ti.tolist(), dist.tolist()):
+            if d > max_walk:
+                continue
+            seg = int(self.indexed[t])
+            line = self.lines[seg]
+            f = line.project(pts[p], normalized=True) if line.length > 0 else 0.0
+            out[p] = Snap(seg, float(f), float(d))
+        return out
+
+    def snap(self, lon: float, lat: float, max_walk: float) -> Snap | None:
+        return self.snap_many(np.array([lon]), np.array([lat]), max_walk)[0]
+
+
+def walk_s(walk_m: float, p: dict) -> float:
+    """Rule 5: walking time at `walk_speed`."""
+    return walk_m / (p["walk_speed"] * 1000 / 3600)
+
+
+def arrival(g: Graph, s: Snap, node_time: np.ndarray, seg_time: np.ndarray, p: dict) -> tuple[float, int]:
+    """Rule 4 + 5: time to the snapped point plus the walk. Returns (time,
+    node index the time came through); np.inf when neither end is reached."""
+    a, b = int(g.seg_from[s.segment]), int(g.seg_to[s.segment])
+    best, via = node_time[a] + s.f * seg_time[s.segment], a
+    r = int(g.reverse[s.segment])
+    if r >= 0:
+        t = node_time[b] + (1 - s.f) * seg_time[r]
+        if t < best:
+            best, via = t, b
+    return best + walk_s(s.walk_m, p), via
+
+
+def arrivals(g: Graph, snaps: list[Snap | None], node_time: np.ndarray, seg_time: np.ndarray,
+             p: dict) -> np.ndarray:
+    """Rule 4 + 5 for many snapped points; np.inf for unreachable ones."""
+    out = np.full(len(snaps), np.inf)
+    ok = [i for i, s in enumerate(snaps) if s is not None]
+    if not ok:
+        return out
+    seg = np.array([snaps[i].segment for i in ok])
+    f = np.array([snaps[i].f for i in ok])
+    walk = np.array([snaps[i].walk_m for i in ok]) / (p["walk_speed"] * 1000 / 3600)
+    t = node_time[g.seg_from[seg]] + f * seg_time[seg]
+    rev = g.reverse[seg]
+    has = rev >= 0
+    back = np.full(len(ok), np.inf)
+    back[has] = node_time[g.seg_to[seg[has]]] + (1 - f[has]) * seg_time[rev[has]]
+    out[np.array(ok)] = np.minimum(t, back) + walk
+    return out
+
+
+def start_seeds(g: Graph, s: Snap, seg_time: np.ndarray, p: dict) -> list[tuple[int, float]]:
+    """Rule 6: a station snapped onto A→B can drive on to B, or back to A on
+    the reverse segment; its walking time is added at the start."""
+    w = walk_s(s.walk_m, p)
+    a, b = int(g.seg_from[s.segment]), int(g.seg_to[s.segment])
+    seeds = [(b, w + (1 - s.f) * seg_time[s.segment])]
+    r = int(g.reverse[s.segment])
+    if r >= 0:
+        seeds.append((a, w + s.f * seg_time[r]))
+    return [(n, t) for n, t in seeds if np.isfinite(t)]
