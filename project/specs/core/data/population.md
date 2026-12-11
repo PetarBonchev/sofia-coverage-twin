@@ -20,7 +20,7 @@
 ## Rules
 1. Each population point gets the district its centre falls in.
 2. Residents are scaled per district so the district total equals the NSI count: `residents = ghs_value × nsi_total / ghs_total_in_district`.
-3. For each ENACT-POP 1 km cell and month: `day_ratio = day_population / night_population`.
+3. For each ENACT-POP 1 km cell and month: `day_ratio = day_population / residents_in_cell`, where `residents_in_cell` is the sum of the scaled residents (rule 2) of the population points in that cell. ENACT-POP's own night count is not used: it is from 2011 and does not match GHS-POP's residents, which made ratios of up to 2,546 (Q5). A cell with no residents, and a point outside every ENACT-POP cell, keep `day_ratio = 1`.
 4. Each population point takes the `day_ratio` of the 1 km cell it falls in.
 5. People present = `residents × (night_share × 1 + day_share × day_ratio)`, where `day_share = hour_curve[hour]` (0 = night, 1 = day) and `night_share = 1 − day_share`.
 6. `hour_curve` is a parameter (24 values, 0–1); default (project/research/parameters.md §7):

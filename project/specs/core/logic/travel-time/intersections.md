@@ -18,11 +18,13 @@
 | node_type | `emergency` delay s | `car` delay s |
 |---|---|---|
 | traffic_signals | 5 | 20 |
-| roundabout | 6 | open |
-| signal_crossing | 2 | open |
-| crossing | 1 | open |
-| intersection | 2 | open |
+| roundabout | 6 | 8 (starting value) |
+| signal_crossing | 2 | 10 (starting value) |
+| crossing | 1 | 2 (starting value) |
+| intersection | 2 | 4 (starting value) |
 | none | 0 | 0 |
+
+Starting values for `car` (Q6): a car yields at roundabouts and unsignalled intersections where an emergency vehicle does not; a signalled crossing is red for cars part of the time (about half the 20 s of a signal); an unsignalled crossing costs a short slowdown. They are not tuned (validation/logic rule 6).
 
 ## Examples
 - `none` → 0 s.
@@ -32,4 +34,3 @@
 - Turn direction, signal timing.
 
 ## Open questions
-- `car` delays for roundabout, crossing and intersection.
