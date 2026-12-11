@@ -1,7 +1,7 @@
 ---
 spec: research/parameters
-status: building
+status: review
 owner: research agent
 updated: 2026-12-11
 ---
-Default values with sources for every "research" parameter, for review before they go into the specs.
+Done; waiting for review before values go into the specs.
