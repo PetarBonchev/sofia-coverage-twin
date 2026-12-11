@@ -1,6 +1,6 @@
 """Population points: residents and people present (core/data/population).
 
-GHS-POP (100 m) and ENACT-POP (1 km, day/night per month) are once-only
+GHS-POP (100 m) and ENACT-POP (1 km, day population per month) are once-only
 sources (data-sync/data rule 1). scripts/fetch_population.py keeps the Sofia
 cells as CSV in data/population; this module loads them.
 """
@@ -42,14 +42,15 @@ def scale(ghs: np.ndarray, district: np.ndarray, nsi_total: dict[int, float]) ->
     return out
 
 
-def day_ratio(day: np.ndarray, night: np.ndarray) -> np.ndarray:
-    """Rule 3: day_population / night_population, per cell and month.
-
-    A cell with nobody at night has no ratio; it is NaN here and the points in
-    it keep their residents (ratio 1), see data/population/README.md.
-    """
+def day_ratio(day: np.ndarray, residents: np.ndarray) -> np.ndarray:
+    """Rule 3: day_population / residents_in_cell, per cell and month. A cell with no
+    residents keeps ratio 1 (Q5: ENACT's own night count does not match GHS-POP)."""
+    day = np.asarray(day, dtype=float)
+    residents = np.asarray(residents, dtype=float)
+    if residents.ndim < day.ndim:
+        residents = residents[..., None]
     with np.errstate(divide="ignore", invalid="ignore"):
-        return np.where(night > 0, day / np.where(night > 0, night, 1), np.nan)
+        return np.where(residents > 0, day / np.where(residents > 0, residents, 1), 1.0)
 
 
 def day_share(hour: int, day_type: str, hour_curve: list[float]) -> float:
@@ -75,26 +76,33 @@ def read_ghs(path: Path = GHS) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def read_enact(path: Path = ENACT) -> dict[tuple[int, int], np.ndarray]:
-    """1 km cell (col, row in EPSG:3035) → 12 day ratios (rule 3)."""
+    """1 km cell (col, row in EPSG:3035) → day population for the 12 months."""
     with open(path, newline="") as f:
         r = csv.reader(f)
         next(r)
         rows = [list(map(float, x)) for x in r]
     a = np.array(rows).reshape(-1, 26)
-    ratios = day_ratio(a[:, 2:14], a[:, 14:26])
     keys = zip(np.floor(a[:, 0] / ENACT_CELL).astype(int), np.floor(a[:, 1] / ENACT_CELL).astype(int))
-    return {k: ratios[i] for i, k in enumerate(keys)}
+    return {k: a[i, 2:14] for i, k in enumerate(keys)}
 
 
-def ratios_at(lon: np.ndarray, lat: np.ndarray, cells: dict) -> np.ndarray:
-    """Rule 4: each point takes the day_ratio of the 1 km cell it falls in (none → 1)."""
+def cells_of(lon: np.ndarray, lat: np.ndarray) -> list[tuple[int, int]]:
     x, y = Transformer.from_crs(4326, 3035, always_xy=True).transform(lon, lat)
-    out = np.ones((len(lon), 12))
-    for i, k in enumerate(zip(np.floor(np.asarray(x) / ENACT_CELL).astype(int),
-                              np.floor(np.asarray(y) / ENACT_CELL).astype(int))):
-        r = cells.get(k)
-        if r is not None:
-            out[i] = np.where(np.isnan(r), 1.0, r)
+    return list(zip(np.floor(np.asarray(x) / ENACT_CELL).astype(int), np.floor(np.asarray(y) / ENACT_CELL).astype(int)))
+
+
+def ratios_at(lon: np.ndarray, lat: np.ndarray, residents: np.ndarray, day: dict) -> np.ndarray:
+    """Rules 3-4: each point takes the day_ratio of the 1 km cell it falls in;
+    outside every ENACT-POP cell → 1."""
+    keys = cells_of(lon, lat)
+    in_cell: dict[tuple[int, int], float] = {}
+    for k, r in zip(keys, residents):
+        in_cell[k] = in_cell.get(k, 0.0) + float(r)
+    out = np.ones((len(keys), 12))
+    for i, k in enumerate(keys):
+        d = day.get(k)
+        if d is not None:
+            out[i] = day_ratio(d, in_cell[k])
     return out
 
 
@@ -124,7 +132,7 @@ def load(conn: psycopg.Connection, fetched_at: datetime, ghs: Path = GHS, enact:
     dist = np.array([r[1] for r in rows], dtype=int)
     totals = dict(conn.execute("SELECT id, residents_2021 FROM data.district WHERE fetch_id = %s", (dfetch,)).fetchall())
     res = scale(val[idx], dist, totals)
-    ratios = ratios_at(lon[idx], lat[idx], read_enact(enact))
+    ratios = ratios_at(lon[idx], lat[idx], res, read_enact(enact))
     fetch_id = record_fetch(conn, SOURCE, fetched_at, ref=f"{ghs.name} + {enact.name}")
     with conn.cursor().copy(
             "COPY data.population_point (fetch_id, id, district, districts_fetch, ghs_value, residents, day_ratio, geom) "

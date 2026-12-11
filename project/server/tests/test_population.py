@@ -45,9 +45,20 @@ def test_rule2_scaling_hits_the_nsi_total_per_district():
     assert r.tolist() == [20, 60, 25, 25]
 
 
-def test_rule3_day_ratio_and_empty_night():
+def test_rule3_day_ratio_against_residents_in_the_cell():
     r = P.day_ratio(np.array([50.0, 3.0]), np.array([100.0, 0.0]))
-    assert r[0] == 0.5 and np.isnan(r[1])
+    assert r.tolist() == [0.5, 1.0]                       # no residents → 1
+
+
+def test_rules3_4_a_cell_holds_enact_day_population_at_full_day():
+    # three points in one 1 km cell with 10, 30, 60 residents; ENACT day 400 → ratio 4 for each
+    lon = np.array([23.3201, 23.3202, 23.3203]); lat = np.array([42.6901, 42.6901, 42.6901])
+    key = P.cells_of(lon[:1], lat[:1])[0]
+    res = np.array([10.0, 30.0, 60.0])
+    r = P.ratios_at(lon, lat, res, {key: np.full(12, 400.0)})
+    assert np.allclose(r, 4.0)
+    assert (res * r[:, 0]).sum() == pytest.approx(400)
+    assert np.allclose(P.ratios_at(lon, lat, res, {}), 1.0)            # outside every cell → 1
 
 
 def _write_sources(tmp_path, cells_lonlat_val, enact_cells):
@@ -83,11 +94,15 @@ def test_load_rules_1_2_4_and_drop_outside(db, tmp_path):
     assert len(pts["id"]) == 2
     assert set(pts["district"]) == {ids[first]}
     assert sorted(pts["residents"].round(3)) == [250, 750]
-    # rule 4: the point in the ENACT cell takes its ratio 0.5; a point in a cell without data keeps 1
-    by_res = {round(r): pts["day_ratio"][i] for i, r in enumerate(pts["residents"])}
-    assert by_res[750][0] == pytest.approx(0.5)
+    # rules 3-4: the ENACT cell's day population (60) over the residents of the points in it
+    keys = P.cells_of(pts["lon"], pts["lat"])
+    enact_key = P.cells_of(np.array([23.002]), np.array([42.700]))[0]
+    in_cell = sum(r for k, r in zip(keys, pts["residents"]) if k == enact_key)
+    for k, r, ratio in zip(keys, pts["residents"], pts["day_ratio"][:, 0]):
+        assert ratio == pytest.approx(60 / in_cell if k == enact_key else 1.0, rel=1e-4)
     present = P.present(pts, 12, 12, "tue", CURVE)
-    assert sorted(present.round(3)) == sorted([375, round(250 * by_res[250][0], 3)])
+    in_enact = [p for k, p in zip(keys, present) if k == enact_key]
+    assert sum(in_enact) == pytest.approx(60, rel=1e-4)
     assert not P.ensure_loaded(db, T)                         # once only
 
 
@@ -96,8 +111,9 @@ def test_bundled_files_cover_sofia(db):
     assert 40_000 < len(val) < 80_000 and val.min() > 0
     cells = P.read_enact()
     assert len(cells) > 1000
-    r = P.ratios_at(np.array([23.3218]), np.array([42.6977]), cells)    # city centre: more people by day
-    assert (r[0] > 1.2).all()
+    r = P.ratios_at(lon, lat, val, cells)
+    centre = int(np.argmin((lon - 23.3218) ** 2 + (lat - 42.6977) ** 2))
+    assert (r[centre] > 1.2).all()                         # city centre: more people by day
 
 
 def test_rule8_points_snap_like_any_point():
