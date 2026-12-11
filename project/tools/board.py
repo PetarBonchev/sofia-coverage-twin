@@ -74,7 +74,7 @@ def main():
 
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Board</title><style>
-:root{{--bg:#FAF9F7;--surface:#FFF;--border:#E6E2DC;--muted:#6B655C;--text:#24211D;--accent:#4A55A2;--warn:#A86B0C;--err:#A8322D;--ok:#2F7A4F}}
+:root{{color-scheme:dark;--bg:#1B1916;--surface:#24211D;--border:#3A352F;--muted:#A39B8F;--text:#EDE8E0;--accent:#8C95D9;--warn:#D9A24A;--err:#E07A6E;--ok:#6FBF8E}}
 *{{box-sizing:border-box;margin:0;padding:0}}
 body{{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px;padding:28px 32px}}
 .mono{{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px}}
@@ -117,7 +117,7 @@ h2{{margin:0 0 10px}}
 }}
 </style></head><body>
 <header>
-<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4A55A2" stroke-width="1.2"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="#4A55A2"/></svg>
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#8C95D9" stroke-width="1.2"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="#8C95D9"/></svg>
 <div><h1>Sofia Coverage · board</h1><div class="sub">built {date.today().isoformat()}</div></div>
 <div class="r"><div class="big num">{done}/{total}</div><div class="sub">specs done</div></div>
 </header>
