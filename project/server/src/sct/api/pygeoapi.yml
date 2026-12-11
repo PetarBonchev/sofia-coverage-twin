@@ -1,0 +1,39 @@
+# pygeoapi serves OGC API Features and the process list under /api/v1
+# (core/api/conventions rule 1). Execution and jobs are routed to the job
+# table by sct.api.app so they follow conventions rule 5.
+server:
+  bind: {host: 0.0.0.0, port: 8000}
+  url: http://localhost:8000/api/v1
+  mimetype: application/json; charset=UTF-8
+  encoding: utf-8
+  languages: [en-US]
+  cors: true
+  pretty_print: false
+  limits: {default_items: 1000, max_items: 100000}
+  map:
+    url: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+    attribution: OpenStreetMap contributors
+logging:
+  level: WARNING
+metadata:
+  identification:
+    title: Sofia coverage twin
+    description: Ambulance and fire coverage of Sofia
+    keywords: [coverage]
+    keywords_type: theme
+    terms_of_service: none
+    url: http://localhost:8000/api/v1
+  license:
+    name: none
+    url: http://localhost:8000
+  provider:
+    name: local
+    url: http://localhost:8000
+  contact:
+    name: local
+    url: http://localhost:8000
+resources:
+  sleep:
+    type: process
+    processor:
+      name: sct.api.pga.SleepProcessor

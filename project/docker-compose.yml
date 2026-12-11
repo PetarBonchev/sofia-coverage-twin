@@ -3,6 +3,7 @@ name: sct
 
 x-server: &server
   build: ./server
+  image: sct-server
   env_file: .env
   environment:
     DATABASE_URL: postgresql://sct:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/sct

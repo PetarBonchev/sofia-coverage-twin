@@ -8,6 +8,7 @@ dependencies = [
     "starlette>=0.40",
     "uvicorn>=0.30",
     "apscheduler>=3.10,<4",
+    "pygeoapi==0.24.0",
 ]
 
 [project.optional-dependencies]

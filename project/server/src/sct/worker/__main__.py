@@ -1,15 +1,25 @@
-"""Worker service: takes jobs from the jobs table (P0-05). For now it only beats."""
+"""Worker service: takes jobs from the job table and runs them."""
 import time
 
-from sct.heartbeat import beat
+import psycopg
 
-POLL_S = 2
+from sct import jobs
+from sct.heartbeat import beat
+from sct.settings import database_url
+
+POLL_S = 1
 
 
 def main() -> None:
     while True:
-        beat("worker")
-        time.sleep(POLL_S)
+        try:
+            with psycopg.connect(database_url()) as conn:
+                while True:
+                    beat("worker")
+                    if not jobs.run_next(conn):
+                        time.sleep(POLL_S)
+        except psycopg.OperationalError:
+            time.sleep(POLL_S)
 
 
 if __name__ == "__main__":

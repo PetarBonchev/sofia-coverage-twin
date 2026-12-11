@@ -1,9 +1,29 @@
-"""API service. pygeoapi is mounted under /api/v1 in P0-05."""
-from starlette.applications import Starlette
-from starlette.responses import JSONResponse
-from starlette.routing import Route
+"""API service: everything under /api/v1 (core/api/conventions).
 
+pygeoapi serves collections and the process list; process execution and
+jobs go to the job table so they report status and progress in the form of
+conventions rule 5. Every error leaves as {code, message_key, params}.
+"""
+import json
+import re
+
+import psycopg
+from starlette.applications import Starlette
+from starlette.exceptions import HTTPException
+from starlette.middleware import Middleware
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
+from starlette.routing import Mount, Route
+
+from sct import jobs
+from sct.errors import ApiError, error_body
 from sct.heartbeat import db_ok
+from sct.settings import database_url
+
+
+def _conn():
+    return psycopg.connect(database_url())
 
 
 async def health(request):
@@ -11,4 +31,83 @@ async def health(request):
     return JSONResponse({"status": "ok" if ok else "db_unreachable"}, status_code=200 if ok else 503)
 
 
-app = Starlette(routes=[Route("/api/v1/health", health)])
+async def execute(request: Request):
+    try:
+        body = await request.json()
+    except json.JSONDecodeError:
+        raise ApiError(400, "invalid_json")
+    if not isinstance(body, dict):
+        raise ApiError(400, "invalid_json")
+    inputs = body.get("inputs", body)
+    with _conn() as conn:
+        out = jobs.submit(conn, request.path_params["process_id"], inputs)
+    return JSONResponse(out, status_code=201, headers={"Location": f"/api/v1/jobs/{out['job_id']}"})
+
+
+async def job_status(request: Request):
+    with _conn() as conn:
+        return JSONResponse(jobs.status(conn, request.path_params["job_id"]))
+
+
+async def job_result(request: Request):
+    with _conn() as conn:
+        return JSONResponse(jobs.result(conn, request.path_params["job_id"]))
+
+
+def _snake(code: str) -> str:
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", code).lower().replace("-", "_")
+
+
+class ErrorFormat(BaseHTTPMiddleware):
+    """Turn pygeoapi's OGC exceptions ({code, description}) into our format."""
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        if response.status_code < 400:
+            return response
+        raw = b"".join([chunk async for chunk in response.body_iterator])
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            data = None
+        if isinstance(data, dict) and {"code", "message_key", "params"} <= data.keys():
+            body = data
+        else:
+            code = _snake(data.get("code", "")) if isinstance(data, dict) else ""
+            fallback = {404: "not_found", 405: "method_not_allowed"}.get(response.status_code, f"http_{response.status_code}")
+            body = error_body(code or fallback)
+        headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "content-type")}
+        return JSONResponse(body, status_code=response.status_code, headers=headers)
+
+
+async def api_error(request, exc: ApiError):
+    return JSONResponse(exc.body(), status_code=exc.status)
+
+
+async def http_error(request, exc: HTTPException):
+    code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code, f"http_{exc.status_code}")
+    return JSONResponse(error_body(code), status_code=exc.status_code)
+
+
+async def server_error(request, exc: Exception):
+    return JSONResponse(error_body("internal_error"), status_code=500)
+
+
+def _pygeoapi():
+    from pygeoapi.starlette_app import APP  # reads PYGEOAPI_CONFIG / PYGEOAPI_OPENAPI
+    return APP
+
+
+routes = [
+    Route("/api/v1/health", health),
+    Route("/api/v1/processes/{process_id}/execution", execute, methods=["POST"]),
+    Route("/api/v1/jobs/{job_id}", job_status),
+    Route("/api/v1/jobs/{job_id}/results", job_result),
+    Mount("/api/v1", app=_pygeoapi()),
+]
+
+app = Starlette(
+    routes=routes,
+    middleware=[Middleware(ErrorFormat)],
+    exception_handlers={ApiError: api_error, HTTPException: http_error, Exception: server_error},
+)
