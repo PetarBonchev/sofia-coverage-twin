@@ -6,6 +6,8 @@ from dataclasses import dataclass
 import numpy as np
 import psycopg
 
+from sct.station_settings import with_base_crews
+
 from sct import scenario as S
 from sct.data import weather
 from sct.logic import dispatch as D
@@ -30,13 +32,14 @@ def resolve_weather(conn: psycopg.Connection, s: S.Scenario, p: dict) -> str:
     return weather.scenario_condition(conn, s.weather, s.time, p)
 
 
-def run(conn: psycopg.Connection, state: State, s: S.Scenario, report=lambda x: None) -> Run:
+def run(conn: psycopg.Connection, state: State, s: S.Scenario, report=lambda x: None,
+        base_crews: dict[str, int] | None = None) -> Run:
     p = s.params()
     g = state.graph
     cond = S.conditions(s, resolve_weather(conn, s, p), g, p)
     seg_time = tt.segment_times(g, cond, p)
     report(0.2)
-    stations = S.apply_stations(state.stations, s.stations)
+    stations = S.apply_stations(with_base_crews(state.stations, base_crews or {}), s.stations)
     snaps = {st.id: state.snapper.snap(st.lon, st.lat, p["max_walk"]) for st in stations}
 
     # scenarios/data rule 4, dispatch rule 5: incidents in list order, crews become busy

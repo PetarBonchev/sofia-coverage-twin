@@ -134,5 +134,61 @@
   },
   "notice": {
     "data_version_gone": "Data from {{wanted}} is no longer available; results use the data from {{used}} and may differ."
+  },
+  "sources": {
+    "source": "Source",
+    "how": "How",
+    "how_often": "How often",
+    "age": "Age",
+    "status": "Status",
+    "once": "once",
+    "every_days_one": "every day",
+    "every_days_other": "every {{count}} days",
+    "every_hours_one": "every hour",
+    "every_hours_other": "every {{count}} h",
+    "ok": "Synced",
+    "failed": "Last sync failed: {{error}}",
+    "never": "Not loaded",
+    "in_repo": "In the repo",
+    "load_failed": "Data sources could not be loaded. Try again.",
+    "versions": "Kept data versions (last {{count}} weeks and those of saved scenarios)",
+    "kept_for_one": "kept for {{count}} saved scenario",
+    "kept_for_other": "kept for {{count}} saved scenarios",
+    "station_check": "Station check against OpenStreetMap",
+    "no_differences": "No differences",
+    "diff": {
+      "list_only": "Only in the list:",
+      "osm_only": "Only in OSM:"
+    },
+    "name": {
+      "osm": "OpenStreetMap",
+      "station_list": "Station list",
+      "population": "GHS-POP and ENACT-POP",
+      "districts": "Districts and census 2021",
+      "congestion": "TomTom congestion",
+      "open_meteo": "Open-Meteo weather",
+      "routes_api": "Google Maps sample routes"
+    },
+    "via": {
+      "geofabrik": "Geofabrik extract",
+      "repo_list": "list in the repo",
+      "file": "file download",
+      "repo_table": "table in the repo",
+      "api": "API"
+    }
+  },
+  "settings": {
+    "language": "Language",
+    "lang": {
+      "en": "English",
+      "bg": "Български"
+    },
+    "base_crews": "Base crews per station",
+    "crews": "Crews",
+    "crews_of": "Crews at {{name}}",
+    "list_value_one": "(list: {{count}})",
+    "list_value_other": "(list: {{count}})",
+    "crews_not_saved": "The crews at {{name}} were not saved. Try again.",
+    "stations_failed": "Stations could not be loaded. Try again."
   }
 }

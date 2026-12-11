@@ -1,6 +1,8 @@
 """Registry of computations the worker runs (OGC API Processes)."""
 from __future__ import annotations
 
+import json
+
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
@@ -53,16 +55,20 @@ def _coverage(inputs: dict, ctx: Context) -> dict:
     except S.ScenarioError as e:
         raise ProcessError(e.code, e.params)
 
+    from sct.station_settings import base_crews
+    crews = base_crews(ctx.conn)          # Settings change results, so they are part of the key
+
     def work():
         state = STATE.get(ctx.conn, ctx.data_version)
         try:
-            r = compute.run(ctx.conn, state, s, ctx.report)
+            r = compute.run(ctx.conn, state, s, ctx.report, crews)
         except S.ScenarioError as e:
             raise ProcessError(e.code, e.params)
         return {"scenario": s.to_json(), "weather": r.conditions.weather,
                 "street_time_s": {svc: compute.street_times_json(state, r, svc) for svc in compute.SERVICES}}
 
-    result, hit = cached(ctx.conn, "coverage", s.key(ctx.data_version), ctx.data_version, work)
+    key = s.key(ctx.data_version) + (":crews=" + json.dumps(crews, sort_keys=True) if crews else "")
+    result, hit = cached(ctx.conn, "coverage", key, ctx.data_version, work)
     return {**result, "cached": hit}
 
 

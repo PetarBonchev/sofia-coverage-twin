@@ -16,7 +16,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 
-from sct import data_status, jobs, scenarios_store
+from sct import data_status, jobs, scenarios_store, station_settings
 from sct.errors import ApiError, error_body
 from sct.heartbeat import db_ok
 from sct.settings import database_url
@@ -77,6 +77,24 @@ async def data_status_route(request: Request):
         return JSONResponse({"groups": data_status.status(conn)})
 
 
+async def data_sources_route(request: Request):
+    with _conn() as conn:
+        return JSONResponse(data_status.sources(conn))
+
+
+async def stations_route(request: Request):
+    with _conn() as conn:
+        return JSONResponse(station_settings.stations(conn))
+
+
+async def station_crews_route(request: Request):
+    body = await _json(request)
+    if "crews_total" not in body:
+        raise ApiError(400, "invalid_crews", {"field": "crews_total", "max": station_settings.MAX_CREWS})
+    with _conn() as conn:
+        return JSONResponse(station_settings.set_crews(conn, request.path_params["station_id"], body["crews_total"]))
+
+
 async def job_status(request: Request):
     with _conn() as conn:
         return JSONResponse(jobs.status(conn, request.path_params["job_id"]))
@@ -135,6 +153,9 @@ routes = [
     Route("/api/v1/health", health),
     Route("/api/v1/processes/{process_id}/execution", execute, methods=["POST"]),
     Route("/api/v1/data-status", data_status_route),
+    Route("/api/v1/data-sources", data_sources_route),
+    Route("/api/v1/stations", stations_route),
+    Route("/api/v1/settings/crews/{station_id}", station_crews_route, methods=["PUT"]),
     Route("/api/v1/scenarios", scenarios, methods=["GET", "POST"]),
     Route("/api/v1/scenarios/{scenario_id}", scenario_item, methods=["GET", "PATCH", "DELETE"]),
     Route("/api/v1/jobs/{job_id}", job_status),

@@ -7,6 +7,8 @@ import { MapArea } from "./shell/MapArea";
 import { FullResults, ResultsPanel } from "./shell/ResultsPanel";
 import { useShell } from "./shell/useShell";
 import { Rings } from "./style/Rings";
+import { DataSourcesScreen } from "./screens/DataSourcesScreen";
+import { SettingsScreen } from "./screens/SettingsScreen";
 import "./shell/shell.css";
 
 export default function App() {
@@ -21,6 +23,7 @@ function Shell() {
   const { t } = useTranslation();
   const s = useShell();
   const fullResults = s.screen === "results";
+  const fullScreenScreen = s.screen === "data_sources" || s.screen === "settings";
   const { setFullScreen } = s;
   const { undo, redo } = useScenario();
   useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v), undo, redo }), [setFullScreen, undo, redo]));
@@ -30,13 +33,17 @@ function Shell() {
         {!s.fullScreen && (
           <LeftPanel collapsed={s.leftCollapsed} onToggle={s.toggleLeft} screen={s.screen} onNavigate={s.setScreen} />
         )}
-        {fullResults && !s.fullScreen ? (
+        {!s.fullScreen && s.screen === "data_sources" ? (
+          <DataSourcesScreen />
+        ) : !s.fullScreen && s.screen === "settings" ? (
+          <SettingsScreen />
+        ) : fullResults && !s.fullScreen ? (
           <FullResults onClose={() => s.setScreen("map")} />
         ) : (
           <MapArea fullScreen={s.fullScreen} onFullScreen={s.setFullScreen} actionBarHidden={s.actionBarHidden}
             onToggleActionBar={s.toggleActionBar} />
         )}
-        {!s.fullScreen && !fullResults && <ResultsPanel onExpand={() => s.setScreen("results")} />}
+        {!s.fullScreen && !fullResults && !fullScreenScreen && <ResultsPanel onExpand={() => s.setScreen("results")} />}
       </div>
       <div className="small-screen" role="alert">
         <Rings size={48} />
