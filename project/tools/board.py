@@ -65,8 +65,8 @@ def main():
             f'<div class="sub">{esc(m.get("owner") or "unassigned")} · {esc(m.get("updated"))}</div>'
             + (f'<div class="note">{esc(b)}</div>' if b else "") + "</div>"
             for m, b in items)
-        cols.append(f'<section class="col {s}"><div class="ch"><span class="cap">{s}</span>'
-                    f'<span class="num sub">{len(items)}</span></div><div class="list">{rows}</div></section>')
+        cols.append(f'<details class="col {s}" open><summary class="ch"><span class="cap">{s}</span>'
+                    f'<span class="num sub">{len(items)}</span></summary><div class="list">{rows}</div></details>')
 
     feat_rows = "".join(
         f'<div class="fr"><span>{esc(f)}</span><span class="bar"><i style="width:{100 * d / n:.0f}%"></i></span>'
@@ -90,7 +90,7 @@ h2{{margin:0 0 10px}}
 .q pre{{white-space:pre-wrap;font-family:inherit;padding:12px 14px;line-height:1.5}}
 .ans{{padding:10px 14px;border-top:1px solid var(--border)}}
 .grid{{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:26px}}
-.ch{{display:flex;justify-content:space-between;padding:0 2px 8px}}
+.ch{{display:flex;justify-content:space-between;padding:0 2px 8px;list-style:none;cursor:pointer}} .ch::-webkit-details-marker{{display:none}}
 .col.blocked .cap{{color:var(--err)}} .col.building .cap{{color:var(--accent)}}
 .list{{background:var(--surface);border:1px solid var(--border);border-radius:4px}}
 .t{{padding:9px 12px;border-bottom:1px solid var(--border)}} .t:last-child{{border-bottom:0}}
@@ -100,6 +100,21 @@ h2{{margin:0 0 10px}}
 .bar{{height:6px;background:var(--border);position:relative}} .bar i{{position:absolute;inset:0 auto 0 0;background:var(--accent)}}
 .fr .num{{text-align:right}}
 .empty{{color:var(--muted);padding:6px 0 18px}}
+.t .mono{{overflow-wrap:anywhere}}
+.list:empty{{display:none}}
+.ch .num::after{{content:' ▾';color:var(--muted)}} details:not([open]) .ch .num::after{{content:' ▸'}}
+@media (max-width:760px){{
+  body{{padding:16px 14px;font-size:14px}}
+  header{{flex-wrap:wrap;gap:10px}}
+  header h1{{font-size:16px}} .big{{font-size:22px}}
+  .grid{{grid-template-columns:1fr;gap:6px}}
+  .col{{border-bottom:1px solid var(--border);padding:8px 0}}
+  .col .ch{{padding:6px 2px}}
+  .col .list{{margin-top:6px}}
+  .t{{padding:11px 12px}}
+  .qh{{flex-direction:column;gap:2px}}
+  .fr{{grid-template-columns:110px 1fr 44px}}
+}}
 </style></head><body>
 <header>
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4A55A2" stroke-width="1.2"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="#4A55A2"/></svg>
@@ -111,6 +126,10 @@ h2{{margin:0 0 10px}}
 <div class="grid">{"".join(cols)}</div>
 <div class="feats"><h2 class="cap">By feature</h2>{feat_rows}</div>
 {('<div class="qs" style="margin-top:26px"><h2 class="cap">Answered</h2>' + "".join(qblock(m, b) for m, b in done_q) + "</div>") if done_q else ""}
+<script>
+if (matchMedia('(max-width:760px)').matches)
+  document.querySelectorAll('details.col.todo, details.col.done').forEach(d => d.removeAttribute('open'));
+</script>
 </body></html>"""
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
