@@ -1,9 +1,9 @@
 ---
 id: Q5
-status: open
+status: answered 
 blocks: P1-05
 asked: 2026-12-11
-answer:
+answer: go with recommended 
 ---
 core/data/population rules 3–5 give each point `residents × day_ratio` with `day_ratio = ENACT day ÷ ENACT night` of its 1 km cell. On the real Sofia data this blows up: the people present at Tuesday 12:00 add up to **16.6 million** (residents 1,274,290; ENACT daytime total in the area 1.81 million).
 
