@@ -36,8 +36,10 @@ def esc(s):
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD / "_site"
     tasks = [read(p) for p in sorted((BOARD / "tasks").glob("*.md"))]
-    questions = [read(p) for p in sorted((BOARD / "questions").glob("*.md"),
+    questions = [read(p) + (p.name,) for p in sorted((BOARD / "questions").glob("*.md"),
                                          key=lambda p: int(re.sub(r"\D", "", p.stem.split("-")[0]) or 0))]
+    edit = "https://github.com/PetarBonchev/sofia-coverage-twin/edit/main/project/board/questions/"
+    questions = [({**m, "_edit": edit + f}, b) for m, b, f in questions]
     open_q = [q for q in questions if q[0].get("status") != "answered"]
     feedback = [read(p) for p in sorted((BOARD / "feedback").glob("*.md"),
                                         key=lambda p: int(re.sub(r"\D", "", p.stem.split("-")[0]) or 0))] \
@@ -85,7 +87,8 @@ def main():
         return (f'<div class="q"><div class="qh"><span class="mono">{esc(m.get("id"))}</span>'
                 f'<span class="sub">blocks {esc(m.get("blocks"))} · asked {esc(m.get("asked"))}</span></div>'
                 f'<pre>{esc(body)}</pre>'
-                + (f'<div class="ans"><span class="cap">Answer</span> {esc(m.get("answer"))}</div>' if m.get("answer") else "")
+                + (f'<div class="ans"><span class="cap">Answer</span> {esc(m.get("answer"))}</div>' if m.get("answer")
+                   else f'<a class="edit" href="{esc(m["_edit"])}">Answer on GitHub</a>')
                 + "</div>")
 
     cols = []
@@ -121,6 +124,7 @@ h2{{margin:0 0 10px}}
 .q{{background:var(--surface);border:1px solid var(--border);border-radius:4px;margin-bottom:10px}}
 .qh{{display:flex;gap:14px;padding:10px 14px;border-bottom:1px solid var(--border)}}
 .q pre{{white-space:pre-wrap;font-family:inherit;padding:12px 14px;line-height:1.5}}
+.edit{{display:inline-block;margin:0 14px 12px;color:var(--accent,#a5b4fc)}}
 .ans{{padding:10px 14px;border-top:1px solid var(--border)}}
 .grid{{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:26px}}
 .ch{{display:flex;justify-content:space-between;padding:0 2px 8px;list-style:none;cursor:pointer}} .ch::-webkit-details-marker{{display:none}}
