@@ -13,7 +13,7 @@ Each feature is a folder in `specs/`. Shared logic used by several features live
 | `stations` | Add, move or remove a station |
 | `busy-crews` | Mark crews as unavailable |
 | `population` | Day and night population |
-| `coverage` | See travel time per cell and white spots |
+| `coverage` | See travel time per street and area, and white spots |
 | `recommend` | Recommend station locations |
 | `kpis` | Share of people reached in time, average time and other indicators |
 | `scenarios` | Calculate a scenario |
