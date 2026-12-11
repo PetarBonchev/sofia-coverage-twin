@@ -20,7 +20,7 @@
 4. The time must be the exact fastest route under the scenario conditions.
 5. If the fastest time is above `cutoff` (parameter, default 40 min), the result is `over_cutoff`.
 6. If no start point can reach the cell, or the cell is unreachable by snapping, the result is `unreachable`.
-7. If two stations give the same time, take the station with the smaller id.
+7. If two stations give the same time, take the one with more free crews. If that is equal too, take the smaller id.
 
 ## Examples
 - Station A reaches a cell in 300 s, station B in 420 s → 300 s, station A.
