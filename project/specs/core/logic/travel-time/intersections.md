@@ -19,6 +19,7 @@
 |---|---|---|
 | traffic_signals | 5 | 20 |
 | roundabout | 6 | open |
+| signal_crossing | 2 | open |
 | crossing | 1 | open |
 | intersection | 2 | open |
 | none | 0 | 0 |

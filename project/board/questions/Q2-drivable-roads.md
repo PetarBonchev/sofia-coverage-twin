@@ -1,9 +1,9 @@
 ---
 id: Q2
-status: open
+status: answered
 blocks: 
 asked: 2026-12-11
-answer:
+answer: Keep the drivable list as built (now core/data/road-network rule 6). A signalled crossing gets its own node type `signal_crossing` with a small emergency delay of 2 s: people usually do not cross when they hear sirens. Spec updated; adjust the loader and its tests.
 ---
 core/data/road-network says "drivable roads" but does not list the OSM `highway` values, and rule 5 does not say what a signalled pedestrian crossing (`highway=crossing` + `crossing=traffic_signals`) is. P1-02 went ahead with:
 
