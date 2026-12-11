@@ -1,0 +1,6 @@
+# Martin serves vector tiles straight from PostGIS (core/stack rule 5).
+listen_addresses: "0.0.0.0:3000"
+postgres:
+  connection_string: ${DATABASE_URL}
+  auto_publish:
+    from_schemas: [public]
