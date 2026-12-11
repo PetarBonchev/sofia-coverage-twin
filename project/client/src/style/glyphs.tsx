@@ -31,6 +31,8 @@ export const glyphs = {
   layers: (p: P) => <Svg {...p}><path d="m8 2 6 3-6 3-6-3z" /><path d="m2 8 6 3 6-3M2 11l6 3 6-3" /></Svg>,
   settings: (p: P) => <Svg {...p}><circle cx="8" cy="8" r="2" /><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" /></Svg>,
   download: (p: P) => <Svg {...p}><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" /></Svg>,
+  compass: (p: P) => <Svg {...p}><path d="M8 2 10.5 9h-5z" /><path d="M5.5 9 8 14l2.5-5" /></Svg>,
+  locate: (p: P) => <Svg {...p}><circle cx="8" cy="8" r="4" /><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5" /></Svg>,
   search: (p: P) => <Svg {...p}><circle cx="7" cy="7" r="4" /><path d="m10 10 4 4" /></Svg>,
 } as const;
 

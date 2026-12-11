@@ -1,5 +1,59 @@
 {
   "app": {
-    "name": "Sofia Coverage Twin"
+    "name": "Sofia Coverage",
+    "tagline": "emergency services twin",
+    "small_screen": "This app needs a larger screen. Please open it on a computer or a tablet."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "map": "Map",
+    "results": "Results",
+    "scenarios": "Scenarios",
+    "compare": "Compare",
+    "data_sources": "Data sources",
+    "settings": "Settings",
+    "collapse": "Collapse panel",
+    "expand": "Expand panel"
+  },
+  "scenario": {
+    "title": "This scenario",
+    "changes_one": "{{count}} change",
+    "changes_other": "{{count}} changes",
+    "unnamed": "Unsaved scenario",
+    "undo": "Undo",
+    "redo": "Redo",
+    "save": "Save"
+  },
+  "data": {
+    "title": "Data"
+  },
+  "map": {
+    "label": "Map",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "north": "Point north",
+    "locate": "Show my location",
+    "full_screen": "Full screen",
+    "restore": "Show panels"
+  },
+  "actions": {
+    "label": "Scenario actions",
+    "station": "Station",
+    "crews": "Crews",
+    "works": "Works",
+    "district": "District",
+    "incident": "Incident",
+    "recommend": "Recommend",
+    "scenario": "Scenario",
+    "hide_bar": "Hide action bar",
+    "show_bar": "Show action bar"
+  },
+  "results": {
+    "title": "Results",
+    "export": "Export",
+    "expand": "Open full results",
+    "close_full": "Back to map",
+    "compare": "Compare",
+    "empty": "Run a scenario"
   }
 }
