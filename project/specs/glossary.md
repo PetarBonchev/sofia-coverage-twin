@@ -34,7 +34,7 @@ One line per term used across the specs. The spec in brackets holds the full rul
 - **KPI**: a number that scores coverage; each service has one **headline KPI** (kpis/logic).
 - **Reached**: a point with a time at or under the limit.
 - **Baseline**: the KPIs of the current stations in a reference scenario; scenarios show their difference from it (kpis/logic).
-- **Target**: a D2 goal (T1–T4) that is measured and reported (kpis/logic).
+- **Target**: a D2 goal (T1–T3) that is measured and reported (kpis/logic).
 - **White spot**: a place reached by neither service within its limit (kpis/logic).
 
 ## Scenarios and changes

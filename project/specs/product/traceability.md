@@ -25,7 +25,7 @@ Where each requirement of the course and each promise of D2 (scope) and D3 (plan
 | Baselines: empty roads, rush hour, snow | compare/logic rule 5 | `now` added |
 | White spots cut by one fifth with at most 2 stations | kpis/logic T1 | — |
 | Times within 20% of Google Maps | kpis/logic T2, validation/logic | aim now around 15% median |
-| One scenario under half a minute | kpis/logic T3 | measured on the first version, no build target before |
+| One scenario under half a minute | — | dropped: no time limit; speed is measured, not targeted |
 | At least 3 sources: OSM, NSI and Sofiaplan, Open-Meteo | core/data/sources | GHS-POP, ENACT-POP and TomTom added |
 | Stations checked against the services' public lists | core/data/stations | the repo list decides |
 | Population spread over a grid by residential buildings | core/data/population | 100 m GHS-POP points scaled to NSI; no grid |
@@ -33,7 +33,7 @@ Where each requirement of the course and each promise of D2 (scope) and D3 (plan
 | Recommendations respect available crews and possible sites, with an explanation of people gained and KPIs improved | recommend/logic, candidate-sites/data | — |
 | Data through OGC API Features, scenarios through OGC API Processes | core/api/conventions | — |
 | Weather every hour, roads and stations weekly | data-sync/data, live/logic | weather fetched every 6 h; the live coverage is recalculated every hour |
-| Every value keeps where and when it was taken | data-sync/data rule 7, core/data/quality | — |
+| Every value keeps where and when it was taken | data-sync/data rule 7, core/data/quality (kpis/logic T3) | — |
 | Dispatchers can temporarily move a free crew | scenarios/data (set crews), recommend/logic `move` | — |
 
 ## D3 promises

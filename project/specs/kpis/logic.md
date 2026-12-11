@@ -44,8 +44,7 @@
    |---|---|---|
    | T1 | Recommendations cut `white_spot_people` by at least one fifth with at most 2 added or moved stations | recommend, `k = 2`, on each reference scenario; the achieved cut is reported as it is |
    | T2 | Travel times close to Google Maps (D2: within 20%; current aim: median error around 15%) | validation/logic |
-   | T3 | One whole-city scenario is fast enough to try several in a row (D2: under 30 s) | measured on the first version (core/logic/routing open question) |
-   | T4 | Every value can be traced to its source and fetch time | core/data/quality |
+   | T3 | Every value can be traced to its source and fetch time | core/data/quality |
 
 ## Examples
 - 3 points: 100 people at 5 min, 50 at 12 min, 10 unreachable → reached_8 = 100/160 = 62.5%; avg_time = (100×5 + 50×12 + 10×40) / 160 = 9.4 min.
