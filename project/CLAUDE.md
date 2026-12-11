@@ -10,7 +10,7 @@
 
 Work is split into tasks in `board/tasks/` (format in `board/README.md`). Commit straight to `main`; no pull requests.
 
-1. `git pull`. Take the first `open` item in `board/feedback/` if there is one; otherwise the first `todo` task (lowest id) whose `needs` are all `done`.
+1. `git pull`. First, for every question in `board/questions/` with `status: answered` whose `blocks` task is still `blocked`: write the decision into the spec, set the task back to `todo`, and commit and push both together. Then take the first `open` item in `board/feedback/` if there is one; otherwise the first `todo` task (lowest id) whose `needs` are all `done`.
 2. Claim it: set `status: building`, `owner`, `updated`; commit and push only that. If the push is rejected, pull and start again at step 1.
 3. Read the task's specs, their dependencies and the glossary (`specs/glossary.md`). Nothing else is required reading.
 4. Write tests from the specs' rules and examples, then the code, until the task's "Done when" holds.

@@ -123,7 +123,7 @@ h2{{margin:0 0 10px}}
 .qs{{margin-bottom:26px}}
 .q{{background:var(--surface);border:1px solid var(--border);border-radius:4px;margin-bottom:10px}}
 .qh{{display:flex;gap:14px;padding:10px 14px;border-bottom:1px solid var(--border)}}
-.q pre{{white-space:pre-wrap;font-family:inherit;padding:12px 14px;line-height:1.5}}
+.q pre{{white-space:pre-wrap;font-family:inherit;padding:12px 14px;line-height:1.5;overflow-wrap:anywhere}}
 .edit{{display:inline-block;margin:0 14px 12px;color:var(--accent,#a5b4fc)}}
 .ans{{padding:10px 14px;border-top:1px solid var(--border)}}
 .grid{{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:26px}}
@@ -131,7 +131,7 @@ h2{{margin:0 0 10px}}
 .col.blocked .cap{{color:var(--err)}} .col.building .cap{{color:var(--accent)}} .col.next .cap{{color:var(--ok)}}
 .list{{background:var(--surface);border:1px solid var(--border);border-radius:4px}}
 .t{{padding:9px 12px;border-bottom:1px solid var(--border)}} .t:last-child{{border-bottom:0}}
-.note{{margin-top:4px}}
+.note,.ans{{margin-top:4px;overflow-wrap:anywhere}}
 .feats{{max-width:520px}}
 .fr{{display:grid;grid-template-columns:230px 1fr 48px;gap:12px;align-items:center;padding:5px 0}}
 .bar{{height:6px;background:var(--border);position:relative}} .bar i{{position:absolute;inset:0 auto 0 0;background:var(--accent)}}
