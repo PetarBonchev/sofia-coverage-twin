@@ -9,10 +9,10 @@
 
 Work is split into tasks in `board/tasks/` (format in `board/README.md`). Commit straight to `main`; no pull requests.
 
-1. `git pull`. Take the first `todo` task (lowest id) whose `needs` are all `done`.
+1. `git pull`. Take the first `open` item in `board/feedback/` if there is one; otherwise the first `todo` task (lowest id) whose `needs` are all `done`.
 2. Claim it: set `status: building`, `owner`, `updated`; commit and push only that. If the push is rejected, pull and start again at step 1.
 3. Read the task's specs, their dependencies and the glossary (`specs/glossary.md`). Nothing else is required reading.
 4. Write tests from the specs' rules and examples, then the code, until the task's "Done when" holds.
 5. If something is missing or unclear in a spec, do not guess: add a question in `board/questions/`, set the task to `blocked` with a one-line note, push, and go back to step 1.
-6. When done: pull with rebase, run the tests again, set `status: done` and replace "Done when" with a one-line note on what was built. Commit the code and the task file together and push.
+6. When done: pull with rebase, run the tests again, set `status: done` and replace "Done when" with a one-line note on what was built (for feedback: fill `note`). If the screen changed, save screenshots (Playwright, 1280×800) under `board/shots/<task id>/` and list them in `shots:`. Commit the code, screenshots and the board file together and push.
 7. Repeat until no task can be taken.

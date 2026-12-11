@@ -21,6 +21,25 @@ Done when: ...                     # replaced by a one-line note when done or bl
 
 The board shows a todo task as **next** when all its `needs` are done.
 
+**Screenshots**: a task that changes the screen adds one or more PNGs (1280×800) under `shots/<task id>/` and lists them in its front matter, e.g. `shots: P5-02/layout.png`. The newest appear under "Latest screens" on the board.
+
+## Feedback: `feedback/F<n>-<slug>.md`
+
+Design wishes and change requests from the owner, usually about a screenshot.
+
+```
+---
+id: F2
+status: open            # open | building | done
+task: P5-02             # the task it is about
+asked: 2026-12-14
+note:                   # the agent's one line when done
+---
+The left panel is too wide; make it about 20 px narrower.
+```
+
+Agents take open feedback before any new task.
+
 ## Questions: `questions/Q<n>-<slug>.md`
 
 ```

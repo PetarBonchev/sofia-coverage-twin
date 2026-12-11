@@ -3,6 +3,7 @@
 Usage: python tools/board.py [out_dir]   (default: board/_site)
 """
 import html
+import shutil
 import re
 import sys
 from datetime import date
@@ -38,6 +39,26 @@ def main():
     questions = [read(p) for p in sorted((BOARD / "questions").glob("*.md"),
                                          key=lambda p: int(re.sub(r"\D", "", p.stem.split("-")[0]) or 0))]
     open_q = [q for q in questions if q[0].get("status") != "answered"]
+    feedback = [read(p) for p in sorted((BOARD / "feedback").glob("*.md"),
+                                        key=lambda p: int(re.sub(r"\D", "", p.stem.split("-")[0]) or 0))] \
+        if (BOARD / "feedback").exists() else []
+
+    def shots_of(m):
+        return [x.strip() for x in m.get("shots", "").split(",") if x.strip()]
+
+    # latest screens: done tasks with shots, newest first
+    shown = sorted([(m, b) for m, b in tasks if shots_of(m)], key=lambda t: t[0].get("updated", ""), reverse=True)
+    gallery = "".join(
+        f'<a class="shot" href="shots/{esc(sh)}"><img src="shots/{esc(sh)}" loading="lazy" alt="">'
+        f'<span><span class="mono">{esc(m.get("id"))}</span> {esc(m.get("title"))}</span></a>'
+        for m, _ in shown[:8] for sh in shots_of(m)[:1])
+
+    fb_rows = "".join(
+        f'<div class="t"><div><span class="mono">{esc(m.get("id"))}</span> '
+        f'<span class="sub">on {esc(m.get("task"))} · {esc(m.get("status"))} · {esc(m.get("asked"))}</span></div>'
+        f'<div class="note">{esc(b)}</div>'
+        + (f'<div class="note sub">{esc(m.get("note"))}</div>' if m.get("note") else "") + "</div>"
+        for m, b in feedback)
     done_q = [q for q in questions if q[0].get("status") == "answered"]
 
     total = len(tasks)
@@ -73,7 +94,9 @@ def main():
         rows = "".join(
             f'<div class="t"><div><span class="mono">{esc(m.get("id"))}</span> {esc(m.get("title"))}</div>'
             f'<div class="sub">{esc(m.get("owner") or "unassigned")} · {esc(m.get("updated"))}</div>'
-            + (f'<div class="note">{esc(b)}</div>' if b and s in ("building", "blocked", "done") else "") + "</div>"
+            + (f'<div class="note">{esc(b)}</div>' if b and s in ("building", "blocked", "done") else "")
+            + "".join(f'<a href="shots/{esc(sh)}"><img class="thumb" src="shots/{esc(sh)}" loading="lazy" alt=""></a>' for sh in shots_of(m)[:1])
+            + "</div>"
             for m, b in items)
         cols.append(f'<details class="col {s}" open><summary class="ch"><span class="cap">{s}</span>'
                     f'<span class="num sub">{len(items)}</span></summary><div class="list">{rows}</div></details>')
@@ -111,6 +134,11 @@ h2{{margin:0 0 10px}}
 .fr .num{{text-align:right}}
 .empty{{color:var(--muted);padding:6px 0 18px}}
 .t .mono{{overflow-wrap:anywhere}}
+.gal{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}}
+.shot{{display:block;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);text-decoration:none}}
+.shot img{{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border)}}
+.shot > span{{display:block;padding:8px 10px}}
+.thumb{{display:block;width:100%;margin-top:8px;border:1px solid var(--border);border-radius:3px}}
 .list:empty{{display:none}}
 .ch .num::after{{content:' ▾';color:var(--muted)}} details:not([open]) .ch .num::after{{content:' ▸'}}
 @media (max-width:760px){{
@@ -133,6 +161,8 @@ h2{{margin:0 0 10px}}
 </header>
 <div class="qs"><h2 class="cap">Waiting for you · {len(open_q)}</h2>
 {"".join(qblock(m, b) for m, b in open_q) or '<div class="empty">Nothing waiting.</div>'}</div>
+{('<div class="qs"><h2 class="cap">Latest screens</h2><div class="gal">' + gallery + '</div></div>') if gallery else ""}
+{('<div class="qs"><h2 class="cap">Your feedback</h2><div class="list">' + fb_rows + '</div></div>') if fb_rows else ""}
 <div class="grid">{"".join(cols)}</div>
 <div class="feats"><h2 class="cap">By part</h2>{feat_rows}</div>
 {('<div class="qs" style="margin-top:26px"><h2 class="cap">Answered</h2>' + "".join(qblock(m, b) for m, b in done_q) + "</div>") if done_q else ""}
@@ -142,6 +172,8 @@ if (matchMedia('(max-width:760px)').matches)
 </script>
 </body></html>"""
     out.mkdir(parents=True, exist_ok=True)
+    if (BOARD / "shots").exists():
+        shutil.copytree(BOARD / "shots", out / "shots", dirs_exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
     print(out / "index.html")
 
