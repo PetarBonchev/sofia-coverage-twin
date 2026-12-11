@@ -23,11 +23,13 @@
 4. Each population point takes the `day_ratio` of the 1 km cell it falls in.
 5. People present = `residents × (night_share × 1 + day_share × day_ratio)`, where `day_share = hour_curve[hour]` (0 = night, 1 = day) and `night_share = 1 − day_share`.
 6. `hour_curve` is a parameter (24 values, 0–1).
-7. Population points are snapped to streets like any other point (core/logic/travel-time/snapping).
+7. On Saturdays, Sundays and holidays `day_share` is 0 at every hour (the night pattern: people mostly at home).
+8. Population points are snapped to streets like any other point (core/logic/travel-time/snapping).
 
 ## Examples
 - Point with 40 residents, `day_ratio` 0.5, hour 03:00 (`hour_curve` 0) → 40 present.
 - Same point, hour 12:00 (`hour_curve` 1) → 20 present.
+- Same point, Sunday 12:00 → 40 present.
 
 ## Out of scope
 - Individual people or trips.
@@ -35,4 +37,3 @@
 
 ## Open questions
 - Research `hour_curve` (starting idea: 0 at night, rising 07–09, 1 at 09–17, falling 17–19).
-- Weekends: ENACT-POP has no weekday/weekend split. Use the night pattern for weekend days?

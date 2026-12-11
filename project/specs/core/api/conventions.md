@@ -29,6 +29,7 @@
    - Fields and endpoints may be added at any time. Clients ignore fields they do not know.
    - Renaming or removing a field or endpoint, or changing what one means, needs a new version (`/api/v2/`).
 8. **Language**: the API has no language. Names, codes and keys only.
+9. **No login**: anyone who can reach the app sees and edits all scenarios. Limiting access, if needed, is done outside the app (network).
 
 ## Examples
 - `GET /api/v1/collections/stations/items` → GeoJSON with `crews_total`, `crews_free`.
@@ -39,4 +40,4 @@
 - The endpoints and fields of each feature (its own `api` spec).
 
 ## Open questions
-- Whether users must log in.
+- 
