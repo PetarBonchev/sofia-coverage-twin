@@ -53,7 +53,8 @@ def test_rule4_one_osm_station_matches_one_list_station():
 def test_rules1_2_3_the_repo_list(tmp_path):
     lst = st.read_list()
     fire = [s for s in lst if s.service == "fire"]
-    assert sorted(s.name for s in fire) == [f"0{i} РСПБЗН" for i in range(1, 10)]   # research §9
+    assert sorted(s.name for s in fire) == [f"0{i} РСПБЗН" for i in range(1, 10)] + [
+        "УПБЗН Кремиковци", "УСПБЗН Нови Искър"]   # research §9, Q4
     assert any(s.service == "ambulance" and "Сточна гара" in s.name for s in lst)
     assert all(s.crews_total == 2 for s in lst)
     p = tmp_path / "l.json"

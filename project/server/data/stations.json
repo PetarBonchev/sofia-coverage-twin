@@ -10,6 +10,8 @@
   {"id": "f07", "service": "fire", "name": "07 РСПБЗН", "address": "ул. „Айдемир“ 5, 1756", "location": [23.361473, 42.654822], "crews_total": 2},
   {"id": "f08", "service": "fire", "name": "08 РСПБЗН", "address": "ул. „Поручик Неделчо Бончев“ 2, 1528", "location": [23.415597, 42.666458], "crews_total": 2},
   {"id": "f09", "service": "fire", "name": "09 РСПБЗН", "address": "бул. „Петър Дертлиев“ 8, 1335", "location": [23.277185, 42.716235], "crews_total": 2},
+  {"id": "f10", "service": "fire", "name": "УПБЗН Кремиковци", "address": null, "location": [23.486792, 42.738865], "crews_total": 2},
+  {"id": "f11", "service": "fire", "name": "УСПБЗН Нови Искър", "address": null, "location": [23.339279, 42.801897], "crews_total": 2},
   {"id": "a01", "service": "ambulance", "name": "ЦСМП София (Сточна гара)", "address": "бул. „Васил Левски“ 129, 1202", "location": [23.332168, 42.704408], "crews_total": 2},
   {"id": "a02", "service": "ambulance", "name": "ФСМП Нови Искър", "address": "ул. „Искърско дефиле“ 121", "location": [23.343826, 42.803169], "crews_total": 2}
  ],
