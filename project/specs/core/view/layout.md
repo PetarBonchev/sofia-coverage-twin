@@ -7,35 +7,43 @@
 - None. This spec sets the frame every screen lives in.
 
 ## Output
-- The app shell: navigation, map area, results panel and the bars around the map.
+- The app shell: left panel, map area, results panel and the bars on the map.
 
 ## Rules
 1. **Devices**
    - Desktop browser is the target, from 1366×768 up to 4K.
    - Tablet: view only (map and results), no editing.
    - Phone: a notice asks for a larger screen.
-2. **Left: navigation**
-   - Shows the app name and the sections: Map, Results, Scenarios, Compare, Data sources, Settings, and the language switch.
-   - Data sources shows each source with its sync status and data age.
-   - Collapses to an icon strip.
+2. **Left panel**, top to bottom:
+   - App name with the ring motif.
+   - Navigation: Map, Results, Scenarios, Compare, Data sources, Settings. The language switch is in Settings.
+   - **This scenario**: the scenario name, the number of changes, and one list with a row per part of the scenario: time, weather, then every change (station, crews, works, district, incident) with a short detail line. Clicking the time or weather row opens its editor; clicking a change shows it on the map. Under the list: undo, redo, save.
+   - **Data**: one row per data group with its age (e.g. "Roads 9 days old"). The age is in the warning colour when it is past the source's sync interval.
+   - The panel collapses to an icon strip.
 3. **Centre: map**. The map is the main view and takes all space the panels leave.
 4. **Top strip on the map**
-   - Current time and weather of the scenario (e.g. "Tue 08:00 · snow"). Clicking opens the editor for them.
-   - The view switcher: streets, areas, population, routes.
-5. **Bottom action bar on the map**
-   - Buttons that place things on the map or start an action: station, crew change, works, future district, incident, recommend.
-   - A picker for scenarios and presets.
-   - The bar can be hidden with its own button.
-6. **Right: results panel**
-   - Shows the KPIs of the current scenario.
-   - One button expands it to a full Results screen with a layout made for the full width.
-7. **Full-screen map**
-   - Hides the navigation, results panel, top strip and action bar.
-   - Only the map and its controls (zoom, rotate, locate) stay, plus one button that brings everything back.
+   - Left: a **View** dropdown and a **Service** dropdown. Each shows its label and the current value with a ▾. The open list has a glyph and name per item and marks the selected one; the list can grow.
+   - Right: the limit and the time scale (core/view/time-scale) in one box.
+   - Each item is its own box, with a gap between them.
+   - Time and weather are not repeated here (they are in the left panel).
+5. **Map controls**: one box split by thin lines, at the right under the top strip: zoom in, zoom out, north, locate, full screen.
+6. **Bottom action bar on the map**
+   - Separate buttons with a gap between them: station, crews, works, district, incident; then recommend (primary); then the scenario picker; then the button that hides the bar.
+   - The scale bar sits at the bottom right, above the action bar.
+7. **Right: results panel**
+   - Header: "Results", an export icon and an expand icon. Export appears only there.
+   - The headline KPI, the other KPIs, and the lowest districts.
+   - Compare is one button at the bottom.
+   - Expand opens a full Results screen with a layout made for the full width.
+8. **Full-screen map**
+   - Hides the left panel, results panel, top strip and action bar.
+   - Only the map and its controls stay, plus one button that brings everything back.
 
 ## Examples
+- Reference picture: `design/mockup-map.png` (the view list is shown open).
 - A presenter hides everything: only the map, the map controls and the restore button are visible.
-- A planner on a 1366×768 laptop collapses the navigation to icons to give the map more room.
+- A planner clicks "Works · Tsarigradsko shose" in the left panel: the map moves to the works.
+- Roads synced weekly, last sync 9 days ago: "Roads 9 days old" in the warning colour.
 
 ## Out of scope
 - What each panel and screen contains in detail (each feature's view spec).

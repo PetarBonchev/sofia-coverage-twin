@@ -1,0 +1,38 @@
+# core/view/map — Base map and 3D view
+
+## Dependencies
+- core/view/style
+- core/view/time-scale
+- core/data/road-network
+- core/data/buildings
+
+## Input
+- Streets with their times, buildings, trees and parks from OpenStreetMap.
+- The zoom level.
+
+## Output
+- The map drawn under every map view.
+
+## Rules
+1. **Flat map** (city zoom)
+   - Background `#E3E0D9`. Parks and grass `#D6DCC8`.
+   - Every coloured street has a thin dark edge: `#24211D` at 38% opacity, slightly wider than the street, drawn under it.
+   - Street width grows with road class (main roads widest).
+2. **3D view** (street zoom)
+   - Past a set zoom, the map tilts and buildings rise as plain blocks.
+   - Building height: the OSM `height` tag, else `building:levels` × a level height.
+   - Faces are flat tones, never shaded by a light: top `#F6F2EA`, sides `#E2DCD1` and `#D4CDC1` (by facing), edges `#968E82`.
+   - Trees from OSM tree points: a short trunk `#786955` with a round crown `#96AA78`, outline `#6E8058`.
+   - Streets keep their time colours and edges.
+3. Stations and other placed things stay visible in both views.
+
+## Examples
+- Reference picture: `design/mockup-3d.png`.
+- Zooming into the centre of Sofia: the street map tilts, buildings rise to their tagged heights, trees appear along boulevards.
+
+## Out of scope
+- The time colours (core/view/time-scale).
+
+## Open questions
+- Zoom level where the 3D view starts.
+- Level height and the height of a building with no tags.
