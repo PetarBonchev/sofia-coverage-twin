@@ -21,12 +21,11 @@
   - up to `spot_count` (default 3) nearest real spots within `spot_radius` (default 1 km), each with its headline KPI gain and distance from the ideal point
   - in `move` mode: which existing station moves
 - Headline KPI and `white_spot_people` before and after, using the ideal points and using the best real spots.
-- Whether the solution is proven optimal.
 
 ## Rules
 1. The optimiser places stations only on ideal points.
 2. It maximises the service's headline KPI (kpis/logic) under the scenario.
-3. The result must be optimal. If the optimiser stops at `time_limit` (parameter, default 60 s), it returns the best solution found and marks it as not proven optimal.
+3. The result must be optimal.
 4. After the ideal points are chosen, each one is replaced in turn by each of its real spots (the other stations stay), and the headline KPI is recalculated. Real spots are sorted by that KPI, best first.
 5. If an ideal point has no real spot within `spot_radius`, the output says so.
 6. The other service is not changed and not considered.
@@ -39,4 +38,4 @@
 - Choosing between services.
 
 ## Open questions
-- none
+- Target calculation time. Set after the first version is measured.
