@@ -18,6 +18,9 @@ from shapely.geometry import MultiPolygon, shape
 from sct.db.versions import record_fetch
 
 COUNT = 24
+DATA_DIR = Path(__file__).resolve().parents[3] / "data" / "districts"
+BORDERS = DATA_DIR / "borders.geojson"
+CENSUS = DATA_DIR / "census_2021.csv"
 SOURCE = "districts"
 
 # Official Bulgarian transliteration (Закон за транслитерацията, 2009)
@@ -110,6 +113,14 @@ def load(conn: psycopg.Connection, borders: Path, census: Path, fetched_at: date
         (SOURCE, fetch_id, SOURCE))
     conn.commit()
     return fetch_id
+
+
+def ensure_loaded(conn: psycopg.Connection, fetched_at: datetime) -> bool:
+    """Once-only source: load the bundled files if no districts fetch exists yet."""
+    if conn.execute("SELECT 1 FROM source_fetch WHERE source = %s AND status = 'ok'", (SOURCE,)).fetchone():
+        return False
+    load(conn, BORDERS, CENSUS, fetched_at)
+    return True
 
 
 def district_of(conn: psycopg.Connection, data_version: str, lon: float, lat: float) -> int | None:

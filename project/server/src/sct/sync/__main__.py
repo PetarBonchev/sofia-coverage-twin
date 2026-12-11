@@ -11,7 +11,7 @@ from sct.db.versions import newest_version, prune_versions
 from sct.heartbeat import beat
 from sct.parameters import defaults
 from sct.settings import data_dir, database_url
-from sct.data import buildings, candidate_sites, road_network, stations, weather
+from sct.data import buildings, candidate_sites, districts, road_network, stations, weather
 from sct.sync import osm
 
 SOFIA = ZoneInfo("Europe/Sofia")
@@ -21,6 +21,8 @@ log = logging.getLogger("sct.sync")
 def osm_sync() -> None:
     with psycopg.connect(database_url()) as conn:
         try:
+            if districts.ensure_loaded(conn, datetime.now(SOFIA)):
+                log.info("districts loaded")
             ex = osm.sync(conn, data_dir() / "osm", datetime.now(SOFIA).date())
             log.info("osm sync: data version %s", ex.data_version)
             road_network.load(conn, ex.data_version)

@@ -79,3 +79,29 @@ def test_load_records_provenance_and_joins_existing_versions(db, tmp_path):
     assert db.execute("SELECT source, fetched_at FROM source_fetch WHERE id = %s", (fid,)).fetchone() == ("districts", T)
     assert db.execute("SELECT count(*), sum(residents_2021) FROM version_district WHERE data_version = %s",
                       (v,)).fetchone() == (24, sum(1000 * (i + 1) for i in range(24)))
+
+
+def test_bundled_sofia_files_give_24_districts_with_the_nsi_total():
+    ds = districts.read(districts.BORDERS, districts.CENSUS)
+    assert len(ds) == 24
+    assert sum(d["residents_2021"] for d in ds) == 1_274_290
+    names = {d["name_bg"]: d["name_en"] for d in ds}
+    assert names["Люлин"] == "Lyulin" and names["Младост"] == "Mladost"
+    assert names["Овча купел"] == "Ovcha kupel"
+
+
+def test_bundled_borders_cover_sofia_and_place_known_points(db):
+    f = record_fetch(db, "osm", datetime(2026, 12, 11, tzinfo=timezone.utc), ref="t")
+    v = create_version(db, f, date(2026, 12, 11))
+    assert districts.ensure_loaded(db, datetime(2026, 12, 11, tzinfo=timezone.utc))
+    assert not districts.ensure_loaded(db, datetime(2026, 12, 11, tzinfo=timezone.utc))   # once only
+    name = lambda lon, lat: db.execute(
+        "SELECT name_en FROM version_district WHERE data_version = %s AND id = %s",
+        (v, districts.district_of(db, v, lon, lat))).fetchone()[0]
+    assert name(23.3218, 42.6977) == "Sredets"            # city centre
+    assert name(23.3757, 42.6510) == "Mladost"            # Mladost 1
+    assert name(23.2470, 42.7150) == "Lyulin"
+    assert districts.district_of(db, v, 22.90, 42.70) is None    # west of the municipality
+    area = db.execute("SELECT sum(ST_Area(geom::geography)) / 1e6 FROM version_district WHERE data_version = %s",
+                      (v,)).fetchone()[0]
+    assert 1300 < area < 1380                              # Sofia Municipality ≈ 1342 km²
