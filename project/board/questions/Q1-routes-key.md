@@ -3,7 +3,7 @@ id: Q1
 status: open
 blocks: 
 asked: 2026-12-11
-answer:
+answer: lets wait on the api key for now, will add it later
 ---
 quality/fixtures rule 4 asks for recorded Routes API answers. No Routes API key was available, so `server/tests/fixtures/recorded/routes_api_compute_routes.json` is a stand-in in the documented response shape, marked `"recorded": false`. Nothing is blocked yet; validation (P7-02) will need real answers.
 
