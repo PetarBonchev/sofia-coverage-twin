@@ -15,6 +15,7 @@
 3. Stations are snapped the same way, as start points.
 4. Time to reach a snapped point on segment A→B = time to reach A + `f` × segment time. If the reverse segment B→A exists, take the smaller of that and time to reach B + (1 − `f`) × reverse segment time.
 5. The distance from the point to the road is not counted in the time.
+6. A cell is unreachable if neither the cell nor any of its 8 neighbouring cells contains a segment.
 
 ## Examples
 - Segment A→B of 60 s, `f = 0.25`, A reached at 100 s, no reverse segment → 115 s.
@@ -23,4 +24,4 @@
 - Walking from the road to the building.
 
 ## Open questions
-- Above what distance from the nearest road is a cell treated as unreachable?
+- none

@@ -1,0 +1,35 @@
+# core/logic/routing — Fastest time from stations to every cell
+
+## Dependencies
+- core/logic/travel-time/segment-time
+- core/logic/travel-time/snapping
+- core/data/grid
+
+## Input
+- Stations of one service (ambulance or fire), each with its number of free crews.
+- All grid cells.
+- Scenario conditions (passed on to segment-time).
+
+## Output
+- For each cell: fastest time in seconds and the id of the station it comes from, or `over_cutoff`, or `unreachable`.
+
+## Rules
+1. The two services are routed separately.
+2. Only stations with at least one free crew are start points.
+3. Time is from the station to the cell.
+4. The time must be the exact fastest route under the scenario conditions.
+5. If the fastest time is above `cutoff` (parameter, default 40 min), the result is `over_cutoff`.
+6. If no start point can reach the cell, or the cell is unreachable by snapping, the result is `unreachable`.
+7. If two stations give the same time, take the station with the smaller id.
+
+## Examples
+- Station A reaches a cell in 300 s, station B in 420 s → 300 s, station A.
+- Station A has 0 free crews → A is ignored → 420 s, station B.
+- Fastest time 50 min → `over_cutoff`.
+
+## Out of scope
+- Trips to hospitals and back.
+- Crews moving over time.
+
+## Open questions
+- Target calculation time for a whole scenario. Set after the first version is measured.
