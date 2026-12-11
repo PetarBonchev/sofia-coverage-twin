@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useKeys } from "./ui/keys";
 import { LeftPanel } from "./shell/LeftPanel";
 import { MapArea } from "./shell/MapArea";
 import { FullResults, ResultsPanel } from "./shell/ResultsPanel";
@@ -10,6 +12,8 @@ export default function App() {
   const { t } = useTranslation();
   const s = useShell();
   const fullResults = s.screen === "results";
+  const { setFullScreen } = s;
+  useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v) }), [setFullScreen]));
   return (
     <>
       <div className={s.fullScreen ? "app full-screen" : "app"}>

@@ -55,5 +55,13 @@
     "close_full": "Back to map",
     "compare": "Compare",
     "empty": "Run a scenario"
+  },
+  "ui": {
+    "more_info": "More information",
+    "computing": "Computing",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
+    "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
   }
 }
