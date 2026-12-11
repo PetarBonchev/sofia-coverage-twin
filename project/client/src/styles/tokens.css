@@ -1,0 +1,29 @@
+/* core/view/style rule 7: warm stone + indigo, light theme */
+:root {
+  --color-bg: #faf9f7;
+  --color-surface: #ffffff;
+  --color-border: #e6e2dc;
+  --color-muted: #6b655c;
+  --color-text: #24211d;
+  --color-accent: #4a55a2;
+  --color-accent-light: #e3e5f4;
+  --color-ok: #2f7a4f;
+  --color-warning: #a86b0c;
+  --color-error: #a8322d;
+  --color-map-box-border: #cfcac1;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius: 4px;
+}
+
+html, body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
