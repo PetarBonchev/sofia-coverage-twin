@@ -26,7 +26,7 @@
 - `clear` → 1.0.
 
 ## Out of scope
-- Mapping Open-Meteo data to a condition (weather data spec).
+- Mapping Open-Meteo data to a condition (weather/data).
 - Different weather in different parts of the city.
 
 ## Open questions
