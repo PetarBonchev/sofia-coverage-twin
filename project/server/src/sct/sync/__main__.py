@@ -11,7 +11,7 @@ from sct.db.versions import newest_version, prune_versions
 from sct.heartbeat import beat
 from sct.parameters import defaults
 from sct.settings import data_dir, database_url
-from sct.data import road_network
+from sct.data import buildings, road_network
 from sct.sync import osm
 
 SOFIA = ZoneInfo("Europe/Sofia")
@@ -24,6 +24,7 @@ def osm_sync() -> None:
             ex = osm.sync(conn, data_dir() / "osm", datetime.now(SOFIA).date())
             log.info("osm sync: data version %s", ex.data_version)
             road_network.load(conn, ex.data_version)
+            buildings.load(conn, ex.data_version)
         except osm.SyncError as e:
             log.error("osm sync failed, last good data stays: %s", e)
             return
