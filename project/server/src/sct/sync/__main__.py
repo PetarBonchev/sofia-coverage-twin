@@ -11,7 +11,7 @@ from sct.db.versions import newest_version, prune_versions
 from sct.heartbeat import beat
 from sct.parameters import defaults
 from sct.settings import data_dir, database_url
-from sct.data import buildings, candidate_sites, road_network, stations
+from sct.data import buildings, candidate_sites, road_network, stations, weather
 from sct.sync import osm
 
 SOFIA = ZoneInfo("Europe/Sofia")
@@ -35,12 +35,24 @@ def osm_sync() -> None:
         osm.remove_files(data_dir() / "osm", gone)
 
 
+def weather_sync() -> None:
+    with psycopg.connect(database_url()) as conn:
+        try:
+            weather.refresh(conn, defaults(), datetime.now(SOFIA))
+            log.info("weather sync done")
+        except OSError as e:   # network errors: the stored forecast stays
+            conn.rollback()
+            log.error("weather sync failed: %s", e)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
     scheduler = BlockingScheduler(timezone=SOFIA)
     scheduler.add_job(beat, "interval", seconds=15, args=["sync"])
     # weekly, early Monday; and at install when there is no data yet
     scheduler.add_job(osm_sync, "cron", day_of_week="mon", hour=3, minute=0, max_instances=1, coalesce=True)
+    scheduler.add_job(weather_sync, "interval", hours=defaults()["weather_refresh"], max_instances=1,
+                      coalesce=True, next_run_time=datetime.now(SOFIA))
     with psycopg.connect(database_url()) as conn:
         try:
             first = newest_version(conn) is None
