@@ -27,7 +27,7 @@ A scenario is the full set of inputs for one calculation. It describes one momen
 2. Month comes from the date.
 3. Season comes from the date, using the season date ranges from core/logic/travel-time/time-of-day.
 4. Incidents are handled in list order (see core/logic/dispatch).
-5. A scenario is compared against a baseline: the same scenario with no `works`, `stations`, `additions`, `incidents` or `parameters` changes.
+5. Comparing scenarios is defined in compare/logic.
 
 ## Examples
 - `{ time: 2027-01-15 08:00, weather: snow, works: [Tsarigradsko shose, full, both], incidents: [building X, 0 ambulance, 2 fire] }`.

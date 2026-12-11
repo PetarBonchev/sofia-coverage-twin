@@ -1,0 +1,32 @@
+# compare/logic — Comparing two scenarios
+
+## Dependencies
+- scenarios/data
+- kpis/logic
+- core/logic/routing
+
+## Input
+- Two saved scenarios: A (the one being looked at) and B (the one it is compared with).
+
+## Output
+- For every KPI, for the city and each district: value in A, value in B, difference A − B, and whether it is better or worse.
+- For every street and every point of the map, per service: time difference A − B in seconds.
+- Points that entered or left the white spots, with the number of people.
+
+## Rules
+1. Exactly two scenarios are compared.
+2. Every run is saved as a scenario; the user picks any two.
+3. **Unchanged twin**: a shortcut builds B from A by keeping `time` and `weather` and clearing `works`, `stations`, `additions`, `incidents` and `parameters`. It shows the effect of the user's changes alone.
+4. If A has none of those changes, the twin would equal A, so the shortcut is disabled and the user is told there is nothing to compare.
+5. **Reference scenarios** come ready: `now` (current time, live weather), `rush_hour` (next weekday 08:00, `clear`), `snow` (next weekday 08:00, `snow`). The user can mark any saved scenario as a reference too.
+6. For KPIs where lower is better (times, `white_spot_people`), a negative difference is better; for percentages, a positive one.
+
+## Examples
+- A: snow, 08:00, Tsarigradsko shose closed. Twin B: snow, 08:00, nothing closed. → reached_8 A 21.3%, B 23.0%, −1.7 (worse).
+
+## Out of scope
+- Comparing more than two scenarios at once.
+- Filters across many scenarios.
+
+## Open questions
+- none
