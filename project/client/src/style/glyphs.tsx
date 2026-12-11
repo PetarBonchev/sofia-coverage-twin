@@ -33,6 +33,8 @@ export const glyphs = {
   download: (p: P) => <Svg {...p}><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" /></Svg>,
   compass: (p: P) => <Svg {...p}><path d="M8 2 10.5 9h-5z" /><path d="M5.5 9 8 14l2.5-5" /></Svg>,
   locate: (p: P) => <Svg {...p}><circle cx="8" cy="8" r="4" /><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5" /></Svg>,
+  clock: (p: P) => <Svg {...p}><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.5 1.5" /></Svg>,
+  weather: (p: P) => <Svg {...p}><path d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5" /></Svg>,
   search: (p: P) => <Svg {...p}><circle cx="7" cy="7" r="4" /><path d="m10 10 4 4" /></Svg>,
 } as const;
 

@@ -62,3 +62,26 @@
   .app { display: none; }
   .small-screen { display: flex; height: 100vh; align-items: center; justify-content: center; padding: 24px; text-align: center; flex-direction: column; gap: 16px; }
 }
+
+/* this scenario */
+.scenario-name { display: block; width: 100%; box-sizing: border-box; font: inherit; font-weight: 600; font-size: 15px; margin-top: 8px; padding: 2px 0; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--color-text); }
+.scenario-name:hover, .scenario-name:focus { border-bottom-color: var(--color-border); }
+.scenario-row { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 8px 10px; border: 0; background: none; text-align: left; color: var(--color-text); cursor: pointer; }
+.scenario-row svg { margin-top: 2px; flex: none; color: var(--color-muted); }
+.row-title { display: block; }
+.row-detail { display: block; font-size: 12px; color: var(--color-muted); }
+.row-editor { display: flex; flex-direction: column; gap: 6px; padding: 4px 10px 10px 30px; font-size: 13px; }
+.row-editor label { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.row-editor label.check { justify-content: flex-start; }
+.row-editor input[type="date"] { width: 128px; }
+.row-editor input[type="date"], .row-editor select { min-width: 0; box-sizing: border-box; font: inherit; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 2px 4px; }
+.link { display: inline-flex; align-items: center; gap: 4px; }
+.link:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* scenario picker */
+.picker { position: relative; }
+.picker-list { position: absolute; bottom: calc(100% + 6px); right: 0; min-width: 240px; max-height: 320px; overflow: auto; }
+.picker-list ul { list-style: none; margin: 0; padding: 4px 0; }
+.picker-list button { display: flex; gap: 8px; align-items: center; width: 100%; padding: 8px 12px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--color-text); }
+.picker-list button:hover { background: var(--color-accent-light); }
+.check-mark { margin-left: auto; color: var(--color-accent); }

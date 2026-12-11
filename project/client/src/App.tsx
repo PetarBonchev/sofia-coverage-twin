@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useKeys } from "./ui/keys";
+import { ScenarioProvider, useScenario } from "./scenario/ScenarioContext";
 import { LeftPanel } from "./shell/LeftPanel";
 import { MapArea } from "./shell/MapArea";
 import { FullResults, ResultsPanel } from "./shell/ResultsPanel";
@@ -9,11 +10,20 @@ import { Rings } from "./style/Rings";
 import "./shell/shell.css";
 
 export default function App() {
+  return (
+    <ScenarioProvider>
+      <Shell />
+    </ScenarioProvider>
+  );
+}
+
+function Shell() {
   const { t } = useTranslation();
   const s = useShell();
   const fullResults = s.screen === "results";
   const { setFullScreen } = s;
-  useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v) }), [setFullScreen]));
+  const { undo, redo } = useScenario();
+  useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v), undo, redo }), [setFullScreen, undo, redo]));
   return (
     <>
       <div className={s.fullScreen ? "app full-screen" : "app"}>

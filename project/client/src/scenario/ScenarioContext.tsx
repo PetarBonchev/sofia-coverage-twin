@@ -1,0 +1,77 @@
+// The scenario being edited: every edit is undoable (usability rule 10).
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { ApiError } from "../api/client";
+import { scenariosApi } from "../api/scenarios";
+import { useHistory } from "../ui/history";
+import { emptyScenario, fromSaved, type SavedScenario, type ScenarioBody } from "./model";
+
+type Ctx = {
+  scenario: ScenarioBody;
+  edit: (patch: Partial<ScenarioBody>) => void;
+  undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean;
+  name: string; setName: (n: string) => void;
+  saved: SavedScenario | null; dirty: boolean;
+  saving: boolean; error: ApiError | null;
+  save: () => Promise<void>;
+  open: (s: SavedScenario) => void;
+  newScenario: () => void;
+};
+
+const ScenarioCtx = createContext<Ctx | null>(null);
+
+export function ScenarioProvider({ children, api = scenariosApi }: { children: ReactNode; api?: typeof scenariosApi }) {
+  const h = useHistory<ScenarioBody>(emptyScenario());
+  const [name, setName] = useState("");
+  const [saved, setSaved] = useState<SavedScenario | null>(null);
+  const [savedBody, setSavedBody] = useState<ScenarioBody | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const { set, value, reset } = h;
+
+  const edit = useCallback((patch: Partial<ScenarioBody>) => set({ ...value, ...patch }), [set, value]);
+
+  const save = useCallback(async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const s = await api.save(name.trim() || null, value);
+      setSaved(s);
+      setSavedBody(value);
+    } catch (e) {
+      setError(e instanceof ApiError ? e : new ApiError(0, { code: "server", message_key: "error.server", params: {} }));
+    } finally {
+      setSaving(false);
+    }
+  }, [api, name, value]);
+
+  const open = useCallback((s: SavedScenario) => {
+    const body = fromSaved(s.scenario);
+    reset(body);
+    setName(s.name ?? "");
+    setSaved(s);
+    setSavedBody(body);
+    setError(null);
+  }, [reset]);
+
+  const newScenario = useCallback(() => {
+    reset(emptyScenario());
+    setName("");
+    setSaved(null);
+    setSavedBody(null);
+    setError(null);
+  }, [reset]);
+
+  const ctx = useMemo<Ctx>(() => ({
+    scenario: value, edit, undo: h.undo, redo: h.redo, canUndo: h.canUndo, canRedo: h.canRedo,
+    name, setName, saved, dirty: savedBody !== value || (saved?.name ?? "") !== name,
+    saving, error, save, open, newScenario,
+  }), [value, edit, h.undo, h.redo, h.canUndo, h.canRedo, name, saved, savedBody, saving, error, save, open, newScenario]);
+
+  return <ScenarioCtx.Provider value={ctx}>{children}</ScenarioCtx.Provider>;
+}
+
+export function useScenario(): Ctx {
+  const c = useContext(ScenarioCtx);
+  if (!c) throw new Error("useScenario outside ScenarioProvider");
+  return c;
+}

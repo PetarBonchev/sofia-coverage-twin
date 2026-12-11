@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Glyph, GlyphButton, type GlyphName } from "../style/glyphs";
 import { Rings } from "../style/Rings";
+import { ScenarioSection } from "../scenario/ScenarioSection";
 import type { Screen } from "./useShell";
 
 const NAV: { id: Screen; glyph: GlyphName }[] = [
@@ -41,23 +42,7 @@ export function LeftPanel({ collapsed, onToggle, screen, onNavigate }: {
           </button>
         ))}
       </nav>
-      {!collapsed && (
-        <section className="left-section" aria-labelledby="this-scenario">
-          <div className="row-between">
-            <h2 id="this-scenario" className="section-title">{t("scenario.title")}</h2>
-            <span className="muted">{t("scenario.changes", { count: 0 })}</span>
-          </div>
-          <div className="scenario-name">{t("scenario.unnamed")}</div>
-          <ul className="list" data-testid="scenario-list" />
-          <div className="row-between scenario-actions">
-            <span>
-              <button type="button" className="link">{t("scenario.undo")}</button>
-              <button type="button" className="link">{t("scenario.redo")}</button>
-            </span>
-            <button type="button" className="link">{t("scenario.save")}</button>
-          </div>
-        </section>
-      )}
+      {!collapsed && <ScenarioSection />}
       {!collapsed && (
         <section className="left-section left-data" aria-labelledby="data-title">
           <h2 id="data-title" className="section-title">{t("data.title")}</h2>

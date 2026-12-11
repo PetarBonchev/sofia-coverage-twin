@@ -1,0 +1,130 @@
+// Left panel "This scenario" (core/view/layout rule 2).
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { Glyph, type GlyphName } from "../style/glyphs";
+import type { Lang } from "../ui/format";
+import { ErrorLine, Status } from "../ui/parts";
+import { changeCount, dayKind, rows, timeText, WEATHER, type Row, type ScenarioBody, type Weather } from "./model";
+import { useScenario } from "./ScenarioContext";
+
+const GLYPH: Record<Row["kind"], GlyphName> = {
+  time: "clock", weather: "weather", works: "works", station: "station", incident: "incident",
+  addition: "district", parameter: "settings",
+};
+
+function rowText(r: Row, s: ScenarioBody, t: TFunction, lang: Lang): [string, string?] {
+  switch (r.kind) {
+    case "time": return [timeText(s, lang), t(`scenario.day.${dayKind(s)}`)];
+    case "weather": return [t(`weather.${s.weather}`)];
+    case "works": {
+      const w = s.works[r.index];
+      return [t("scenario.row.works"), t("scenario.row.works_detail", { segment: w.segment, state: t(`scenario.works_state.${w.state}`) })];
+    }
+    case "station": {
+      const c = s.stations[r.index];
+      return [t(`scenario.row.station_${c.kind}`), c.id ?? t(`service.${c.service ?? "ambulance"}`)];
+    }
+    case "incident": {
+      const i = s.incidents[r.index];
+      return [t("scenario.row.incident"), t("scenario.row.incident_detail", { ambulance: i.ambulance, fire: i.fire })];
+    }
+    case "addition": return [t("scenario.row.addition")];
+    case "parameter": return [t("scenario.row.parameter"), r.name];
+  }
+}
+
+function TimeEditor() {
+  const { t } = useTranslation();
+  const { scenario, edit } = useScenario();
+  return (
+    <div className="row-editor" data-testid="time-editor">
+      <label>{t("scenario.date")}
+        <input type="date" value={scenario.time.slice(0, 10)} required
+          onChange={(e) => e.target.value && edit({ time: `${e.target.value}T${scenario.time.slice(11)}` })} />
+      </label>
+      <label>{t("scenario.hour")}
+        <select value={scenario.time.slice(11, 13)}
+          onChange={(e) => edit({ time: `${scenario.time.slice(0, 10)}T${e.target.value}:00` })}>
+          {Array.from({ length: 24 }, (_, h) => String(h).padStart(2, "0")).map((h) => (
+            <option key={h} value={h}>{h}:00</option>
+          ))}
+        </select>
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={scenario.holiday} onChange={(e) => edit({ holiday: e.target.checked })} />
+        {t("scenario.holiday")}
+      </label>
+    </div>
+  );
+}
+
+function WeatherEditor() {
+  const { t } = useTranslation();
+  const { scenario, edit } = useScenario();
+  return (
+    <div className="row-editor" role="radiogroup" aria-label={t("scenario.weather")} data-testid="weather-editor">
+      {WEATHER.map((w) => (
+        <label key={w} className="check">
+          <input type="radio" name="weather" value={w} checked={scenario.weather === w}
+            onChange={() => edit({ weather: w as Weather })} />
+          {t(`weather.${w}`)}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function ScenarioSection() {
+  const { t, i18n } = useTranslation();
+  const lang: Lang = i18n.language === "bg" ? "bg" : "en";
+  const s = useScenario();
+  const [open, setOpen] = useState<"time" | "weather" | null>(null);
+  const n = changeCount(s.scenario);
+  return (
+    <section className="left-section" aria-labelledby="this-scenario">
+      <div className="row-between">
+        <h2 id="this-scenario" className="section-title">{t("scenario.title")}</h2>
+        <span className="muted" data-testid="change-count">{t("scenario.changes", { count: n })}</span>
+      </div>
+      <input className="scenario-name" aria-label={t("scenario.name")} placeholder={t("scenario.unnamed")}
+        value={s.name} onChange={(e) => s.setName(e.target.value)} />
+      <ul className="list scenario-rows" data-testid="scenario-list">
+        {rows(s.scenario).map((r, i) => {
+          const [title, detail] = rowText(r, s.scenario, t, lang);
+          const editable = r.kind === "time" || r.kind === "weather";
+          return (
+            <li key={i}>
+              <button type="button" className="scenario-row" aria-expanded={editable ? open === r.kind : undefined}
+                onClick={() => editable && setOpen(open === r.kind ? null : (r.kind as "time" | "weather"))}>
+                <Glyph name={GLYPH[r.kind]} />
+                <span>
+                  <span className="row-title">{title}</span>
+                  {detail && <span className="row-detail">{detail}</span>}
+                </span>
+              </button>
+              {open === "time" && r.kind === "time" && <TimeEditor />}
+              {open === "weather" && r.kind === "weather" && <WeatherEditor />}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="row-between scenario-actions">
+        <span>
+          <button type="button" className="link" onClick={s.undo} disabled={!s.canUndo}>
+            <Glyph name="undo" size={12} /> {t("scenario.undo")}
+          </button>
+          <button type="button" className="link" onClick={s.redo} disabled={!s.canRedo}>
+            <Glyph name="redo" size={12} /> {t("scenario.redo")}
+          </button>
+        </span>
+        {s.saved && !s.dirty
+          ? <Status kind="ok">{t("scenario.saved")}</Status>
+          : <button type="button" className="link" onClick={s.save} disabled={s.saving}>
+              {s.saving ? t("scenario.saving") : t("scenario.save")}
+            </button>}
+      </div>
+      {s.error && <ErrorLine>{t(s.error.body.message_key, { ...s.error.body.params, defaultValue: t("error.save_failed") })}</ErrorLine>}
+    </section>
+  );
+}

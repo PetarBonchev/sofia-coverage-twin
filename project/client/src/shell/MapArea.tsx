@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { ScenarioPicker } from "../scenario/ScenarioPicker";
 import { Glyph, GlyphButton } from "../style/glyphs";
 
 export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleActionBar }: {
@@ -36,7 +37,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
           <button type="button" className="btn"><Glyph name="district" /> {t("actions.district")}</button>
           <button type="button" className="btn"><Glyph name="incident" /> {t("actions.incident")}</button>
           <button type="button" className="btn btn-primary">{t("actions.recommend")}</button>
-          <button type="button" className="btn">{t("actions.scenario")} <Glyph name="chevronDown" /></button>
+          <ScenarioPicker />
           <GlyphButton name="chevronDown" label={t("actions.hide_bar")} onClick={onToggleActionBar} />
         </div>
       )}

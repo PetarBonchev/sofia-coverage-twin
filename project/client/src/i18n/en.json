@@ -22,7 +22,36 @@
     "unnamed": "Unsaved scenario",
     "undo": "Undo",
     "redo": "Redo",
-    "save": "Save"
+    "save": "Save",
+    "name": "Scenario name",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "new": "New scenario",
+    "date": "Date",
+    "hour": "Hour",
+    "holiday": "Public holiday",
+    "weather": "Weather",
+    "day": {
+      "workday": "workday",
+      "weekend": "weekend",
+      "holiday": "holiday"
+    },
+    "works_state": {
+      "partial": "partly closed",
+      "full": "closed"
+    },
+    "row": {
+      "works": "Works",
+      "works_detail": "Segment {{segment}}, {{state}}",
+      "station_add": "New station",
+      "station_move": "Station moved",
+      "station_remove": "Station removed",
+      "station_crews": "Crews changed",
+      "incident": "Incident",
+      "incident_detail": "{{ambulance}} ambulance · {{fire}} fire",
+      "addition": "New district",
+      "parameter": "Parameter"
+    }
   },
   "data": {
     "title": "Data"
@@ -63,5 +92,27 @@
     "delete": "Delete",
     "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
+  },
+  "weather": {
+    "live": "Live weather",
+    "clear": "Clear",
+    "rain": "Rain",
+    "heavy_rain": "Heavy rain",
+    "snow": "Snow",
+    "ice": "Ice",
+    "fog": "Fog"
+  },
+  "service": {
+    "ambulance": "Ambulance",
+    "fire": "Fire"
+  },
+  "error": {
+    "network": "The server cannot be reached. Check the connection and try again.",
+    "server": "The server failed. Try again.",
+    "save_failed": "The scenario was not saved. Try again.",
+    "load_failed": "Saved scenarios could not be loaded. Try again.",
+    "invalid_time": "The time is not valid. Pick a date and an hour.",
+    "invalid_weather": "The weather is not valid. Pick one from the list.",
+    "no_data_version": "No map data yet. Wait for the first sync, then save."
   }
 }
