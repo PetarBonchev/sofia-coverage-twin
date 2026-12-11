@@ -7,4 +7,4 @@ status: todo
 owner:
 updated: 2026-12-11
 ---
-Done when: A dummy process runs as a job through the worker and reports status and progress; an unknown id returns the error format; tests cover the conventions rules.
+Done when: A dummy process runs as a job through the worker and reports status and progress; an unknown id returns the error format; a write without the admin key returns 403; tests cover the conventions rules.

@@ -36,6 +36,17 @@
 5. Time limits can be changed by the user; KPI names follow the limit in use.
 6. Percentages are rounded to 0.1, times to whole seconds, in the output only.
 
+## Baseline and targets
+7. **Baseline**: the KPIs of the current stations in the four reference scenarios (compare/logic rule 5). Every scenario's KPIs are shown with their difference from a baseline the user picks (default `now`).
+8. **Targets** from D2, measured and reported in the validation report (validation/logic), never a pass/fail gate for the build:
+
+   | id | target | measured by |
+   |---|---|---|
+   | T1 | Recommendations cut `white_spot_people` by at least one fifth with at most 2 added or moved stations | recommend, `k = 2`, on each reference scenario; the achieved cut is reported as it is |
+   | T2 | Travel times close to Google Maps (D2: within 20%; current aim: median error around 15%) | validation/logic |
+   | T3 | One whole-city scenario is fast enough to try several in a row (D2: under 30 s) | measured on the first version (core/logic/routing open question) |
+   | T4 | Every value can be traced to its source and fetch time | core/data/quality |
+
 ## Examples
 - 3 points: 100 people at 5 min, 50 at 12 min, 10 unreachable → reached_8 = 100/160 = 62.5%; avg_time = (100×5 + 50×12 + 10×40) / 160 = 9.4 min.
 

@@ -16,6 +16,7 @@ One line per term used across the specs. The spec in brackets holds the full rul
 - **Contraflow segment**: the reverse of a one-way segment, which emergency vehicles may use more slowly (core/logic/travel-time/segment-time).
 - **Travel time**: time to drive a segment under the scenario conditions, plus the node delay (core/logic/travel-time/segment-time).
 - **Snapping**: moving any point (building, station, map point) to the nearest point on the nearest segment; the straight line to it is walked (core/logic/travel-time/snapping).
+- **Turnout**: the time from the call until the crew drives off (core/logic/routing).
 - **Routing**: finding the fastest time from the stations to every node (core/logic/routing).
 - **Cutoff**: the longest time routing looks for (default 40 min). Slower is `over_cutoff`.
 - **Unreachable**: no station can reach it, or it is more than `max_walk` from a road.
@@ -32,12 +33,15 @@ One line per term used across the specs. The spec in brackets holds the full rul
 - **Limit**: the time a service should arrive within (ambulance 8 min, fire 10 min by default; the user can change it).
 - **KPI**: a number that scores coverage; each service has one **headline KPI** (kpis/logic).
 - **Reached**: a point with a time at or under the limit.
+- **Baseline**: the KPIs of the current stations in a reference scenario; scenarios show their difference from it (kpis/logic).
+- **Target**: a D2 goal (T1–T4) that is measured and reported (kpis/logic).
 - **White spot**: a place reached by neither service within its limit (kpis/logic).
 
 ## Scenarios and changes
 - **Scenario**: the full set of inputs for one calculation at one moment (scenarios/data).
 - **Unchanged twin**: a copy of a scenario with the same time and weather and none of its changes; shows the effect of the changes alone (compare/logic).
-- **Reference scenario**: a ready scenario for comparison (`now`, `rush_hour`, `snow`, or one the user marks).
+- **Reference scenario**: a ready scenario for comparison (`empty_roads`, `now`, `rush_hour`, `snow`, or one the user marks).
+- **Live twin**: the `now` scenario and the next 24 hours, recalculated every hour, with alerts (live/logic).
 - **Preset**: a copy of a real area of Sofia that the user places as a future district (future-district/data).
 - **Gate**: a point where a preset's roads leave its area, joined to the nearest road.
 - **Ideal point**: a candidate location every 300 m along main roads, used by the optimiser (candidate-sites/data).

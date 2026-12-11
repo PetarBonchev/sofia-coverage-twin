@@ -21,6 +21,7 @@
   - up to `spot_count` (default 3) nearest real spots within `spot_radius` (default 1 km), each with its headline KPI gain and distance from the ideal point
   - in `move` mode: which existing station moves
 - Headline KPI and `white_spot_people` before and after, using the ideal points and using the best real spots.
+- An **explanation** for each recommended station and for the whole result (rules 7–10).
 
 ## Rules
 1. The optimiser places stations only on ideal points.
@@ -29,6 +30,11 @@
 4. After the ideal points are chosen, each one is replaced in turn by each of its real spots (the other stations stay), and the headline KPI is recalculated. Real spots are sorted by that KPI, best first.
 5. If an ideal point has no real spot within `spot_radius`, the output says so.
 6. The other service is not changed and not considered.
+### Explanation
+7. **Gain per station**: the stations are taken one at a time in the order that adds the most first; each shows the people it adds to the headline KPI and to `white_spot_people` given the ones before it.
+8. **Runner-ups**: the `runner_up_count` (parameter, default 3) best ideal points not chosen, each with the gain it would have instead of the weakest chosen one.
+9. **All KPIs**: the result is compared with its unchanged twin (compare/logic), so every KPI shows before, after and difference, for the city and per district.
+10. **Text**: one sentence per station from translation keys filled with the numbers, e.g. "A station at Lyulin 7 adds 18,000 people within 8 min and removes 4,200 from white spots; the best real spot is a parking lot 400 m away." Target T1 (kpis/logic) is stated with the achieved cut.
 
 ## Examples
 - `add`, ambulance, `k = 2` → two ideal points, e.g. "+18,000 people", with real spots "parking 400 m away: +16,500".

@@ -16,15 +16,15 @@
 ## Rules
 1. The two services are routed separately.
 2. Only stations with at least one free crew are start points.
-3. Time is from the station to the point.
+3. Time is from the call to arrival: `turnout_s` of the service (parameter: the time from the call until the crew drives off; default ambulance 60 s, fire 80 s, after the NFPA 1710 standard) + driving time from the station + walking time at the end.
 4. The time must be the exact fastest route under the scenario conditions.
 5. If the fastest time is above `cutoff` (parameter, default 40 min), the result is `over_cutoff`.
 6. If no start point can reach the node, the result is `unreachable`.
 7. If two stations give the same time, take the one with more free crews. If that is equal too, take the smaller id.
 
 ## Examples
-- Station A reaches a node in 300 s, station B in 420 s → 300 s, station A.
-- Station A has 0 free crews → A is ignored → 420 s, station B.
+- Ambulance station A drives to a node in 240 s, station B in 360 s → 60 + 240 = 300 s, station A.
+- Station A has 0 free crews → A is ignored → 60 + 360 = 420 s, station B.
 - Fastest time 50 min → `over_cutoff`.
 
 ## Out of scope

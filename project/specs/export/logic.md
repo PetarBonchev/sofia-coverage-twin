@@ -12,7 +12,7 @@
 - The current UI language.
 
 ## Output
-- **PDF report**, **link**, or **CSV**.
+- **PDF report**, **link**, **CSV** or **GeoPackage**.
 
 ## Rules
 ### PDF report (for presenting a decision)
@@ -36,11 +36,15 @@
 6. For a comparison: three columns per KPI (A, B, difference).
 7. UTF-8 with BOM, so Excel shows Cyrillic correctly. Headers in the current UI language.
 
+### GeoPackage (for GIS tools; OGC standard)
+8. One file with layers: streets with their times per service, buildings with times, districts with KPIs, stations, and for a recommendation the ideal points and real spots.
+9. Coordinates in EPSG:4326; field names as in the API (core/api/conventions).
+
 ## Examples
 - A comparison exported as CSV → columns `district, reached_8_A, reached_8_B, reached_8_diff, …`.
 
 ## Out of scope
-- GIS formats: the data is available through the OGC API.
+- Other GIS formats (GeoPackage covers GIS tools; the data is also in the OGC API).
 
 ## Open questions
 - none

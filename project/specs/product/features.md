@@ -18,6 +18,7 @@ Each feature is a folder in `specs/`. Shared logic used by several features live
 | `kpis` | Share of people reached in time, average time and other indicators |
 | `scenarios` | Calculate a scenario |
 | `compare` | Compare two scenarios |
+| `live` | Coverage now and for the next 24 hours, with alerts |
 | `export` | Export data and reports |
 
 ## Out of scope

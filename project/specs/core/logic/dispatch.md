@@ -21,7 +21,7 @@
 
 ## Rules
 1. Each service is handled separately.
-2. The time from every station to the incident is found under the scenario conditions (same travel time rules as routing).
+2. The time from every station to the incident is found under the scenario conditions (same travel time rules as routing, including `turnout_s`).
 3. Stations are sorted by time, fastest first. Ties: more free crews first, then smaller id.
 4. Crews are taken from the fastest station until its free crews run out, then from the next one, until the number needed is reached.
 5. Assigned crews become busy. Coverage for the rest of the city is calculated with the updated free crews.

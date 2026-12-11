@@ -18,7 +18,7 @@
 2. Every run is saved as a scenario; the user picks any two.
 3. **Unchanged twin**: a shortcut builds B from A by keeping `time` and `weather` and clearing `works`, `stations`, `additions`, `incidents` and `parameters`. It shows the effect of the user's changes alone.
 4. If A has none of those changes, the twin would equal A, so the shortcut is disabled and the user is told there is nothing to compare.
-5. **Reference scenarios** come ready: `now` (current time, live weather), `rush_hour` (next weekday 08:00, `clear`), `snow` (next weekday 08:00, `snow`). The user can mark any saved scenario as a reference too.
+5. **Reference scenarios** come ready: `empty_roads` (next weekday 08:00, `clear`, `city_congestion` set to 0), `now` (current time, live weather), `rush_hour` (next weekday 08:00, `clear`), `snow` (next weekday 08:00, `snow`). The user can mark any saved scenario as a reference too.
 6. For KPIs where lower is better (times, `white_spot_people`), a negative difference is better; for percentages, a positive one.
 
 ## Examples

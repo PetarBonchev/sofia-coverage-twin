@@ -39,7 +39,10 @@
 
 4. **Running**: Docker Compose with five services: `db`, `api`, `worker`, `sync`, `tiles`. The same setup runs on any machine; where it is hosted is not part of the product.
 5. **Map data flow**: street and building shapes come from the tiles service. A computed result is sent as a compact list of times keyed by street id, and the client colours the tiles with it. Shapes are not sent again for each scenario.
-6. **Tests**: pytest (server), Vitest (client), Playwright (whole app in a browser).
+6. **Worker memory**: the worker keeps the road graph of the current data version in memory and reloads it only when the data version changes.
+7. **Result cache**: a result is stored under a hash of the scenario and the data version; the same scenario on the same data returns the stored result without recalculating.
+8. **Secrets** (Routes API key, admin key) live only in the server's `.env`, which git ignores; the repo has `.env.example` with names and no values.
+9. **Tests**: pytest (server), Vitest (client), Playwright (whole app in a browser).
 
 ## Examples
 - The user changes the time to 17:00: the client sends a routing job, gets back `{street_id: time_s}` for every street, and recolours the map without reloading any tiles.
