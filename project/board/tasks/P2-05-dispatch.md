@@ -3,8 +3,8 @@ id: P2-05
 title: Dispatch of crews to incidents
 specs: core/logic/dispatch
 needs: P2-03, P2-04
-status: building
+status: done
 owner: claude
 updated: 2026-12-11
 ---
-Done when: Tests for every rule and example of the spec pass.
+Built: `sct.logic.dispatch`: one reverse Dijkstra from the snapped incident gives every station's time (turnout, walks) and route; crews taken fastest first with tie rules, cutoff/unreachable stations skipped, missing crews and full arrival; returns crews taken so later incidents and coverage use the remaining free crews.
