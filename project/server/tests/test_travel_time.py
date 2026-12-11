@@ -37,9 +37,16 @@ def test_node_delay(node, mode, want):
     assert tt.node_delay(node, mode, P) == want
 
 
-def test_node_delay_left_open_by_the_spec_is_an_error():
+@pytest.mark.parametrize("node, want", [("traffic_signals", 20), ("roundabout", 8), ("signal_crossing", 10),
+                                        ("crossing", 2), ("intersection", 4), ("none", 0)])
+def test_car_node_delays_starting_values(node, want):
+    assert tt.node_delay(node, "car", P) == want
+
+
+def test_node_delay_left_open_is_an_error():
+    p = {**P, "node_delay_s": {**P["node_delay_s"], "car": {**P["node_delay_s"]["car"], "roundabout": None}}}
     with pytest.raises(ValueError):
-        tt.node_delay("roundabout", "car", P)
+        tt.node_delay("roundabout", "car", p)
 
 
 # ---------------------------------------------------------------- time-of-day

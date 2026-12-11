@@ -58,8 +58,8 @@ _PARAMS: list[Parameter] = [
     Parameter("node_delay_s", {
         "emergency": {"traffic_signals": 5, "roundabout": 6, "signal_crossing": 2, "crossing": 1, "intersection": 2,
                       "none": 0},
-        "car": {"traffic_signals": 20, "roundabout": None, "signal_crossing": None, "crossing": None,
-                "intersection": None, "none": 0},
+        "car": {"traffic_signals": 20, "roundabout": 8, "signal_crossing": 10, "crossing": 2,
+                "intersection": 4, "none": 0},   # car values other than signals: starting values (Q6)
     }, "s by vehicle mode and node_type", "core/logic/travel-time/intersections"),
     # core/logic/travel-time/segment-time (research §6)
     Parameter("overspeed", 1.2, "factor", "core/logic/travel-time/segment-time"),
