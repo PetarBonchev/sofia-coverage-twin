@@ -3,7 +3,7 @@ id: P1-04
 title: Districts: Sofiaplan borders joined to NSI census totals
 specs: core/data/districts
 needs: P0-04
-status: blocked
+status: todo
 owner: claude
 updated: 2026-12-11
 ---
