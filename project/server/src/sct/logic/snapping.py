@@ -107,4 +107,9 @@ def start_seeds(g: Graph, s: Snap, seg_time: np.ndarray, p: dict) -> list[tuple[
     r = int(g.reverse[s.segment])
     if r >= 0:
         seeds.append((a, w + s.f * seg_time[r]))
+    # a station exactly on a node is at that node
+    if s.f <= 1e-9:
+        seeds.append((a, w))
+    elif s.f >= 1 - 1e-9:
+        seeds.append((b, w))
     return [(n, t) for n, t in seeds if np.isfinite(t)]

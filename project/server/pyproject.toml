@@ -10,6 +10,7 @@ dependencies = [
     "apscheduler>=3.10,<4",
     "pygeoapi==0.24.0",
     "numpy>=2",
+    "scipy>=1.13",
     "shapely>=2",
     "pyproj>=3.6",
     "osmium>=4",
