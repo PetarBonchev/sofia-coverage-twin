@@ -17,6 +17,13 @@ def submit(conn: psycopg.Connection, process_id: str, inputs: dict) -> dict:
     process = REGISTRY.get(process_id)
     if process is None:
         raise ApiError(404, "process_not_found", {"id": process_id})
+    if "scenario_id" in inputs:
+        # a saved scenario runs on its own data version
+        from sct import scenarios_store
+        saved = scenarios_store.get(conn, inputs["scenario_id"])
+        inputs = {**{k: v for k, v in inputs.items() if k != "scenario_id"},
+                  "scenario": saved["scenario"], "data_version": inputs.get("data_version", saved["data_version"]),
+                  "scenario_id": saved["id"]}
     data_version = inputs.get("data_version")
     if data_version is not None:
         if not conn.execute("SELECT 1 FROM data_version WHERE id = %s", (data_version,)).fetchone():

@@ -16,7 +16,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 
-from sct import jobs
+from sct import jobs, scenarios_store
 from sct.errors import ApiError, error_body
 from sct.heartbeat import db_ok
 from sct.settings import database_url
@@ -42,6 +42,34 @@ async def execute(request: Request):
     with _conn() as conn:
         out = jobs.submit(conn, request.path_params["process_id"], inputs)
     return JSONResponse(out, status_code=201, headers={"Location": f"/api/v1/jobs/{out['job_id']}"})
+
+
+async def _json(request: Request) -> dict:
+    try:
+        body = await request.json()
+    except json.JSONDecodeError:
+        raise ApiError(400, "invalid_json")
+    if not isinstance(body, dict):
+        raise ApiError(400, "invalid_json")
+    return body
+
+
+async def scenarios(request: Request):
+    with _conn() as conn:
+        if request.method == "POST":
+            return JSONResponse(scenarios_store.save(conn, await _json(request)), status_code=201)
+        return JSONResponse({"scenarios": scenarios_store.list_all(conn)})
+
+
+async def scenario_item(request: Request):
+    sid = request.path_params["scenario_id"]
+    with _conn() as conn:
+        if request.method == "DELETE":
+            scenarios_store.delete(conn, sid)
+            return Response(status_code=204)
+        if request.method == "PATCH":
+            return JSONResponse(scenarios_store.update(conn, sid, await _json(request)))
+        return JSONResponse(scenarios_store.get(conn, sid))
 
 
 async def job_status(request: Request):
@@ -101,6 +129,8 @@ def _pygeoapi():
 routes = [
     Route("/api/v1/health", health),
     Route("/api/v1/processes/{process_id}/execution", execute, methods=["POST"]),
+    Route("/api/v1/scenarios", scenarios, methods=["GET", "POST"]),
+    Route("/api/v1/scenarios/{scenario_id}", scenario_item, methods=["GET", "PATCH", "DELETE"]),
     Route("/api/v1/jobs/{job_id}", job_status),
     Route("/api/v1/jobs/{job_id}/results", job_result),
     Mount("/api/v1", app=_pygeoapi()),
