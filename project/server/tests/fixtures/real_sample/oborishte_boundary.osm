@@ -1,0 +1,1167 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="osmium/1.15.0">
+  <bounds minlat="41.22681" minlon="22.34875" maxlat="44.21777" maxlon="29.18819"/>
+  <node id="152184099" version="14" timestamp="2025-12-05T17:33:07Z" lat="42.6972274" lon="23.3241804"/>
+  <node id="152199928" version="12" timestamp="2025-12-11T01:23:23Z" lat="42.6968168" lon="23.3311615"/>
+  <node id="170317030" version="8" timestamp="2025-02-03T17:51:48Z" lat="42.7049306" lon="23.3321263"/>
+  <node id="170317032" version="7" timestamp="2023-11-29T12:30:05Z" lat="42.704564" lon="23.3292063"/>
+  <node id="170317033" version="7" timestamp="2023-11-29T12:30:05Z" lat="42.7045483" lon="23.3283901"/>
+  <node id="170317034" version="11" timestamp="2025-09-23T07:18:30Z" lat="42.7048717" lon="23.324328"/>
+  <node id="206184717" version="19" timestamp="2019-05-16T15:23:00Z" lat="42.6926646" lon="23.3438079"/>
+  <node id="206184727" version="16" timestamp="2022-10-15T13:54:15Z" lat="42.6925797" lon="23.3442023"/>
+  <node id="206184728" version="19" timestamp="2024-12-11T10:59:56Z" lat="42.6924616" lon="23.34475"/>
+  <node id="206185153" version="12" timestamp="2023-11-08T16:52:35Z" lat="42.6935517" lon="23.339345"/>
+  <node id="250869726" version="5" timestamp="2023-11-24T14:43:32Z" lat="42.6865838" lon="23.3514997"/>
+  <node id="250869927" version="6" timestamp="2023-11-28T14:39:02Z" lat="42.691928" lon="23.3436569"/>
+  <node id="250870100" version="5" timestamp="2026-10-12T22:56:31Z" lat="42.690129" lon="23.3454496"/>
+  <node id="255649318" version="13" timestamp="2025-12-11T01:23:23Z" lat="42.6948919" lon="23.3326095"/>
+  <node id="255649324" version="13" timestamp="2023-11-24T14:43:32Z" lat="42.6944798" lon="23.3346887"/>
+  <node id="257010875" version="10" timestamp="2025-12-05T17:33:07Z" lat="42.6967836" lon="23.3281175">
+    <tag k="crossing" v="informal"/>
+  </node>
+  <node id="1119209552" version="6" timestamp="2025-02-03T17:51:48Z" lat="42.7050935" lon="23.3327677"/>
+  <node id="1123548774" version="5" timestamp="2025-12-05T17:33:07Z" lat="42.6965526" lon="23.3291943"/>
+  <node id="1123548784" version="8" timestamp="2019-04-24T22:46:38Z" lat="42.6965258" lon="23.3293012"/>
+  <node id="1699936205" version="9" timestamp="2019-04-25T21:27:16Z" lat="42.6965466" lon="23.325879"/>
+  <node id="1699936276" version="9" timestamp="2025-12-05T17:33:07Z" lat="42.6966246" lon="23.3256915"/>
+  <node id="1700085413" version="6" timestamp="2019-04-24T22:46:38Z" lat="42.697448" lon="23.3232666"/>
+  <node id="1854248342" version="5" timestamp="2025-12-11T01:23:23Z" lat="42.6966651" lon="23.3301746"/>
+  <node id="1893261275" version="7" timestamp="2017-01-25T21:35:14Z" lat="42.6941756" lon="23.3362491"/>
+  <node id="2251082423" version="7" timestamp="2025-12-11T01:23:23Z" lat="42.6949099" lon="23.3323728"/>
+  <node id="2299430360" version="6" timestamp="2019-05-16T15:23:01Z" lat="42.6931111" lon="23.3415172"/>
+  <node id="2299430363" version="5" timestamp="2019-05-16T15:23:01Z" lat="42.6928823" lon="23.3427122"/>
+  <node id="2637650792" version="11" timestamp="2025-12-11T01:23:23Z" lat="42.6957611" lon="23.3308803"/>
+  <node id="2637650804" version="5" timestamp="2025-12-11T01:23:23Z" lat="42.6952131" lon="23.3307429"/>
+  <node id="2702398959" version="2" timestamp="2023-11-29T12:30:05Z" lat="42.7045387" lon="23.3287409"/>
+  <node id="2715586783" version="4" timestamp="2017-01-25T21:35:14Z" lat="42.6943322" lon="23.3354426"/>
+  <node id="2871235875" version="3" timestamp="2019-02-22T22:58:32Z" lat="42.6971819" lon="23.3544177"/>
+  <node id="2871235888" version="2" timestamp="2014-06-08T14:25:38Z" lat="42.6979564" lon="23.3535145"/>
+  <node id="2871235893" version="2" timestamp="2014-06-08T14:25:38Z" lat="42.6983613" lon="23.3523862"/>
+  <node id="2871236002" version="3" timestamp="2025-12-18T10:24:02Z" lat="42.6989554" lon="23.3494049"/>
+  <node id="2871236008" version="3" timestamp="2025-12-18T10:24:02Z" lat="42.6996695" lon="23.3454005"/>
+  <node id="2871236012" version="3" timestamp="2025-12-18T10:24:02Z" lat="42.6999422" lon="23.3442916"/>
+  <node id="2871236025" version="2" timestamp="2014-06-08T14:25:39Z" lat="42.7014956" lon="23.340438"/>
+  <node id="2871236030" version="2" timestamp="2014-06-08T14:25:39Z" lat="42.7021115" lon="23.3389435"/>
+  <node id="2871236040" version="2" timestamp="2014-06-08T14:25:39Z" lat="42.7041906" lon="23.334908"/>
+  <node id="2871236047" version="2" timestamp="2014-06-08T14:25:39Z" lat="42.7048813" lon="23.3336048"/>
+  <node id="2902835326" version="5" timestamp="2023-11-24T15:07:32Z" lat="42.6910545" lon="23.3438518"/>
+  <node id="2904433974" version="3" timestamp="2023-11-24T14:43:32Z" lat="42.6874324" lon="23.3500485"/>
+  <node id="2904433975" version="5" timestamp="2018-07-16T21:50:06Z" lat="42.6881907" lon="23.3487757"/>
+  <node id="2904433978" version="4" timestamp="2023-11-24T14:43:32Z" lat="42.6870664" lon="23.3506526"/>
+  <node id="2904433980" version="3" timestamp="2019-05-14T18:28:56Z" lat="42.6893565" lon="23.3468121"/>
+  <node id="2904433983" version="3" timestamp="2023-11-24T14:43:32Z" lat="42.6878062" lon="23.3494031"/>
+  <node id="2904433984" version="3" timestamp="2015-02-15T09:58:11Z" lat="42.6885558" lon="23.3481502"/>
+  <node id="2905764731" version="5" timestamp="2025-02-03T17:51:48Z" lat="42.7052227" lon="23.3330831"/>
+  <node id="2905778331" version="1" timestamp="2014-06-08T14:25:38Z" lat="42.6976262" lon="23.3540137"/>
+  <node id="2905778332" version="1" timestamp="2014-06-08T14:25:38Z" lat="42.6981817" lon="23.3529793"/>
+  <node id="2918649942" version="6" timestamp="2023-11-07T20:54:05Z" lat="42.6937727" lon="23.3382721"/>
+  <node id="3003780561" version="6" timestamp="2023-12-04T19:24:20Z" lat="42.697079" lon="23.3267111">
+    <tag k="barrier" v="lift_gate"/>
+    <tag k="foot" v="yes"/>
+    <tag k="motor_vehicle" v="private"/>
+  </node>
+  <node id="3157824833" version="8" timestamp="2026-07-12T21:09:02Z" lat="42.6977" lon="23.3218323"/>
+  <node id="3157830091" version="5" timestamp="2024-02-28T11:07:17Z" lat="42.6976646" lon="23.3220491"/>
+  <node id="3511924390" version="5" timestamp="2025-12-05T17:33:07Z" lat="42.6968133" lon="23.3279716">
+    <tag k="barrier" v="lift_gate"/>
+  </node>
+  <node id="3514053003" version="5" timestamp="2024-03-20T09:45:16Z" lat="42.6971514" lon="23.3264531"/>
+  <node id="3514065726" version="6" timestamp="2026-09-22T21:47:13Z" lat="42.6970483" lon="23.3268463"/>
+  <node id="3514069717" version="5" timestamp="2025-12-05T17:33:07Z" lat="42.6969503" lon="23.3273176"/>
+  <node id="3534241237" version="6" timestamp="2026-08-14T21:04:07Z" lat="42.6939835" lon="23.3372512"/>
+  <node id="3540035350" version="4" timestamp="2025-12-11T01:23:23Z" lat="42.6963504" lon="23.3310222"/>
+  <node id="3674049377" version="5" timestamp="2024-12-11T10:59:56Z" lat="42.6925513" lon="23.3443525"/>
+  <node id="3790277598" version="6" timestamp="2019-04-24T22:46:43Z" lat="42.6968502" lon="23.3251333"/>
+  <node id="4023743474" version="4" timestamp="2025-12-11T01:23:23Z" lat="42.6947599" lon="23.3333089"/>
+  <node id="4169645223" version="2" timestamp="2018-07-07T15:14:27Z" lat="42.6890997" lon="23.3472481"/>
+  <node id="4486789492" version="3" timestamp="2024-12-11T10:59:56Z" lat="42.6924887" lon="23.3446232"/>
+  <node id="4536963657" version="3" timestamp="2026-09-05T13:22:42Z" lat="42.6865365" lon="23.3515846"/>
+  <node id="4730872607" version="2" timestamp="2022-08-16T10:00:14Z" lat="42.6933481" lon="23.3552206"/>
+  <node id="4730872608" version="2" timestamp="2022-08-16T10:00:14Z" lat="42.6938668" lon="23.3552034"/>
+  <node id="4730872609" version="2" timestamp="2022-08-16T10:00:14Z" lat="42.694637" lon="23.3551978"/>
+  <node id="4730872610" version="1" timestamp="2017-03-12T18:02:31Z" lat="42.6953713" lon="23.3551838"/>
+  <node id="4730872611" version="1" timestamp="2017-03-12T18:02:31Z" lat="42.6958488" lon="23.3551337"/>
+  <node id="4730872612" version="1" timestamp="2017-03-12T18:02:31Z" lat="42.6961971" lon="23.3550335"/>
+  <node id="4730872613" version="1" timestamp="2017-03-12T18:02:31Z" lat="42.6965205" lon="23.354912"/>
+  <node id="4730872614" version="1" timestamp="2017-03-12T18:02:31Z" lat="42.6966659" lon="23.3548398"/>
+  <node id="4730873144" version="2" timestamp="2026-09-05T13:22:42Z" lat="42.6869617" lon="23.351984"/>
+  <node id="4730873145" version="2" timestamp="2026-09-05T13:22:42Z" lat="42.68709" lon="23.3520779"/>
+  <node id="4730873146" version="1" timestamp="2017-03-12T18:02:30Z" lat="42.6880989" lon="23.352668"/>
+  <node id="4730873147" version="1" timestamp="2017-03-12T18:02:30Z" lat="42.689323" lon="23.3534033"/>
+  <node id="4730873148" version="2" timestamp="2017-07-07T21:00:42Z" lat="42.6905785" lon="23.3541315"/>
+  <node id="4730873150" version="1" timestamp="2017-03-12T18:02:30Z" lat="42.6923871" lon="23.355164"/>
+  <node id="4730873151" version="2" timestamp="2022-08-16T10:00:14Z" lat="42.6927462" lon="23.3552226"/>
+  <node id="4730873152" version="2" timestamp="2022-08-16T10:00:14Z" lat="42.6930876" lon="23.3552298"/>
+  <node id="4730873708" version="1" timestamp="2017-03-12T18:02:33Z" lat="42.6968934" lon="23.3546764"/>
+  <node id="4916303505" version="4" timestamp="2025-12-11T01:23:23Z" lat="42.696609" lon="23.3310819"/>
+  <node id="4972469372" version="3" timestamp="2023-11-24T14:43:32Z" lat="42.6873508" lon="23.3501865">
+    <tag k="traffic_calming" v="bump"/>
+  </node>
+  <node id="5101957488" version="4" timestamp="2024-02-18T19:37:14Z" lat="42.6944501" lon="23.3348354">
+    <tag k="crossing" v="unmarked"/>
+    <tag k="crossing:markings" v="no"/>
+    <tag k="highway" v="crossing"/>
+  </node>
+  <node id="5277843818" version="4" timestamp="2025-12-11T01:23:23Z" lat="42.696735" lon="23.3306233"/>
+  <node id="5584613520" version="2" timestamp="2022-08-16T10:00:14Z" lat="42.6906267" lon="23.3541594"/>
+  <node id="5584615191" version="3" timestamp="2024-08-06T16:14:04Z" lat="42.68663" lon="23.3514185">
+    <tag k="crossing" v="informal"/>
+  </node>
+  <node id="6140854411" version="3" timestamp="2023-11-24T14:43:32Z" lat="42.6874424" lon="23.3500317"/>
+  <node id="6297428660" version="2" timestamp="2025-12-18T10:24:02Z" lat="42.6993291" lon="23.347327"/>
+  <node id="6301691897" version="3" timestamp="2024-12-11T11:08:44Z" lat="42.692014" lon="23.3439593"/>
+  <node id="6301691901" version="6" timestamp="2024-10-17T14:05:15Z" lat="42.6931018" lon="23.3415688">
+    <tag k="crossing" v="uncontrolled"/>
+    <tag k="crossing:island" v="no"/>
+    <tag k="crossing:markings" v="zebra"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="kerb" v="lowered"/>
+  </node>
+  <node id="6301851401" version="1" timestamp="2019-02-25T18:27:09Z" lat="42.6884817" lon="23.3482772">
+    <tag k="traffic_calming" v="bump"/>
+  </node>
+  <node id="6302154066" version="4" timestamp="2019-04-25T22:30:55Z" lat="42.6974958" lon="23.3230043"/>
+  <node id="6426880736" version="2" timestamp="2025-01-28T15:06:51Z" lat="42.6972505" lon="23.326377"/>
+  <node id="6426880753" version="3" timestamp="2025-12-05T17:33:07Z" lat="42.6972627" lon="23.3240723"/>
+  <node id="6426880754" version="3" timestamp="2025-12-05T17:33:07Z" lat="42.6972914" lon="23.3239572"/>
+  <node id="6426880755" version="3" timestamp="2025-12-05T17:33:07Z" lat="42.6973686" lon="23.3236273"/>
+  <node id="6548430255" version="4" timestamp="2026-08-14T21:04:07Z" lat="42.6939662" lon="23.3373391">
+    <tag k="crossing" v="uncontrolled"/>
+    <tag k="crossing:markings" v="zebra"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="kerb" v="raised"/>
+  </node>
+  <node id="6548439545" version="1" timestamp="2019-06-14T21:01:33Z" lat="42.6936807" lon="23.3387259"/>
+  <node id="6548931268" version="1" timestamp="2019-06-15T08:06:04Z" lat="42.6934446" lon="23.3398585"/>
+  <node id="7012136905" version="2" timestamp="2025-12-29T18:09:28Z" lat="42.6975195" lon="23.322877"/>
+  <node id="7012150078" version="1" timestamp="2019-11-26T18:43:35Z" lat="42.6891144" lon="23.3472232"/>
+  <node id="7554017849" version="3" timestamp="2023-12-24T21:49:50Z" lat="42.6925619" lon="23.3443023">
+    <tag k="highway" v="traffic_signals"/>
+    <tag k="traffic_signals" v="signal"/>
+    <tag k="traffic_signals:direction" v="backward"/>
+  </node>
+  <node id="8572666180" version="2" timestamp="2025-12-11T01:23:23Z" lat="42.6961778" lon="23.3309823"/>
+  <node id="8572666183" version="3" timestamp="2025-12-11T01:23:23Z" lat="42.6959985" lon="23.3309394"/>
+  <node id="9415529301" version="2" timestamp="2024-05-21T20:51:15Z" lat="42.6976782" lon="23.3219594">
+    <tag k="emergency:traffic_sign" v="give_way"/>
+    <tag k="highway" v="traffic_signals"/>
+    <tag k="traffic_signals" v="signal"/>
+    <tag k="traffic_signals:direction" v="backward"/>
+  </node>
+  <node id="9839416898" version="2" timestamp="2025-12-18T10:24:02Z" lat="42.6998527" lon="23.3445432"/>
+  <node id="9955271149" version="3" timestamp="2025-12-11T01:23:23Z" lat="42.6966789" lon="23.3302637">
+    <tag k="crossing" v="uncontrolled"/>
+    <tag k="crossing:markings" v="dashes"/>
+    <tag k="highway" v="crossing"/>
+  </node>
+  <node id="9955271153" version="4" timestamp="2024-09-11T09:42:41Z" lat="42.6966506" lon="23.3300765">
+    <tag k="crossing" v="unmarked"/>
+    <tag k="crossing:markings" v="no"/>
+    <tag k="highway" v="crossing"/>
+  </node>
+  <node id="9956584844" version="1" timestamp="2022-08-16T10:00:14Z" lat="42.6917049" lon="23.354802"/>
+  <node id="9956584845" version="1" timestamp="2022-08-16T10:00:14Z" lat="42.6921874" lon="23.3550766"/>
+  <node id="9956584846" version="1" timestamp="2022-08-16T10:00:14Z" lat="42.6920782" lon="23.3550219"/>
+  <node id="10103245373" version="1" timestamp="2022-10-15T13:54:15Z" lat="42.6923074" lon="23.3444986">
+    <tag k="highway" v="traffic_signals"/>
+    <tag k="traffic_signals" v="signal"/>
+    <tag k="traffic_signals:direction" v="forward"/>
+  </node>
+  <node id="10103245374" version="3" timestamp="2024-12-11T10:59:56Z" lat="42.6925226" lon="23.3444739">
+    <tag k="highway" v="traffic_signals"/>
+    <tag k="traffic_signals" v="signal"/>
+    <tag k="traffic_signals:direction" v="forward"/>
+  </node>
+  <node id="10103245382" version="4" timestamp="2023-02-22T13:47:18Z" lat="42.692323" lon="23.344522">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing" v="traffic_signals"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="yes"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="10103245388" version="2" timestamp="2023-12-28T19:30:45Z" lat="42.6926156" lon="23.3440355">
+    <tag k="highway" v="traffic_signals"/>
+    <tag k="traffic_signals" v="signal"/>
+    <tag k="traffic_signals:direction" v="forward"/>
+  </node>
+  <node id="10103245390" version="7" timestamp="2024-12-11T10:59:56Z" lat="42.6926008" lon="23.3441056">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing" v="traffic_signals"/>
+    <tag k="crossing:island" v="no"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="yes"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="10103245403" version="5" timestamp="2023-11-28T14:39:02Z" lat="42.6918537" lon="23.3436728">
+    <tag k="crossing" v="unmarked"/>
+    <tag k="crossing:markings" v="no"/>
+    <tag k="highway" v="crossing"/>
+  </node>
+  <node id="10683508284" version="1" timestamp="2023-02-21T15:06:31Z" lat="42.6886309" lon="23.3480256"/>
+  <node id="10683519038" version="2" timestamp="2023-11-24T14:43:32Z" lat="42.6868939" lon="23.3509611"/>
+  <node id="10803988213" version="2" timestamp="2024-03-20T09:45:16Z" lat="42.6971117" lon="23.3265636"/>
+  <node id="10893419865" version="2" timestamp="2025-12-11T01:23:23Z" lat="42.6959712" lon="23.3309326"/>
+  <node id="11222067653" version="1" timestamp="2023-09-27T08:52:50Z" lat="42.6885838" lon="23.3481037"/>
+  <node id="11333454672" version="1" timestamp="2023-11-08T16:52:35Z" lat="42.6935994" lon="23.3391161"/>
+  <node id="11348861404" version="3" timestamp="2025-12-11T01:23:23Z" lat="42.6960846" lon="23.3309608"/>
+  <node id="11348879452" version="4" timestamp="2025-12-11T01:23:23Z" lat="42.696197" lon="23.3309867"/>
+  <node id="11381535384" version="1" timestamp="2023-11-28T14:39:02Z" lat="42.6916267" lon="23.3437236"/>
+  <node id="11383587257" version="1" timestamp="2023-11-29T12:30:05Z" lat="42.7045605" lon="23.3280999"/>
+  <node id="11383587258" version="1" timestamp="2023-11-29T12:30:05Z" lat="42.7047759" lon="23.3309631"/>
+  <node id="11383587259" version="2" timestamp="2025-02-03T17:51:48Z" lat="42.7048769" lon="23.3318003"/>
+  <node id="11383587261" version="2" timestamp="2025-02-03T17:51:48Z" lat="42.7049889" lon="23.3324282"/>
+  <node id="11438900526" version="1" timestamp="2023-12-21T15:45:44Z" lat="42.6893787" lon="23.3534356"/>
+  <node id="11463240094" version="4" timestamp="2026-09-07T23:37:43Z" lat="42.7047287" lon="23.3238155"/>
+  <node id="11463313792" version="2" timestamp="2026-09-07T14:33:31Z" lat="42.7049163" lon="23.3238709"/>
+  <node id="11463313793" version="2" timestamp="2026-09-07T14:33:31Z" lat="42.7044834" lon="23.3237412"/>
+  <node id="11463313794" version="1" timestamp="2023-12-28T17:48:34Z" lat="42.7040569" lon="23.3236156"/>
+  <node id="11463313795" version="1" timestamp="2023-12-28T17:48:34Z" lat="42.6977169" lon="23.3217389"/>
+  <node id="11463520153" version="1" timestamp="2023-12-28T19:30:45Z" lat="42.6965603" lon="23.3295155"/>
+  <node id="11672284276" version="1" timestamp="2024-02-28T11:07:17Z" lat="42.6976892" lon="23.3218954"/>
+  <node id="12099453277" version="1" timestamp="2024-08-08T20:21:21Z" lat="42.702015" lon="23.3391777"/>
+  <node id="12178392596" version="2" timestamp="2025-12-11T01:23:23Z" lat="42.6949948" lon="23.3319151"/>
+  <node id="12258639470" version="1" timestamp="2024-10-17T15:25:13Z" lat="42.6868579" lon="23.3510236"/>
+  <node id="12412124059" version="1" timestamp="2024-12-11T11:08:44Z" lat="42.6921081" lon="23.3441508"/>
+  <node id="12412124060" version="1" timestamp="2024-12-11T11:08:44Z" lat="42.6919651" lon="23.3438115"/>
+  <node id="13006725097" version="2" timestamp="2025-12-11T01:23:23Z" lat="42.6950765" lon="23.3314788">
+    <tag k="barrier" v="lift_gate"/>
+  </node>
+  <node id="13189086757" version="2" timestamp="2025-12-11T01:23:23Z" lat="42.6949376" lon="23.3322233">
+    <tag k="crossing" v="unmarked"/>
+    <tag k="crossing:markings" v="no"/>
+    <tag k="highway" v="crossing"/>
+  </node>
+  <node id="13368489193" version="1" timestamp="2025-12-11T01:23:23Z" lat="42.6967374" lon="23.3311253"/>
+  <node id="13368545798" version="1" timestamp="2025-12-11T01:23:23Z" lat="42.6966766" lon="23.3310976"/>
+  <node id="13368545808" version="1" timestamp="2025-12-11T01:23:23Z" lat="42.6949278" lon="23.3322763"/>
+  <node id="13368545822" version="1" timestamp="2025-12-11T01:23:23Z" lat="42.6948866" lon="23.3326854"/>
+  <node id="13386098704" version="1" timestamp="2025-12-18T10:24:02Z" lat="42.7002708" lon="23.3434618"/>
+  <node id="13386098713" version="1" timestamp="2025-12-18T10:24:02Z" lat="42.6997729" lon="23.3448369"/>
+  <node id="13386098714" version="1" timestamp="2025-12-18T10:24:02Z" lat="42.6994092" lon="23.3468379"/>
+  <node id="14155383154" version="1" timestamp="2026-09-05T13:22:42Z" lat="42.687356" lon="23.3522399"/>
+  <node id="14155383155" version="1" timestamp="2026-09-05T13:22:42Z" lat="42.6872216" lon="23.3521632"/>
+  <node id="14155383156" version="1" timestamp="2026-09-05T13:22:42Z" lat="42.6868368" lon="23.3518819"/>
+  <node id="14155383157" version="1" timestamp="2026-09-05T13:22:42Z" lat="42.6865856" lon="23.3516401"/>
+  <node id="14155383158" version="1" timestamp="2026-09-05T13:22:42Z" lat="42.6865461" lon="23.3515674"/>
+  <node id="14155383172" version="1" timestamp="2026-09-05T13:22:42Z" lat="42.6867156" lon="23.3517717"/>
+  <way id="15362903" version="42" timestamp="2026-10-29T09:44:30Z">
+    <nd ref="152199928"/>
+    <nd ref="5277843818"/>
+    <nd ref="9955271149"/>
+    <nd ref="1854248342"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="30"/>
+    <tag k="maxspeed:type" v="BG:zone:30"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Московска"/>
+    <tag k="name:bg" v="Московска"/>
+    <tag k="name:en" v="Moskovska"/>
+    <tag k="name:etymology:wikidata" v="Q649"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="intermediate"/>
+    <tag k="surface" v="sett"/>
+  </way>
+  <way id="19790390" version="41" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="1893261275"/>
+    <nd ref="3534241237"/>
+    <nd ref="6548430255"/>
+    <nd ref="2918649942"/>
+    <nd ref="6548439545"/>
+    <nd ref="11333454672"/>
+    <nd ref="206185153"/>
+    <nd ref="6548931268"/>
+    <nd ref="2299430360"/>
+    <nd ref="6301691901"/>
+    <nd ref="2299430363"/>
+    <tag k="bicycle" v="yes"/>
+    <tag k="highway" v="tertiary"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed:type" v="BG:urban"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="name:etymology:wikidata" v="Q1333807"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="parking:left" v="no"/>
+    <tag k="parking:right" v="lane"/>
+    <tag k="parking:right:orientation" v="parallel"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="intermediate"/>
+    <tag k="surface" v="sett"/>
+    <tag k="width" v="6"/>
+  </way>
+  <way id="23159907" version="26" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="206184717"/>
+    <nd ref="10103245388"/>
+    <nd ref="10103245390"/>
+    <nd ref="206184727"/>
+    <tag k="highway" v="tertiary"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed:type" v="BG:urban"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="intermediate"/>
+    <tag k="surface" v="sett"/>
+  </way>
+  <way id="23159908" version="24" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="3674049377"/>
+    <nd ref="10103245374"/>
+    <nd ref="4486789492"/>
+    <tag k="bridge" v="yes"/>
+    <tag k="highway" v="tertiary"/>
+    <tag k="lanes" v="4"/>
+    <tag k="lanes:backward" v="2"/>
+    <tag k="lanes:forward" v="2"/>
+    <tag k="layer" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed:type" v="BG:urban"/>
+    <tag k="maxweight:signed" v="no"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="sidewalk:both" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="turn:lanes:backward" v="left|left;through"/>
+    <tag k="turn:lanes:forward" v="left|left"/>
+  </way>
+  <way id="23197011" version="43" timestamp="2026-10-31T17:09:23Z">
+    <nd ref="2904433984"/>
+    <nd ref="6301851401"/>
+    <nd ref="2904433975"/>
+    <nd ref="2904433983"/>
+    <nd ref="6140854411"/>
+    <nd ref="2904433974"/>
+    <nd ref="4972469372"/>
+    <nd ref="2904433978"/>
+    <nd ref="10683519038"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Хан Омуртаг"/>
+    <tag k="name:bg" v="Хан Омуртаг"/>
+    <tag k="name:en" v="Han Omurtag"/>
+    <tag k="name:etymology:wikidata" v="Q276527"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="right"/>
+    <tag k="sidewalk:right:surface" v="paving_stones"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="width" v="5"/>
+  </way>
+  <way id="157756008" version="29" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="1700085413"/>
+    <nd ref="6426880755"/>
+    <nd ref="6426880754"/>
+    <nd ref="6426880753"/>
+    <nd ref="152184099"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="destination:street" v="пл. Атанас Буров"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="lanes" v="2"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="бул. Цар Освободител"/>
+    <tag k="name:bg" v="бул. Цар Освободител"/>
+    <tag k="name:en" v="Tsar Osvoboditel Blvd."/>
+    <tag k="name:etymology:wikidata" v="Q83171"/>
+    <tag k="old_name:bg" v="бул. Руски"/>
+    <tag k="old_name:en" v="Ruski Blvd."/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk:left" v="yes"/>
+    <tag k="sidewalk:left:surface" v="paving_stones"/>
+    <tag k="sidewalk:right" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="258407815" version="28" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="13189086757"/>
+    <nd ref="13368545808"/>
+    <nd ref="2251082423"/>
+    <nd ref="255649318"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="30"/>
+    <tag k="maxspeed:type" v="BG:zone:30"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="name:etymology:wikidata" v="Q1333807"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="258407828" version="32" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="2637650804"/>
+    <nd ref="2637650792"/>
+    <nd ref="10893419865"/>
+    <nd ref="8572666183"/>
+    <nd ref="11348861404"/>
+    <tag k="foot" v="yes"/>
+    <tag k="highway" v="pedestrian"/>
+    <tag k="lit" v="yes"/>
+    <tag k="name" v="Париж"/>
+    <tag k="name:bg" v="Париж"/>
+    <tag k="name:en" v="Paris"/>
+    <tag k="name:etymology:wikidata" v="Q90"/>
+    <tag k="smoothness" v="excellent"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="286899474" version="11" timestamp="2025-06-29T09:32:03Z">
+    <nd ref="170317034"/>
+    <nd ref="11383587257"/>
+    <nd ref="170317033"/>
+    <nd ref="2702398959"/>
+    <nd ref="170317032"/>
+    <nd ref="11383587258"/>
+    <nd ref="11383587259"/>
+    <nd ref="170317030"/>
+    <nd ref="11383587261"/>
+    <nd ref="1119209552"/>
+    <nd ref="2905764731"/>
+    <tag k="boat" v="no"/>
+    <tag k="channelised" v="yes"/>
+    <tag k="int_name" v="Vladayska reka"/>
+    <tag k="name" v="Владайска река"/>
+    <tag k="name:bg" v="Владайска река"/>
+    <tag k="waterway" v="river"/>
+    <tag k="wikidata" v="Q3657979"/>
+    <tag k="wikipedia" v="bg:Владайска река"/>
+  </way>
+  <way id="286900376" version="9" timestamp="2025-12-18T10:24:02Z">
+    <nd ref="9839416898"/>
+    <nd ref="2871236012"/>
+    <nd ref="13386098704"/>
+    <nd ref="2871236025"/>
+    <nd ref="12099453277"/>
+    <nd ref="2871236030"/>
+    <nd ref="2871236040"/>
+    <nd ref="2871236047"/>
+    <nd ref="2905764731"/>
+  </way>
+  <way id="344656420" version="26" timestamp="2026-10-29T09:44:30Z">
+    <nd ref="3514069717"/>
+    <nd ref="3514065726"/>
+    <nd ref="3003780561"/>
+    <nd ref="10803988213"/>
+    <nd ref="3514053003"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="30"/>
+    <tag k="maxspeed:type" v="BG:zone:30"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Московска"/>
+    <tag k="name:bg" v="Московска"/>
+    <tag k="name:en" v="Moskovska"/>
+    <tag k="name:etymology:wikidata" v="Q649"/>
+    <tag k="sidewalk:left" v="separate"/>
+    <tag k="sidewalk:right" v="yes"/>
+    <tag k="sidewalk:right:surface" v="paving_stones"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="375682041" version="19" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="3790277598"/>
+    <nd ref="152184099"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="horse" v="no"/>
+    <tag k="lanes" v="4"/>
+    <tag k="lanes:backward" v="2"/>
+    <tag k="lanes:forward" v="2"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="бул. Цар Освободител"/>
+    <tag k="name:bg" v="бул. Цар Освободител"/>
+    <tag k="name:en" v="Tsar Osvoboditel Blvd."/>
+    <tag k="name:etymology:wikidata" v="Q83171"/>
+    <tag k="old_name:bg" v="бул. Руски"/>
+    <tag k="old_name:en" v="Ruski Blvd."/>
+    <tag k="parking:both" v="no"/>
+    <tag k="sidewalk" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="380039850" version="4" timestamp="2026-09-05T13:22:42Z">
+    <nd ref="250869726"/>
+    <nd ref="14155383158"/>
+    <nd ref="4536963657"/>
+  </way>
+  <way id="399667873" version="13" timestamp="2025-12-11T01:23:23Z">
+    <nd ref="255649318"/>
+    <nd ref="13368545822"/>
+    <nd ref="4023743474"/>
+    <tag k="access" v="private"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="service"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="name:etymology:wikidata" v="Q1333807"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="442132583" version="20" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="1699936205"/>
+    <nd ref="1699936276"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="horse" v="no"/>
+    <tag k="lanes" v="4"/>
+    <tag k="lanes:backward" v="2"/>
+    <tag k="lanes:forward" v="2"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="бул. Цар Освободител"/>
+    <tag k="name:bg" v="бул. Цар Освободител"/>
+    <tag k="name:en" v="Tsar Osvoboditel Blvd."/>
+    <tag k="name:etymology:wikidata" v="Q83171"/>
+    <tag k="old_name:bg" v="бул. Руски"/>
+    <tag k="old_name:en" v="Ruski Blvd."/>
+    <tag k="sidewalk" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="451873515" version="14" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="4486789492"/>
+    <nd ref="206184728"/>
+    <tag k="highway" v="tertiary"/>
+    <tag k="lanes" v="4"/>
+    <tag k="lanes:backward" v="2"/>
+    <tag k="lanes:forward" v="2"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed:type" v="BG:urban"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="sidewalk:both" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="turn:lanes:backward" v="left|left;through"/>
+    <tag k="turn:lanes:forward" v="left|left"/>
+  </way>
+  <way id="451874146" version="17" timestamp="2026-10-27T23:11:30Z">
+    <nd ref="6301691897"/>
+    <nd ref="12412124059"/>
+    <nd ref="10103245373"/>
+    <nd ref="10103245382"/>
+    <nd ref="206184728"/>
+    <tag k="bicycle" v="no"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="lanes" v="3"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxspeed:type" v="BG:urban"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="бул. Евлоги и Христо Георгиеви"/>
+    <tag k="name:bg" v="бул. Евлоги и Христо Георгиеви"/>
+    <tag k="name:en" v="Evlogi and Hristo Georgiev Blvd."/>
+    <tag k="name:etymology:wikidata" v="Q5418526"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk:left" v="no"/>
+    <tag k="sidewalk:right" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="turn:lanes" v="left|through|through"/>
+  </way>
+  <way id="477273085" version="26" timestamp="2026-10-27T23:11:30Z">
+    <nd ref="3157830091"/>
+    <nd ref="7012136905"/>
+    <nd ref="6302154066"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="primary"/>
+    <tag k="lanes" v="5"/>
+    <tag k="lanes:backward" v="3"/>
+    <tag k="lanes:forward" v="2"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="бул. Княз Александър Дондуков"/>
+    <tag k="name:bg" v="бул. Княз Александър Дондуков"/>
+    <tag k="name:en" v="Knyaz Alexander Dondukov Blvd."/>
+    <tag k="name:etymology:wikidata" v="Q1359462"/>
+    <tag k="sidewalk:left" v="yes"/>
+    <tag k="sidewalk:left:surface" v="paving_stones"/>
+    <tag k="sidewalk:right" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+    <tag k="turn:lanes:backward" v="left;through|through|right"/>
+  </way>
+  <way id="480062708" version="4" timestamp="2022-08-16T10:00:14Z">
+    <nd ref="4730873708"/>
+    <nd ref="4730872614"/>
+    <nd ref="4730872613"/>
+    <nd ref="4730872612"/>
+    <nd ref="4730872611"/>
+    <nd ref="4730872610"/>
+    <nd ref="4730872609"/>
+    <nd ref="4730872608"/>
+    <nd ref="4730872607"/>
+    <nd ref="4730873152"/>
+    <nd ref="4730873151"/>
+    <nd ref="4730873150"/>
+    <nd ref="9956584845"/>
+    <nd ref="9956584846"/>
+    <nd ref="9956584844"/>
+    <nd ref="5584613520"/>
+  </way>
+  <way id="609935114" version="18" timestamp="2026-10-27T23:11:30Z">
+    <nd ref="3157824833"/>
+    <nd ref="11672284276"/>
+    <nd ref="9415529301"/>
+    <nd ref="3157830091"/>
+    <tag k="foot" v="no"/>
+    <tag k="highway" v="primary"/>
+    <tag k="lanes" v="5"/>
+    <tag k="lanes:backward" v="3"/>
+    <tag k="lanes:forward" v="2"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="бул. Княз Александър Дондуков"/>
+    <tag k="name:bg" v="бул. Княз Александър Дондуков"/>
+    <tag k="name:en" v="Knyaz Alexander Dondukov Blvd."/>
+    <tag k="name:etymology:wikidata" v="Q1359462"/>
+    <tag k="shoulder" v="no"/>
+    <tag k="sidewalk" v="no"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="turn:lanes:backward" v="left;through|through|right"/>
+  </way>
+  <way id="672357244" version="13" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="206184727"/>
+    <nd ref="7554017849"/>
+    <nd ref="3674049377"/>
+    <tag k="highway" v="tertiary"/>
+    <tag k="lanes" v="4"/>
+    <tag k="lanes:backward" v="2"/>
+    <tag k="lanes:forward" v="2"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed:type" v="BG:urban"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="sidewalk:both" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="turn:lanes:backward" v="left|left;through"/>
+    <tag k="turn:lanes:forward" v="left|left"/>
+  </way>
+  <way id="672927974" version="17" timestamp="2026-10-27T23:11:30Z">
+    <nd ref="250869927"/>
+    <nd ref="12412124060"/>
+    <nd ref="6301691897"/>
+    <tag k="bicycle" v="no"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="lanes" v="2"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxspeed:type" v="BG:urban"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="бул. Евлоги и Христо Георгиеви"/>
+    <tag k="name:bg" v="бул. Евлоги и Христо Георгиеви"/>
+    <tag k="name:en" v="Evlogi and Hristo Georgiev Blvd."/>
+    <tag k="name:etymology:wikidata" v="Q5418526"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk:left" v="no"/>
+    <tag k="sidewalk:right" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="672974536" version="17" timestamp="2026-10-27T23:11:30Z">
+    <nd ref="6302154066"/>
+    <nd ref="1700085413"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="primary"/>
+    <tag k="lanes" v="6"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="бул. Княз Александър Дондуков"/>
+    <tag k="name:bg" v="бул. Княз Александър Дондуков"/>
+    <tag k="name:en" v="Knyaz Alexander Dondukov Blvd."/>
+    <tag k="name:etymology:wikidata" v="Q1359462"/>
+    <tag k="sidewalk:left" v="yes"/>
+    <tag k="sidewalk:left:surface" v="paving_stones"/>
+    <tag k="sidewalk:right" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+    <tag k="turn:lanes:backward" v="left;through|through|right"/>
+    <tag k="turn:lanes:forward" v="through|through|right"/>
+  </way>
+  <way id="672975947" version="14" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="2299430363"/>
+    <nd ref="206184717"/>
+    <tag k="bicycle" v="yes"/>
+    <tag k="highway" v="tertiary"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed:type" v="BG:urban"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="name:etymology:wikidata" v="Q1333807"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="intermediate"/>
+    <tag k="surface" v="sett"/>
+  </way>
+  <way id="674490680" version="17" timestamp="2026-10-29T09:44:30Z">
+    <nd ref="1854248342"/>
+    <nd ref="9955271153"/>
+    <nd ref="11463520153"/>
+    <nd ref="1123548784"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="30"/>
+    <tag k="maxspeed:type" v="BG:zone:30"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Московска"/>
+    <tag k="name:bg" v="Московска"/>
+    <tag k="name:en" v="Moskovska"/>
+    <tag k="name:etymology:wikidata" v="Q649"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="right"/>
+    <tag k="sidewalk:right:surface" v="paving_stones"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="845088382" version="15" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="11348861404"/>
+    <nd ref="8572666180"/>
+    <nd ref="11348879452"/>
+    <nd ref="3540035350"/>
+    <nd ref="4916303505"/>
+    <nd ref="13368545798"/>
+    <nd ref="13368489193"/>
+    <nd ref="152199928"/>
+    <tag k="foot" v="yes"/>
+    <tag k="highway" v="pedestrian"/>
+    <tag k="lit" v="no"/>
+    <tag k="name" v="Париж"/>
+    <tag k="name:bg" v="Париж"/>
+    <tag k="name:en" v="Paris"/>
+    <tag k="name:etymology:wikidata" v="Q90"/>
+    <tag k="smoothness" v="excellent"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="908498535" version="14" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="1123548784"/>
+    <nd ref="1123548774"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes:backward" v="2"/>
+    <tag k="lanes:forward" v="2"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="30"/>
+    <tag k="maxspeed:type" v="BG:zone:30"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Оборище"/>
+    <tag k="name:bg" v="Оборище"/>
+    <tag k="name:en" v="Oborishte"/>
+    <tag k="name:etymology:wikidata" v="Q2459597"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="951531197" version="13" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="1699936276"/>
+    <nd ref="3790277598"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="horse" v="no"/>
+    <tag k="lanes" v="4"/>
+    <tag k="lanes:backward" v="2"/>
+    <tag k="lanes:forward" v="2"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="бул. Цар Освободител"/>
+    <tag k="name:bg" v="бул. Цар Освободител"/>
+    <tag k="name:en" v="Tsar Osvoboditel Blvd."/>
+    <tag k="name:etymology:wikidata" v="Q83171"/>
+    <tag k="old_name:bg" v="бул. Руски"/>
+    <tag k="old_name:en" v="Ruski Blvd."/>
+    <tag k="sidewalk" v="separate"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="1017381846" version="4" timestamp="2026-09-05T13:22:42Z">
+    <nd ref="11438900526"/>
+    <nd ref="4730873147"/>
+    <nd ref="4730873146"/>
+    <nd ref="14155383154"/>
+    <nd ref="14155383155"/>
+    <nd ref="4730873145"/>
+    <nd ref="4730873144"/>
+    <nd ref="14155383156"/>
+    <nd ref="14155383172"/>
+    <nd ref="14155383157"/>
+    <nd ref="4536963657"/>
+  </way>
+  <way id="1148252143" version="11" timestamp="2026-10-31T17:09:23Z">
+    <nd ref="2902835326"/>
+    <nd ref="250870100"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Хан Омуртаг"/>
+    <tag k="name:bg" v="Хан Омуртаг"/>
+    <tag k="name:en" v="Han Omurtag"/>
+    <tag k="name:etymology:wikidata" v="Q276527"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="right"/>
+    <tag k="sidewalk:right:surface" v="paving_stones"/>
+    <tag k="smoothness" v="intermediate"/>
+    <tag k="surface" v="sett"/>
+  </way>
+  <way id="1148252156" version="8" timestamp="2026-10-31T17:09:23Z">
+    <nd ref="250870100"/>
+    <nd ref="2904433980"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Хан Омуртаг"/>
+    <tag k="name:bg" v="Хан Омуртаг"/>
+    <tag k="name:en" v="Han Omurtag"/>
+    <tag k="name:etymology:wikidata" v="Q276527"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="right"/>
+    <tag k="sidewalk:right:surface" v="paving_stones"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="1148252175" version="8" timestamp="2026-10-31T17:09:23Z">
+    <nd ref="2904433980"/>
+    <nd ref="7012150078"/>
+    <nd ref="4169645223"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Хан Омуртаг"/>
+    <tag k="name:bg" v="Хан Омуртаг"/>
+    <tag k="name:en" v="Han Omurtag"/>
+    <tag k="name:etymology:wikidata" v="Q276527"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="1148252176" version="8" timestamp="2026-10-31T17:09:23Z">
+    <nd ref="4169645223"/>
+    <nd ref="10683508284"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Хан Омуртаг"/>
+    <tag k="name:bg" v="Хан Омуртаг"/>
+    <tag k="name:en" v="Han Omurtag"/>
+    <tag k="name:etymology:wikidata" v="Q276527"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="right"/>
+    <tag k="sidewalk:right:surface" v="paving_stones"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="1148252177" version="9" timestamp="2026-10-31T17:09:23Z">
+    <nd ref="10683508284"/>
+    <nd ref="11222067653"/>
+    <nd ref="2904433984"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Хан Омуртаг"/>
+    <tag k="name:bg" v="Хан Омуртаг"/>
+    <tag k="name:en" v="Han Omurtag"/>
+    <tag k="name:etymology:wikidata" v="Q276527"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="no"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="width" v="5"/>
+  </way>
+  <way id="1148252559" version="9" timestamp="2026-10-31T17:09:23Z">
+    <nd ref="10683519038"/>
+    <nd ref="12258639470"/>
+    <nd ref="5584615191"/>
+    <nd ref="250869726"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Хан Омуртаг"/>
+    <tag k="name:bg" v="Хан Омуртаг"/>
+    <tag k="name:en" v="Han Omurtag"/>
+    <tag k="name:etymology:wikidata" v="Q276527"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:left:surface" v="asphalt"/>
+    <tag k="sidewalk:right:surface" v="paving_stones"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="width" v="5"/>
+  </way>
+  <way id="1151273374" version="6" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="2902835326"/>
+    <nd ref="11381535384"/>
+    <nd ref="10103245403"/>
+    <nd ref="250869927"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lane_markings" v="no"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed:type" v="BG:urban"/>
+    <tag k="maxweightrating:hgv" v="15"/>
+    <tag k="name" v="Мизия"/>
+    <tag k="name:bg" v="Мизия"/>
+    <tag k="name:en" v="Mizia"/>
+    <tag k="name:etymology:wikidata" v="Q199499"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="intermediate"/>
+    <tag k="surface" v="sett"/>
+  </way>
+  <way id="1189701283" version="6" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="255649324"/>
+    <nd ref="5101957488"/>
+    <nd ref="2715586783"/>
+    <nd ref="1893261275"/>
+    <tag k="bicycle" v="yes"/>
+    <tag k="highway" v="tertiary"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed:type" v="BG:urban"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="name:etymology:wikidata" v="Q1333807"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="parking:both" v="no"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="intermediate"/>
+    <tag k="surface" v="sett"/>
+    <tag k="width" v="6"/>
+  </way>
+  <way id="1232453510" version="5" timestamp="2026-10-29T09:44:30Z">
+    <nd ref="1123548774"/>
+    <nd ref="257010875"/>
+    <nd ref="3511924390"/>
+    <nd ref="3514069717"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="30"/>
+    <tag k="maxspeed:type" v="BG:zone:30"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Московска"/>
+    <tag k="name:bg" v="Московска"/>
+    <tag k="name:en" v="Moskovska"/>
+    <tag k="name:etymology:wikidata" v="Q649"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="intermediate"/>
+    <tag k="surface" v="sett"/>
+  </way>
+  <way id="1232986051" version="2" timestamp="2023-12-28T08:14:28Z">
+    <nd ref="2871235875"/>
+    <nd ref="2905778331"/>
+    <nd ref="2871235888"/>
+    <nd ref="2905778332"/>
+    <nd ref="2871235893"/>
+    <nd ref="2871236002"/>
+    <nd ref="6297428660"/>
+  </way>
+  <way id="1232986058" version="1" timestamp="2023-12-21T15:45:44Z">
+    <nd ref="5584613520"/>
+    <nd ref="4730873148"/>
+    <nd ref="11438900526"/>
+  </way>
+  <way id="1234835793" version="1" timestamp="2023-12-28T08:14:28Z">
+    <nd ref="4730873708"/>
+    <nd ref="2871235875"/>
+  </way>
+  <way id="1234974030" version="2" timestamp="2026-09-07T14:33:31Z">
+    <nd ref="11463313792"/>
+    <nd ref="170317034"/>
+  </way>
+  <way id="1234974031" version="2" timestamp="2024-01-13T10:36:51Z">
+    <nd ref="11463240094"/>
+    <nd ref="11463313792"/>
+  </way>
+  <way id="1234974032" version="2" timestamp="2026-09-07T14:33:31Z">
+    <nd ref="11463240094"/>
+    <nd ref="11463313793"/>
+    <nd ref="11463313794"/>
+    <nd ref="11463313795"/>
+  </way>
+  <way id="1234974034" version="1" timestamp="2023-12-28T17:48:34Z">
+    <nd ref="3157824833"/>
+    <nd ref="11463313795"/>
+  </way>
+  <way id="1234992949" version="2" timestamp="2024-01-03T09:19:03Z">
+    <nd ref="4023743474"/>
+    <nd ref="255649324"/>
+  </way>
+  <way id="1239366946" version="2" timestamp="2025-12-18T10:24:02Z">
+    <nd ref="6297428660"/>
+    <nd ref="13386098714"/>
+    <nd ref="2871236008"/>
+    <nd ref="13386098713"/>
+    <nd ref="9839416898"/>
+  </way>
+  <way id="1255590844" version="1" timestamp="2024-02-28T11:29:57Z">
+    <nd ref="6426880736"/>
+    <nd ref="1699936205"/>
+  </way>
+  <way id="1255590845" version="2" timestamp="2025-01-29T15:41:23Z">
+    <nd ref="6426880736"/>
+    <nd ref="3514053003"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="service"/>
+    <tag k="lit" v="yes"/>
+    <tag k="service" v="parking_aisle"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="1315708657" version="3" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="2637650804"/>
+    <nd ref="13006725097"/>
+    <nd ref="12178392596"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="30"/>
+    <tag k="maxspeed:type" v="BG:zone:30"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="name:etymology:wikidata" v="Q1333807"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="intermediate"/>
+    <tag k="surface" v="sett"/>
+  </way>
+  <way id="1454862753" version="2" timestamp="2026-10-29T07:07:22Z">
+    <nd ref="12178392596"/>
+    <nd ref="13189086757"/>
+    <tag k="colour" v="yellow"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="30"/>
+    <tag k="maxspeed:type" v="BG:zone:30"/>
+    <tag k="maxweightrating:hgv" v="4"/>
+    <tag k="name" v="Шипка"/>
+    <tag k="name:bg" v="Шипка"/>
+    <tag k="name:en" v="Shipka"/>
+    <tag k="name:etymology:wikidata" v="Q1333807"/>
+    <tag k="sidewalk" v="both"/>
+    <tag k="sidewalk:both:surface" v="paving_stones"/>
+    <tag k="smoothness" v="good"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <relation id="3759437" version="50" timestamp="2026-10-28T08:34:16Z">
+    <member type="way" ref="286899474" role="outer"/>
+    <member type="way" ref="1234974030" role="outer"/>
+    <member type="way" ref="1234974031" role="outer"/>
+    <member type="way" ref="1234974032" role="outer"/>
+    <member type="way" ref="1234974034" role="outer"/>
+    <member type="way" ref="609935114" role="outer"/>
+    <member type="way" ref="477273085" role="outer"/>
+    <member type="way" ref="672974536" role="outer"/>
+    <member type="way" ref="157756008" role="outer"/>
+    <member type="way" ref="375682041" role="outer"/>
+    <member type="way" ref="951531197" role="outer"/>
+    <member type="way" ref="442132583" role="outer"/>
+    <member type="way" ref="1255590844" role="outer"/>
+    <member type="way" ref="1255590845" role="outer"/>
+    <member type="way" ref="344656420" role="outer"/>
+    <member type="way" ref="1232453510" role="outer"/>
+    <member type="way" ref="908498535" role="outer"/>
+    <member type="way" ref="674490680" role="outer"/>
+    <member type="way" ref="15362903" role="outer"/>
+    <member type="way" ref="845088382" role="outer"/>
+    <member type="way" ref="258407828" role="outer"/>
+    <member type="way" ref="1315708657" role="outer"/>
+    <member type="way" ref="1454862753" role="outer"/>
+    <member type="way" ref="258407815" role="outer"/>
+    <member type="way" ref="399667873" role="outer"/>
+    <member type="way" ref="1234992949" role="outer"/>
+    <member type="way" ref="1189701283" role="outer"/>
+    <member type="way" ref="1239366946" role="outer"/>
+    <member type="way" ref="286900376" role="outer"/>
+    <member type="way" ref="1232986051" role="outer"/>
+    <member type="way" ref="1234835793" role="outer"/>
+    <member type="way" ref="480062708" role="outer"/>
+    <member type="way" ref="1232986058" role="outer"/>
+    <member type="way" ref="1017381846" role="outer"/>
+    <member type="way" ref="380039850" role="outer"/>
+    <member type="way" ref="1148252559" role="outer"/>
+    <member type="way" ref="23197011" role="outer"/>
+    <member type="way" ref="1148252177" role="outer"/>
+    <member type="way" ref="1148252176" role="outer"/>
+    <member type="way" ref="1148252175" role="outer"/>
+    <member type="way" ref="1148252156" role="outer"/>
+    <member type="way" ref="1148252143" role="outer"/>
+    <member type="way" ref="1151273374" role="outer"/>
+    <member type="way" ref="672927974" role="outer"/>
+    <member type="way" ref="451874146" role="outer"/>
+    <member type="way" ref="451873515" role="outer"/>
+    <member type="way" ref="23159908" role="outer"/>
+    <member type="way" ref="672357244" role="outer"/>
+    <member type="way" ref="23159907" role="outer"/>
+    <member type="way" ref="672975947" role="outer"/>
+    <member type="way" ref="19790390" role="outer"/>
+    <tag k="admin_level" v="6"/>
+    <tag k="area_sqkm" v="2.71326674327"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="colour" v="#ff0000"/>
+    <tag k="name" v="Район Оборище"/>
+    <tag k="name:bg" v="Район Оборище"/>
+    <tag k="name:en" v="Oborishte District"/>
+    <tag k="type" v="boundary"/>
+    <tag k="wikidata" v="Q3658289"/>
+    <tag k="wikipedia" v="bg:Оборище (район)"/>
+  </relation>
+</osm>

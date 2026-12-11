@@ -1,0 +1,18 @@
+{
+ "about": "STAND-IN, not recorded: hand-made in the documented Routes API v2 computeRoutes format, because no API key was available when the fixtures were made. Replace with real recorded answers (same shape) once a key is set; see board/questions/Q1.",
+ "recorded": false,
+ "calls": [
+  {
+   "request": {"origin": {"location": {"latLng": {"latitude": 42.6977, "longitude": 23.3219}}}, "destination": {"location": {"latLng": {"latitude": 42.6637, "longitude": 23.3801}}}, "travelMode": "DRIVE", "routingPreference": "TRAFFIC_AWARE", "departureTime": "2026-12-14T06:00:00Z"},
+   "response": {"routes": [{"distanceMeters": 7120, "duration": "1094s", "staticDuration": "812s"}]}
+  },
+  {
+   "request": {"origin": {"location": {"latLng": {"latitude": 42.7105, "longitude": 23.2870}}}, "destination": {"location": {"latLng": {"latitude": 42.6830, "longitude": 23.3560}}}, "travelMode": "DRIVE", "routingPreference": "TRAFFIC_AWARE", "departureTime": "2026-12-14T15:30:00Z"},
+   "response": {"routes": [{"distanceMeters": 8240, "duration": "1385s", "staticDuration": "901s"}]}
+  },
+  {
+   "request": {"origin": {"location": {"latLng": {"latitude": 42.7105, "longitude": 23.2870}}}, "destination": {"location": {"latLng": {"latitude": 42.6830, "longitude": 23.3560}}}, "travelMode": "DRIVE", "routingPreference": "TRAFFIC_AWARE", "departureTime": "2026-12-15T01:00:00Z"},
+   "response": {"routes": [{"distanceMeters": 8240, "duration": "842s", "staticDuration": "839s"}]}
+  }
+ ]
+}

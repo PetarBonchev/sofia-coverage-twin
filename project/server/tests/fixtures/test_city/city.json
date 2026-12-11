@@ -1,0 +1,2088 @@
+{
+ "about": "Made-up 5 x 5 test town (quality/fixtures rule 1). Built by make_city.py.",
+ "crs_metric": "EPSG:32634",
+ "nodes": [
+  {
+   "id": "n00",
+   "node_type": "none",
+   "x": 690000.0,
+   "y": 4723800.0,
+   "geometry": [
+    23.31763176,
+    42.64321833
+   ]
+  },
+  {
+   "id": "n01",
+   "node_type": "intersection",
+   "x": 690200.0,
+   "y": 4723800.0,
+   "geometry": [
+    23.32006943,
+    42.64316897
+   ]
+  },
+  {
+   "id": "n02",
+   "node_type": "intersection",
+   "x": 690400.0,
+   "y": 4723800.0,
+   "geometry": [
+    23.32250709,
+    42.64311955
+   ]
+  },
+  {
+   "id": "n03",
+   "node_type": "intersection",
+   "x": 690600.0,
+   "y": 4723800.0,
+   "geometry": [
+    23.32494474,
+    42.64307008
+   ]
+  },
+  {
+   "id": "n04",
+   "node_type": "none",
+   "x": 690800.0,
+   "y": 4723800.0,
+   "geometry": [
+    23.32738239,
+    42.64302055
+   ]
+  },
+  {
+   "id": "n10",
+   "node_type": "intersection",
+   "x": 690000.0,
+   "y": 4723600.0,
+   "geometry": [
+    23.31756493,
+    42.64141868
+   ]
+  },
+  {
+   "id": "n11",
+   "node_type": "traffic_signals",
+   "x": 690200.0,
+   "y": 4723600.0,
+   "geometry": [
+    23.32000253,
+    42.64136932
+   ]
+  },
+  {
+   "id": "n12",
+   "node_type": "intersection",
+   "x": 690400.0,
+   "y": 4723600.0,
+   "geometry": [
+    23.32244012,
+    42.6413199
+   ]
+  },
+  {
+   "id": "n13",
+   "node_type": "intersection",
+   "x": 690600.0,
+   "y": 4723600.0,
+   "geometry": [
+    23.3248777,
+    42.64127043
+   ]
+  },
+  {
+   "id": "n14",
+   "node_type": "intersection",
+   "x": 690800.0,
+   "y": 4723600.0,
+   "geometry": [
+    23.32731528,
+    42.64122091
+   ]
+  },
+  {
+   "id": "n20",
+   "node_type": "intersection",
+   "x": 690000.0,
+   "y": 4723400.0,
+   "geometry": [
+    23.31749811,
+    42.63961902
+   ]
+  },
+  {
+   "id": "n21",
+   "node_type": "intersection",
+   "x": 690200.0,
+   "y": 4723400.0,
+   "geometry": [
+    23.31993563,
+    42.63956966
+   ]
+  },
+  {
+   "id": "n22",
+   "node_type": "roundabout",
+   "x": 690400.0,
+   "y": 4723400.0,
+   "geometry": [
+    23.32237315,
+    42.63952025
+   ]
+  },
+  {
+   "id": "n23",
+   "node_type": "intersection",
+   "x": 690600.0,
+   "y": 4723400.0,
+   "geometry": [
+    23.32481066,
+    42.63947078
+   ]
+  },
+  {
+   "id": "n24",
+   "node_type": "intersection",
+   "x": 690800.0,
+   "y": 4723400.0,
+   "geometry": [
+    23.32724817,
+    42.63942127
+   ]
+  },
+  {
+   "id": "n30",
+   "node_type": "intersection",
+   "x": 690000.0,
+   "y": 4723200.0,
+   "geometry": [
+    23.31743129,
+    42.63781937
+   ]
+  },
+  {
+   "id": "n31",
+   "node_type": "intersection",
+   "x": 690200.0,
+   "y": 4723200.0,
+   "geometry": [
+    23.31986874,
+    42.63777001
+   ]
+  },
+  {
+   "id": "n32",
+   "node_type": "intersection",
+   "x": 690400.0,
+   "y": 4723200.0,
+   "geometry": [
+    23.32230619,
+    42.6377206
+   ]
+  },
+  {
+   "id": "n33",
+   "node_type": "traffic_signals",
+   "x": 690600.0,
+   "y": 4723200.0,
+   "geometry": [
+    23.32474363,
+    42.63767114
+   ]
+  },
+  {
+   "id": "n34",
+   "node_type": "intersection",
+   "x": 690800.0,
+   "y": 4723200.0,
+   "geometry": [
+    23.32718107,
+    42.63762162
+   ]
+  },
+  {
+   "id": "n40",
+   "node_type": "none",
+   "x": 690000.0,
+   "y": 4723000.0,
+   "geometry": [
+    23.31736447,
+    42.63601971
+   ]
+  },
+  {
+   "id": "n41",
+   "node_type": "intersection",
+   "x": 690200.0,
+   "y": 4723000.0,
+   "geometry": [
+    23.31980186,
+    42.63597036
+   ]
+  },
+  {
+   "id": "n42",
+   "node_type": "intersection",
+   "x": 690400.0,
+   "y": 4723000.0,
+   "geometry": [
+    23.32223924,
+    42.63592095
+   ]
+  },
+  {
+   "id": "n43",
+   "node_type": "intersection",
+   "x": 690600.0,
+   "y": 4723000.0,
+   "geometry": [
+    23.32467661,
+    42.63587149
+   ]
+  },
+  {
+   "id": "n44",
+   "node_type": "none",
+   "x": 690800.0,
+   "y": 4723000.0,
+   "geometry": [
+    23.32711398,
+    42.63582198
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "id": "n00-n01",
+   "from_node": "n00",
+   "to_node": "n01",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31763176,
+     42.64321833
+    ],
+    [
+     23.32006943,
+     42.64316897
+    ]
+   ]
+  },
+  {
+   "id": "n01-n00",
+   "from_node": "n01",
+   "to_node": "n00",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32006943,
+     42.64316897
+    ],
+    [
+     23.31763176,
+     42.64321833
+    ]
+   ]
+  },
+  {
+   "id": "n01-n02",
+   "from_node": "n01",
+   "to_node": "n02",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32006943,
+     42.64316897
+    ],
+    [
+     23.32250709,
+     42.64311955
+    ]
+   ]
+  },
+  {
+   "id": "n02-n01",
+   "from_node": "n02",
+   "to_node": "n01",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32250709,
+     42.64311955
+    ],
+    [
+     23.32006943,
+     42.64316897
+    ]
+   ]
+  },
+  {
+   "id": "n02-n03",
+   "from_node": "n02",
+   "to_node": "n03",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32250709,
+     42.64311955
+    ],
+    [
+     23.32494474,
+     42.64307008
+    ]
+   ]
+  },
+  {
+   "id": "n03-n02",
+   "from_node": "n03",
+   "to_node": "n02",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32494474,
+     42.64307008
+    ],
+    [
+     23.32250709,
+     42.64311955
+    ]
+   ]
+  },
+  {
+   "id": "n03-n04",
+   "from_node": "n03",
+   "to_node": "n04",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32494474,
+     42.64307008
+    ],
+    [
+     23.32738239,
+     42.64302055
+    ]
+   ]
+  },
+  {
+   "id": "n04-n03",
+   "from_node": "n04",
+   "to_node": "n03",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32738239,
+     42.64302055
+    ],
+    [
+     23.32494474,
+     42.64307008
+    ]
+   ]
+  },
+  {
+   "id": "n11-n10",
+   "from_node": "n11",
+   "to_node": "n10",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32000253,
+     42.64136932
+    ],
+    [
+     23.31756493,
+     42.64141868
+    ]
+   ]
+  },
+  {
+   "id": "n10-n11",
+   "from_node": "n10",
+   "to_node": "n11",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": true,
+   "geometry": [
+    [
+     23.31756493,
+     42.64141868
+    ],
+    [
+     23.32000253,
+     42.64136932
+    ]
+   ]
+  },
+  {
+   "id": "n12-n11",
+   "from_node": "n12",
+   "to_node": "n11",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32244012,
+     42.6413199
+    ],
+    [
+     23.32000253,
+     42.64136932
+    ]
+   ]
+  },
+  {
+   "id": "n11-n12",
+   "from_node": "n11",
+   "to_node": "n12",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": true,
+   "geometry": [
+    [
+     23.32000253,
+     42.64136932
+    ],
+    [
+     23.32244012,
+     42.6413199
+    ]
+   ]
+  },
+  {
+   "id": "n13-n12",
+   "from_node": "n13",
+   "to_node": "n12",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.3248777,
+     42.64127043
+    ],
+    [
+     23.32244012,
+     42.6413199
+    ]
+   ]
+  },
+  {
+   "id": "n12-n13",
+   "from_node": "n12",
+   "to_node": "n13",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": true,
+   "geometry": [
+    [
+     23.32244012,
+     42.6413199
+    ],
+    [
+     23.3248777,
+     42.64127043
+    ]
+   ]
+  },
+  {
+   "id": "n14-n13",
+   "from_node": "n14",
+   "to_node": "n13",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32731528,
+     42.64122091
+    ],
+    [
+     23.3248777,
+     42.64127043
+    ]
+   ]
+  },
+  {
+   "id": "n13-n14",
+   "from_node": "n13",
+   "to_node": "n14",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": true,
+   "geometry": [
+    [
+     23.3248777,
+     42.64127043
+    ],
+    [
+     23.32731528,
+     42.64122091
+    ]
+   ]
+  },
+  {
+   "id": "n20-n21",
+   "from_node": "n20",
+   "to_node": "n21",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31749811,
+     42.63961902
+    ],
+    [
+     23.31993563,
+     42.63956966
+    ]
+   ]
+  },
+  {
+   "id": "n21-n20",
+   "from_node": "n21",
+   "to_node": "n20",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31993563,
+     42.63956966
+    ],
+    [
+     23.31749811,
+     42.63961902
+    ]
+   ]
+  },
+  {
+   "id": "n21-n22",
+   "from_node": "n21",
+   "to_node": "n22",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31993563,
+     42.63956966
+    ],
+    [
+     23.32237315,
+     42.63952025
+    ]
+   ]
+  },
+  {
+   "id": "n22-n21",
+   "from_node": "n22",
+   "to_node": "n21",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32237315,
+     42.63952025
+    ],
+    [
+     23.31993563,
+     42.63956966
+    ]
+   ]
+  },
+  {
+   "id": "n22-n23",
+   "from_node": "n22",
+   "to_node": "n23",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32237315,
+     42.63952025
+    ],
+    [
+     23.32481066,
+     42.63947078
+    ]
+   ]
+  },
+  {
+   "id": "n23-n22",
+   "from_node": "n23",
+   "to_node": "n22",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32481066,
+     42.63947078
+    ],
+    [
+     23.32237315,
+     42.63952025
+    ]
+   ]
+  },
+  {
+   "id": "n23-n24",
+   "from_node": "n23",
+   "to_node": "n24",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32481066,
+     42.63947078
+    ],
+    [
+     23.32724817,
+     42.63942127
+    ]
+   ]
+  },
+  {
+   "id": "n24-n23",
+   "from_node": "n24",
+   "to_node": "n23",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32724817,
+     42.63942127
+    ],
+    [
+     23.32481066,
+     42.63947078
+    ]
+   ]
+  },
+  {
+   "id": "n30-n31",
+   "from_node": "n30",
+   "to_node": "n31",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31743129,
+     42.63781937
+    ],
+    [
+     23.31986874,
+     42.63777001
+    ]
+   ]
+  },
+  {
+   "id": "n31-n30",
+   "from_node": "n31",
+   "to_node": "n30",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31986874,
+     42.63777001
+    ],
+    [
+     23.31743129,
+     42.63781937
+    ]
+   ]
+  },
+  {
+   "id": "n31-n32",
+   "from_node": "n31",
+   "to_node": "n32",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31986874,
+     42.63777001
+    ],
+    [
+     23.32230619,
+     42.6377206
+    ]
+   ]
+  },
+  {
+   "id": "n32-n31",
+   "from_node": "n32",
+   "to_node": "n31",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32230619,
+     42.6377206
+    ],
+    [
+     23.31986874,
+     42.63777001
+    ]
+   ]
+  },
+  {
+   "id": "n32-n33",
+   "from_node": "n32",
+   "to_node": "n33",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32230619,
+     42.6377206
+    ],
+    [
+     23.32474363,
+     42.63767114
+    ]
+   ]
+  },
+  {
+   "id": "n33-n32",
+   "from_node": "n33",
+   "to_node": "n32",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32474363,
+     42.63767114
+    ],
+    [
+     23.32230619,
+     42.6377206
+    ]
+   ]
+  },
+  {
+   "id": "n33-n34",
+   "from_node": "n33",
+   "to_node": "n34",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32474363,
+     42.63767114
+    ],
+    [
+     23.32718107,
+     42.63762162
+    ]
+   ]
+  },
+  {
+   "id": "n34-n33",
+   "from_node": "n34",
+   "to_node": "n33",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32718107,
+     42.63762162
+    ],
+    [
+     23.32474363,
+     42.63767114
+    ]
+   ]
+  },
+  {
+   "id": "n40-n41",
+   "from_node": "n40",
+   "to_node": "n41",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31736447,
+     42.63601971
+    ],
+    [
+     23.31980186,
+     42.63597036
+    ]
+   ]
+  },
+  {
+   "id": "n41-n40",
+   "from_node": "n41",
+   "to_node": "n40",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31980186,
+     42.63597036
+    ],
+    [
+     23.31736447,
+     42.63601971
+    ]
+   ]
+  },
+  {
+   "id": "n41-n42",
+   "from_node": "n41",
+   "to_node": "n42",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31980186,
+     42.63597036
+    ],
+    [
+     23.32223924,
+     42.63592095
+    ]
+   ]
+  },
+  {
+   "id": "n42-n41",
+   "from_node": "n42",
+   "to_node": "n41",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32223924,
+     42.63592095
+    ],
+    [
+     23.31980186,
+     42.63597036
+    ]
+   ]
+  },
+  {
+   "id": "n42-n43",
+   "from_node": "n42",
+   "to_node": "n43",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32223924,
+     42.63592095
+    ],
+    [
+     23.32467661,
+     42.63587149
+    ]
+   ]
+  },
+  {
+   "id": "n43-n42",
+   "from_node": "n43",
+   "to_node": "n42",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32467661,
+     42.63587149
+    ],
+    [
+     23.32223924,
+     42.63592095
+    ]
+   ]
+  },
+  {
+   "id": "n43-n44",
+   "from_node": "n43",
+   "to_node": "n44",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32467661,
+     42.63587149
+    ],
+    [
+     23.32711398,
+     42.63582198
+    ]
+   ]
+  },
+  {
+   "id": "n44-n43",
+   "from_node": "n44",
+   "to_node": "n43",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32711398,
+     42.63582198
+    ],
+    [
+     23.32467661,
+     42.63587149
+    ]
+   ]
+  },
+  {
+   "id": "n00-n10",
+   "from_node": "n00",
+   "to_node": "n10",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31763176,
+     42.64321833
+    ],
+    [
+     23.31756493,
+     42.64141868
+    ]
+   ]
+  },
+  {
+   "id": "n10-n00",
+   "from_node": "n10",
+   "to_node": "n00",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31756493,
+     42.64141868
+    ],
+    [
+     23.31763176,
+     42.64321833
+    ]
+   ]
+  },
+  {
+   "id": "n10-n20",
+   "from_node": "n10",
+   "to_node": "n20",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31756493,
+     42.64141868
+    ],
+    [
+     23.31749811,
+     42.63961902
+    ]
+   ]
+  },
+  {
+   "id": "n20-n10",
+   "from_node": "n20",
+   "to_node": "n10",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31749811,
+     42.63961902
+    ],
+    [
+     23.31756493,
+     42.64141868
+    ]
+   ]
+  },
+  {
+   "id": "n20-n30",
+   "from_node": "n20",
+   "to_node": "n30",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31749811,
+     42.63961902
+    ],
+    [
+     23.31743129,
+     42.63781937
+    ]
+   ]
+  },
+  {
+   "id": "n30-n20",
+   "from_node": "n30",
+   "to_node": "n20",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31743129,
+     42.63781937
+    ],
+    [
+     23.31749811,
+     42.63961902
+    ]
+   ]
+  },
+  {
+   "id": "n30-n40",
+   "from_node": "n30",
+   "to_node": "n40",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31743129,
+     42.63781937
+    ],
+    [
+     23.31736447,
+     42.63601971
+    ]
+   ]
+  },
+  {
+   "id": "n40-n30",
+   "from_node": "n40",
+   "to_node": "n30",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31736447,
+     42.63601971
+    ],
+    [
+     23.31743129,
+     42.63781937
+    ]
+   ]
+  },
+  {
+   "id": "n01-n11",
+   "from_node": "n01",
+   "to_node": "n11",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32006943,
+     42.64316897
+    ],
+    [
+     23.32000253,
+     42.64136932
+    ]
+   ]
+  },
+  {
+   "id": "n11-n01",
+   "from_node": "n11",
+   "to_node": "n01",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32000253,
+     42.64136932
+    ],
+    [
+     23.32006943,
+     42.64316897
+    ]
+   ]
+  },
+  {
+   "id": "n11-n21",
+   "from_node": "n11",
+   "to_node": "n21",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32000253,
+     42.64136932
+    ],
+    [
+     23.31993563,
+     42.63956966
+    ]
+   ]
+  },
+  {
+   "id": "n21-n11",
+   "from_node": "n21",
+   "to_node": "n11",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31993563,
+     42.63956966
+    ],
+    [
+     23.32000253,
+     42.64136932
+    ]
+   ]
+  },
+  {
+   "id": "n21-n31",
+   "from_node": "n21",
+   "to_node": "n31",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31993563,
+     42.63956966
+    ],
+    [
+     23.31986874,
+     42.63777001
+    ]
+   ]
+  },
+  {
+   "id": "n31-n21",
+   "from_node": "n31",
+   "to_node": "n21",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31986874,
+     42.63777001
+    ],
+    [
+     23.31993563,
+     42.63956966
+    ]
+   ]
+  },
+  {
+   "id": "n31-n41",
+   "from_node": "n31",
+   "to_node": "n41",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31986874,
+     42.63777001
+    ],
+    [
+     23.31980186,
+     42.63597036
+    ]
+   ]
+  },
+  {
+   "id": "n41-n31",
+   "from_node": "n41",
+   "to_node": "n31",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.31980186,
+     42.63597036
+    ],
+    [
+     23.31986874,
+     42.63777001
+    ]
+   ]
+  },
+  {
+   "id": "n02-n12",
+   "from_node": "n02",
+   "to_node": "n12",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32250709,
+     42.64311955
+    ],
+    [
+     23.32244012,
+     42.6413199
+    ]
+   ]
+  },
+  {
+   "id": "n12-n02",
+   "from_node": "n12",
+   "to_node": "n02",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32244012,
+     42.6413199
+    ],
+    [
+     23.32250709,
+     42.64311955
+    ]
+   ]
+  },
+  {
+   "id": "n12-n22",
+   "from_node": "n12",
+   "to_node": "n22",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32244012,
+     42.6413199
+    ],
+    [
+     23.32237315,
+     42.63952025
+    ]
+   ]
+  },
+  {
+   "id": "n22-n12",
+   "from_node": "n22",
+   "to_node": "n12",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32237315,
+     42.63952025
+    ],
+    [
+     23.32244012,
+     42.6413199
+    ]
+   ]
+  },
+  {
+   "id": "n22-n32",
+   "from_node": "n22",
+   "to_node": "n32",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32237315,
+     42.63952025
+    ],
+    [
+     23.32230619,
+     42.6377206
+    ]
+   ]
+  },
+  {
+   "id": "n32-n22",
+   "from_node": "n32",
+   "to_node": "n22",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32230619,
+     42.6377206
+    ],
+    [
+     23.32237315,
+     42.63952025
+    ]
+   ]
+  },
+  {
+   "id": "n32-n42",
+   "from_node": "n32",
+   "to_node": "n42",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32230619,
+     42.6377206
+    ],
+    [
+     23.32223924,
+     42.63592095
+    ]
+   ]
+  },
+  {
+   "id": "n42-n32",
+   "from_node": "n42",
+   "to_node": "n32",
+   "length_m": 200.0,
+   "road_type": "primary",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32223924,
+     42.63592095
+    ],
+    [
+     23.32230619,
+     42.6377206
+    ]
+   ]
+  },
+  {
+   "id": "n03-n13",
+   "from_node": "n03",
+   "to_node": "n13",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32494474,
+     42.64307008
+    ],
+    [
+     23.3248777,
+     42.64127043
+    ]
+   ]
+  },
+  {
+   "id": "n13-n03",
+   "from_node": "n13",
+   "to_node": "n03",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.3248777,
+     42.64127043
+    ],
+    [
+     23.32494474,
+     42.64307008
+    ]
+   ]
+  },
+  {
+   "id": "n13-n23",
+   "from_node": "n13",
+   "to_node": "n23",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.3248777,
+     42.64127043
+    ],
+    [
+     23.32481066,
+     42.63947078
+    ]
+   ]
+  },
+  {
+   "id": "n23-n13",
+   "from_node": "n23",
+   "to_node": "n13",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32481066,
+     42.63947078
+    ],
+    [
+     23.3248777,
+     42.64127043
+    ]
+   ]
+  },
+  {
+   "id": "n23-n33",
+   "from_node": "n23",
+   "to_node": "n33",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32481066,
+     42.63947078
+    ],
+    [
+     23.32474363,
+     42.63767114
+    ]
+   ]
+  },
+  {
+   "id": "n33-n23",
+   "from_node": "n33",
+   "to_node": "n23",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32474363,
+     42.63767114
+    ],
+    [
+     23.32481066,
+     42.63947078
+    ]
+   ]
+  },
+  {
+   "id": "n33-n43",
+   "from_node": "n33",
+   "to_node": "n43",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32474363,
+     42.63767114
+    ],
+    [
+     23.32467661,
+     42.63587149
+    ]
+   ]
+  },
+  {
+   "id": "n43-n33",
+   "from_node": "n43",
+   "to_node": "n33",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32467661,
+     42.63587149
+    ],
+    [
+     23.32474363,
+     42.63767114
+    ]
+   ]
+  },
+  {
+   "id": "n04-n14",
+   "from_node": "n04",
+   "to_node": "n14",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32738239,
+     42.64302055
+    ],
+    [
+     23.32731528,
+     42.64122091
+    ]
+   ]
+  },
+  {
+   "id": "n14-n04",
+   "from_node": "n14",
+   "to_node": "n04",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32731528,
+     42.64122091
+    ],
+    [
+     23.32738239,
+     42.64302055
+    ]
+   ]
+  },
+  {
+   "id": "n14-n24",
+   "from_node": "n14",
+   "to_node": "n24",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32731528,
+     42.64122091
+    ],
+    [
+     23.32724817,
+     42.63942127
+    ]
+   ]
+  },
+  {
+   "id": "n24-n14",
+   "from_node": "n24",
+   "to_node": "n14",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32724817,
+     42.63942127
+    ],
+    [
+     23.32731528,
+     42.64122091
+    ]
+   ]
+  },
+  {
+   "id": "n24-n34",
+   "from_node": "n24",
+   "to_node": "n34",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32724817,
+     42.63942127
+    ],
+    [
+     23.32718107,
+     42.63762162
+    ]
+   ]
+  },
+  {
+   "id": "n34-n24",
+   "from_node": "n34",
+   "to_node": "n24",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32718107,
+     42.63762162
+    ],
+    [
+     23.32724817,
+     42.63942127
+    ]
+   ]
+  },
+  {
+   "id": "n34-n44",
+   "from_node": "n34",
+   "to_node": "n44",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32718107,
+     42.63762162
+    ],
+    [
+     23.32711398,
+     42.63582198
+    ]
+   ]
+  },
+  {
+   "id": "n44-n34",
+   "from_node": "n44",
+   "to_node": "n34",
+   "length_m": 200.0,
+   "road_type": "residential",
+   "speed_limit_kmh": null,
+   "contraflow": false,
+   "geometry": [
+    [
+     23.32711398,
+     42.63582198
+    ],
+    [
+     23.32718107,
+     42.63762162
+    ]
+   ]
+  }
+ ],
+ "stations": [
+  {
+   "id": "a1",
+   "service": "ambulance",
+   "name": "North-west ambulance",
+   "crews_total": 2,
+   "x": 690000.0,
+   "y": 4723800.0,
+   "geometry": [
+    23.31763176,
+    42.64321833
+   ]
+  },
+  {
+   "id": "f1",
+   "service": "fire",
+   "name": "South-east fire",
+   "crews_total": 2,
+   "x": 690800.0,
+   "y": 4723000.0,
+   "geometry": [
+    23.32711398,
+    42.63582198
+   ]
+  }
+ ],
+ "population_points": [
+  {
+   "id": "p1",
+   "x": 690100.0,
+   "y": 4723780.0,
+   "geometry": [
+    23.31884391,
+    42.64301369
+   ],
+   "residents": 1000,
+   "day_ratio": 0.5,
+   "district": 1
+  },
+  {
+   "id": "p2",
+   "x": 690700.0,
+   "y": 4723780.0,
+   "geometry": [
+    23.32615686,
+    42.64286536
+   ],
+   "residents": 800,
+   "day_ratio": 1.5,
+   "district": 2
+  },
+  {
+   "id": "p3",
+   "x": 690300.0,
+   "y": 4723580.0,
+   "geometry": [
+    23.32121463,
+    42.64116465
+   ],
+   "residents": 1200,
+   "day_ratio": 1.0,
+   "district": 1
+  },
+  {
+   "id": "p4",
+   "x": 690500.0,
+   "y": 4723380.0,
+   "geometry": [
+    23.32358521,
+    42.63931556
+   ],
+   "residents": 600,
+   "day_ratio": 2.0,
+   "district": 2
+  },
+  {
+   "id": "p5",
+   "x": 690020.0,
+   "y": 4723300.0,
+   "geometry": [
+    23.31770844,
+    42.63871426
+   ],
+   "residents": 900,
+   "day_ratio": 0.8,
+   "district": 1
+  },
+  {
+   "id": "p6",
+   "x": 690780.0,
+   "y": 4723500.0,
+   "geometry": [
+    23.32703797,
+    42.64032604
+   ],
+   "residents": 700,
+   "day_ratio": 1.2,
+   "district": 2
+  },
+  {
+   "id": "p7",
+   "x": 690300.0,
+   "y": 4723020.0,
+   "geometry": [
+    23.32102724,
+    42.63612562
+   ],
+   "residents": 1100,
+   "day_ratio": 0.6,
+   "district": 1
+  },
+  {
+   "id": "p8",
+   "x": 690700.0,
+   "y": 4723180.0,
+   "geometry": [
+    23.32595565,
+    42.63746642
+   ],
+   "residents": 500,
+   "day_ratio": 3.0,
+   "district": 2
+  },
+  {
+   "id": "p9",
+   "x": 690300.0,
+   "y": 4722100.0,
+   "geometry": [
+    23.32071949,
+    42.62784722
+   ],
+   "residents": 100,
+   "day_ratio": 1.0,
+   "district": 1
+  }
+ ],
+ "buildings": [
+  {
+   "id": "b1",
+   "x": 690100.0,
+   "y": 4723780.0,
+   "geometry": [
+    23.31884391,
+    42.64301369
+   ],
+   "building_type": "apartments",
+   "district": 1
+  },
+  {
+   "id": "b2",
+   "x": 690700.0,
+   "y": 4723780.0,
+   "geometry": [
+    23.32615686,
+    42.64286536
+   ],
+   "building_type": "apartments",
+   "district": 2
+  },
+  {
+   "id": "b3",
+   "x": 690300.0,
+   "y": 4723580.0,
+   "geometry": [
+    23.32121463,
+    42.64116465
+   ],
+   "building_type": "apartments",
+   "district": 1
+  },
+  {
+   "id": "b4",
+   "x": 690500.0,
+   "y": 4723380.0,
+   "geometry": [
+    23.32358521,
+    42.63931556
+   ],
+   "building_type": "apartments",
+   "district": 2
+  },
+  {
+   "id": "b5",
+   "x": 690020.0,
+   "y": 4723300.0,
+   "geometry": [
+    23.31770844,
+    42.63871426
+   ],
+   "building_type": "apartments",
+   "district": 1
+  },
+  {
+   "id": "b6",
+   "x": 690780.0,
+   "y": 4723500.0,
+   "geometry": [
+    23.32703797,
+    42.64032604
+   ],
+   "building_type": "apartments",
+   "district": 2
+  },
+  {
+   "id": "b7",
+   "x": 690300.0,
+   "y": 4723020.0,
+   "geometry": [
+    23.32102724,
+    42.63612562
+   ],
+   "building_type": "apartments",
+   "district": 1
+  },
+  {
+   "id": "b8",
+   "x": 690700.0,
+   "y": 4723180.0,
+   "geometry": [
+    23.32595565,
+    42.63746642
+   ],
+   "building_type": "apartments",
+   "district": 2
+  },
+  {
+   "id": "b9",
+   "x": 690300.0,
+   "y": 4722100.0,
+   "geometry": [
+    23.32071949,
+    42.62784722
+   ],
+   "building_type": "house",
+   "district": 1
+  },
+  {
+   "id": "b10",
+   "x": 690700.0,
+   "y": 4722100.0,
+   "geometry": [
+    23.32559361,
+    42.62774833
+   ],
+   "building_type": "shed",
+   "district": 2
+  }
+ ],
+ "districts": [
+  {
+   "id": 1,
+   "name_en": "West",
+   "name_bg": "Запад",
+   "residents_2021": 4300,
+   "geometry": [
+    [
+     [
+      23.31459346,
+      42.62707071
+     ],
+     [
+      23.32190456,
+      42.62692269
+     ],
+     [
+      23.32257406,
+      42.6449192
+     ],
+     [
+      23.31526086,
+      42.64506731
+     ],
+     [
+      23.31459346,
+      42.62707071
+     ]
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "name_en": "East",
+   "name_bg": "Изток",
+   "residents_2021": 2600,
+   "geometry": [
+    [
+     [
+      23.32190456,
+      42.62692269
+     ],
+     [
+      23.32921561,
+      42.6267742
+     ],
+     [
+      23.32988722,
+      42.64477062
+     ],
+     [
+      23.32257406,
+      42.6449192
+     ],
+     [
+      23.32190456,
+      42.62692269
+     ]
+    ]
+   ]
+  }
+ ]
+}
