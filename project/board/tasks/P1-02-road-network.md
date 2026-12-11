@@ -2,7 +2,7 @@
 id: P1-02
 title: Road network: segments, nodes, node types, contraflow
 specs: core/data/road-network
-needs: P1-01
+needs: P1-01, P0-06
 status: todo
 owner:
 updated: 2026-12-11
