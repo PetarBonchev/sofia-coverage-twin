@@ -28,8 +28,7 @@
    | A10 | Compare two saved scenarios: tables and difference map show |
    | A11 | Export PDF, CSV, link and GeoPackage; the link opens the same view |
    | A12 | Switch to Bulgarian: no English text is left on screen |
-   | A13 | A write without the admin key is refused |
-   | A14 | Live: the 24-hour forecast line shows and an alert appears when it drops |
+   | A13 | Live: the 24-hour forecast line shows and an alert appears when it drops |
 
 3. A release is ready when all checks pass.
 

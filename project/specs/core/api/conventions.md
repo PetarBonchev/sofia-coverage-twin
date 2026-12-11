@@ -29,8 +29,7 @@
    - Fields and endpoints may be added at any time. Clients ignore fields they do not know.
    - Renaming or removing a field or endpoint, or changing what one means, needs a new version (`/api/v2/`).
 8. **Language**: the API has no language. Names, codes and keys only.
-9. **No login**: anyone who can reach the app can read everything.
-10. **Writes need the admin key**: saving or deleting scenarios, editing stations and starting syncs need the `X-Admin-Key` header matching the server's key (core/stack rule 8). Without it → `403`. The UI asks for the key once and keeps it in the browser.
+9. **No login, no keys**: each copy of the app runs on one machine for its user, so anyone using it can read and edit everything.
 
 ## Examples
 - `GET /api/v1/collections/stations/items` → GeoJSON with `crews_total`, `crews_free`.
