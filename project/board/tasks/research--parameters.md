@@ -1,7 +1,7 @@
 ---
 spec: research/parameters
-status: review
+status: done
 owner: research agent
 updated: 2026-12-11
 ---
-Done; waiting for review before values go into the specs.
+Values written into the specs as starting points for calibration.

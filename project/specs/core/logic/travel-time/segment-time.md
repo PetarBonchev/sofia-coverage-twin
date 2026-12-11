@@ -11,7 +11,8 @@
 ## Input
 - One segment.
 - Scenario conditions: hour (0–23), weather condition, works on the segment.
-- Parameters: `overspeed` (default 1.2), `emergency_bonus` (default 1.0), `contraflow_factor` (default 0.5).
+- Vehicle mode: `emergency` (default) or `car` (used only by validation/logic).
+- Parameters: `overspeed` (default 1.2), `emergency_bonus` (default 1.7), `contraflow_factor` (default 0.5). Values: project/research/parameters.md (§6), starting points for calibration (validation/logic).
 
 ## Output
 - Travel time of the segment in seconds, or "closed".
@@ -28,6 +29,7 @@
 7. `direction = contraflow_factor` if the segment has `contraflow = true`, else 1.0.
 8. `time_s = length_m / (speed × 1000 / 3600) + node_delay_s`, where `node_delay_s` is the delay of the segment's end node from intersections.
 9. All factors are parameters that can be changed without changing code.
+10. In `car` mode, `overspeed` = 1, `emergency_bonus` = 1, contraflow segments are not used, and node delays are the `car` delays from intersections.
 
 ## Examples
 - 500 m, base 50 km/h, overspeed 1.2, time_of_day 0.5, bonus 1.0, clear weather, no works, normal direction → speed 30 km/h → 60 s + node delay.

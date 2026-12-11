@@ -35,8 +35,33 @@
 
 3. Choosing the real area for a type:
    1. Sofia is scanned in squares of the type's size.
-   2. Squares that match the type's criteria are kept (see Open questions).
+   2. Squares that match the type's criteria (below) are kept.
    3. Among them, the square closest to the median in residents and number of buildings is chosen.
+   Criteria per type (estimates; project/research/parameters.md §8):
+
+   Floor area = footprint × `building:levels`. Use type defaults when levels are missing: house 2, apartments 6, other 1–2. Floor-area shares by OSM `building`:
+   - residential = apartments / residential / house / detached / semidetached_house / terrace / dormitory
+   - office = office / commercial
+   - industrial = industrial / warehouse / manufacture
+   - retail = retail / supermarket
+
+   Many Sofia buildings are `building=yes`. Require that tagged buildings cover at least 50% of the floor area in the square, or treat `yes` as residential only inside residential land use.
+
+   | # | type | residents/km² | floor-area shares | height (median levels) | other |
+   |---|---|---|---|---|---|
+   | 1 | block_district (L) | ≥ 10,000 | residential ≥ 70% | ≥ 8 | ≥ 30 apartment buildings |
+   | 2 | block_quarter (M) | ≥ 12,000 | residential ≥ 75% | ≥ 8 | — |
+   | 3 | new_complex (M) | 4,000–12,000 | residential ≥ 75% | 4–8 | ≤ 2 gates (few access roads); most buildings post-2000 if `start_date` exists |
+   | 4 | house_district (L) | 1,000–4,000 | residential ≥ 80%, mostly house types | ≤ 3 | — |
+   | 5 | house_street (S) | 1,000–5,000 | house types ≥ 80% | ≤ 3 | 5–30 buildings |
+   | 6 | village_core (M) | 300–2,000 | residential ≥ 70% | ≤ 3 | outside the compact city (urban-cluster, not urban-centre, density) |
+   | 7 | business_park (L) | ≤ 1,000 | office ≥ 60% | ≥ 4 | high ENACT `day_ratio` (≥ 3) |
+   | 8 | industrial_zone (M) | ≤ 300 | industrial ≥ 60% | ≤ 3 | — |
+   | 9 | mixed_centre (M) | ≥ 8,000 | residential 40–80%, retail + office ≥ 20% | ≥ 4 | inside the urban centre |
+   | 10 | single_block (S) | — | 1–2 apartment buildings | ≥ 8 | ≥ 1 access street |
+   | 11 | road_grid (L) | — | 0 (buildings dropped when copied) | — | drivable road density ≥ 15 km/km², taken from a type-1-like square |
+   | 12 | park (M) | ≤ 100 | building footprint ≤ 5% of area | — | ≥ 70% `leisure=park` / green land use; roads only on edges |
+
 4. Each preset records its residents, number of buildings and area in m², shown to the user.
 5. Population points of a preset keep their residents and the `day_ratio` of their original location.
 6. Each preset has **gates**: points where its roads cross the edge of the copied area.
@@ -63,4 +88,4 @@
 - Removing real buildings or roads.
 
 ## Open questions
-- Criteria per type (residents per km², share of residential, office and industrial floor area, building height) for rule 3.
+- 

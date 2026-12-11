@@ -5,27 +5,30 @@
 
 ## Input
 - `node_type` of the node at the end of a segment.
+- Vehicle mode: `emergency` (default) or `car` (validation/logic).
 
 ## Output
 - Delay in seconds.
 
 ## Rules
-1. A fixed delay is added per node type.
+1. A fixed delay is added per node type and vehicle mode.
 2. The delay does not depend on the hour; hourly congestion is already in time-of-day.
+3. Values: project/research/parameters.md (§2), starting points for calibration (validation/logic).
 
-| node_type | delay s |
-|---|---|
-| traffic_signals | research |
-| roundabout | research |
-| crossing | research |
-| intersection | research |
-| none | 0 |
+| node_type | `emergency` delay s | `car` delay s |
+|---|---|---|
+| traffic_signals | 5 | 20 |
+| roundabout | 6 | open |
+| crossing | 1 | open |
+| intersection | 2 | open |
+| none | 0 | 0 |
 
 ## Examples
 - `none` → 0 s.
+- `traffic_signals`, emergency → 5 s; car → 20 s.
 
 ## Out of scope
 - Turn direction, signal timing.
 
 ## Open questions
-- Research the delays per node type for an emergency vehicle with sirens.
+- `car` delays for roundabout, crossing and intersection.

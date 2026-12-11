@@ -11,7 +11,7 @@
 
 ## Rules
 1. `none` → 1.0.
-2. `partial` → `partial_works_factor` (parameter).
+2. `partial` → `partial_works_factor` (parameter, default 0.6; project/research/parameters.md (§5), starting points for calibration (validation/logic).)
 3. `full` → "closed": the segment cannot be used.
 4. Works apply to both directions of the street unless the user picks one direction.
 
@@ -22,4 +22,4 @@
 - How the user marks works (works feature).
 
 ## Open questions
-- Research `partial_works_factor` (starting guess 0.5).
+- 

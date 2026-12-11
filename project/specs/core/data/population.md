@@ -23,7 +23,11 @@
 3. For each ENACT-POP 1 km cell and month: `day_ratio = day_population / night_population`.
 4. Each population point takes the `day_ratio` of the 1 km cell it falls in.
 5. People present = `residents × (night_share × 1 + day_share × day_ratio)`, where `day_share = hour_curve[hour]` (0 = night, 1 = day) and `night_share = 1 − day_share`.
-6. `hour_curve` is a parameter (24 values, 0–1).
+6. `hour_curve` is a parameter (24 values, 0–1); default (project/research/parameters.md §7):
+
+   | hour | 00–06 | 07 | 08 | 09 | 10–15 | 16 | 17 | 18 | 19 | 20 | 21–23 |
+   |---|---|---|---|---|---|---|---|---|---|---|---|
+   | `hour_curve` | 0 | 0.25 | 0.6 | 0.9 | 1.0 | 0.9 | 0.6 | 0.3 | 0.15 | 0.05 | 0 |
 7. On Saturdays, Sundays and holidays `day_share` is 0 at every hour (the night pattern: people mostly at home).
 8. Population points are snapped to streets like any other point (core/logic/travel-time/snapping).
 
@@ -37,4 +41,3 @@
 - Tourists and commuters from outside the municipality beyond what ENACT-POP contains.
 
 ## Open questions
-- Research `hour_curve` (starting idea: 0 at night, rising 07–09, 1 at 09–17, falling 17–19).
