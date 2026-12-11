@@ -1,6 +1,6 @@
 ---
 id: Q1
-status: open
+status: answered
 blocks: 
 asked: 2026-12-11
 answer: lets wait on the api key for now, will add it later

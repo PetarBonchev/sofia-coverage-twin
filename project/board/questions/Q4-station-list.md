@@ -1,9 +1,9 @@
 ---
 id: Q4
-status: open
+status: answered
 blocks: 
 asked: 2026-12-11
-answer:
+answer: Go with the recommendation: add Кремиковци and Нови Искър, leave out the airport services and the specialised sector, keep Банкя and Ботунец out until confirmed; keep the OSM location for 08.
 ---
 The station list (`server/data/stations.json`) holds fire units 01–09 and two ambulance sites (Сточна гара base, ФСМП Нови Искър), all at locations from OSM. Nothing is blocked, but the first check against OSM (2026-12-11) raises three points:
 
