@@ -16,6 +16,7 @@
   - `first_arrival_s`: arrival of the first crew
   - `full_arrival_s`: arrival of the last needed crew
   - `missing`: crews needed that no station could send
+- Time and route from every reachable station, assigned or not (for display).
 - Updated free crews per station.
 
 ## Rules
