@@ -3,6 +3,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 osmium-tool && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml ./
 COPY src ./src
+COPY data ./data
 RUN pip install --no-cache-dir -e ".[test]"
 ENV PYTHONUNBUFFERED=1 \
     PYGEOAPI_CONFIG=/app/src/sct/api/pygeoapi.yml \

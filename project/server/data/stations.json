@@ -1,0 +1,20 @@
+{
+ "about": "Repo station list (core/data/stations). It decides which stations exist and where; OSM only checks it. Ids are fixed and never reused. Sources: project/research/parameters.md section 9; locations from the OSM extract of 2026-12-11 at the listed address. crews_total is the default 2 (no per-station numbers are public).",
+ "stations": [
+  {"id": "f01", "service": "fire", "name": "01 РСПБЗН", "address": "ул. „Екзарх Йосиф“ 46А, 1000", "location": [23.328607, 42.700444], "crews_total": 2},
+  {"id": "f02", "service": "fire", "name": "02 РСПБЗН", "address": "ул. „Петър Панайотов“ 10, 1231", "location": [23.310931, 42.740637], "crews_total": 2},
+  {"id": "f03", "service": "fire", "name": "03 РСПБЗН", "address": "ул. „Сирма войвода“ 7, 1330", "location": [23.281361, 42.694027], "crews_total": 2},
+  {"id": "f04", "service": "fire", "name": "04 РСПБЗН", "address": "ул. „Филип Кутев“ 7, 1407", "location": [23.318961, 42.657211], "crews_total": 2},
+  {"id": "f05", "service": "fire", "name": "05 РСПБЗН", "address": "ул. „Александър Екзарх“ 44, 1517", "location": [23.360383, 42.701997], "crews_total": 2},
+  {"id": "f06", "service": "fire", "name": "06 РСПБЗН", "address": "ул. „Сияйна“ 3, 1619", "location": [23.251071, 42.669432], "crews_total": 2},
+  {"id": "f07", "service": "fire", "name": "07 РСПБЗН", "address": "ул. „Айдемир“ 5, 1756", "location": [23.361473, 42.654822], "crews_total": 2},
+  {"id": "f08", "service": "fire", "name": "08 РСПБЗН", "address": "ул. „Поручик Неделчо Бончев“ 2, 1528", "location": [23.415597, 42.666458], "crews_total": 2},
+  {"id": "f09", "service": "fire", "name": "09 РСПБЗН", "address": "бул. „Петър Дертлиев“ 8, 1335", "location": [23.277185, 42.716235], "crews_total": 2},
+  {"id": "a01", "service": "ambulance", "name": "ЦСМП София (Сточна гара)", "address": "бул. „Васил Левски“ 129, 1202", "location": [23.332168, 42.704408], "crews_total": 2},
+  {"id": "a02", "service": "ambulance", "name": "ФСМП Нови Искър", "address": "ул. „Искърско дефиле“ 121", "location": [23.343826, 42.803169], "crews_total": 2}
+ ],
+ "not_placed": [
+  {"service": "ambulance", "name": "ФСМП Банкя", "address": "ул. „Коста Паница“ 8", "reason": "address not found in OSM; see board question Q4"},
+  {"service": "ambulance", "name": "ФСМП кв. Ботунец", "address": "ул. „Васил Левски“ 2", "reason": "address not found in OSM for Botunets; see board question Q4"}
+ ]
+}
