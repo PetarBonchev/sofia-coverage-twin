@@ -2,6 +2,7 @@
 
 ## Dependencies
 - core/data/population
+- core/view/style
 
 ## Input
 - People present at each population point for the selected month and hour.
@@ -12,9 +13,15 @@
 ## Rules
 1. The view shows people present for the scenario time.
 2. The user can switch between people present and residents.
+3. It is a separate map view, chosen in the view switcher (core/view/layout).
+4. Drawn as a heat map: a smooth surface made from the population points, cut into 10 bands.
+5. Band edges are quantiles: each band covers about the same share of the area that has people. Areas with no people are not coloured.
+6. Band colours: the population scale in core/view/style, lightest for the fewest people.
+7. The legend lists each band with its range in people per 100 m point.
 
 ## Out of scope
-- Exact colours (design system).
+- The colour values (core/view/style).
 
 ## Open questions
-- How it is drawn (points, surface) and how it combines with the coverage views. Decided when all map views are listed.
+- How smooth the surface is (how far each point spreads).
+- Whether band edges are fixed for a mode or recomputed for each scenario time.

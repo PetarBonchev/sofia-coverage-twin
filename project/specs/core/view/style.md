@@ -32,8 +32,10 @@
 
 5. **Map colours**
    - Time on the map: core/view/time-scale.
+   - Population: 10 steps, the linear sRGB mix from `#FBEEDD` (cream) through `#F0A060` (orange, middle) to `#8A4A1C` (brown); step `k` (0–9) takes the mix at `k/9`.
+   - Routes: ambulance `#4A55A2`, fire `#C4502A`.
    - Compare (difference between two scenarios): a diverging scale from `#5E3C99` (faster) through light grey `#F2F2F2` (no change) to `#E66101` (slower).
-6. **Motif: isochrone rings**. Thin concentric outlines, used sparingly: the logo, empty states and section headers.
+6. **Motif: isochrone rings**. Thin concentric outlines, used sparingly: the logo, empty states, section headers and incidents on the map.
 
 ## Examples
 - A primary button: accent fill, white text. A secondary button: surface fill, border, text colour.
@@ -43,5 +45,4 @@
 - Layout of the screens (core/view/layout).
 
 ## Open questions
-- Colours for population on the map.
-- Colours for routes of the two services.
+- 
