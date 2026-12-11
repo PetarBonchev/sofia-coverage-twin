@@ -3,6 +3,7 @@
 ## Dependencies
 - core/logic/travel-time/segment-time
 - core/logic/travel-time/snapping
+- core/data/stations
 
 ## Input
 - Stations of one service (ambulance or fire), each with its number of free crews.

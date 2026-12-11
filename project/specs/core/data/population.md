@@ -2,6 +2,7 @@
 
 ## Dependencies
 - core/data/sources
+- core/data/districts
 
 ## Input
 - GHS-POP residents on a 100 m grid.

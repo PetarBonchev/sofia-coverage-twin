@@ -5,6 +5,7 @@
 - core/logic/travel-time/snapping
 - core/data/population
 - core/data/buildings
+- core/data/districts
 
 ## Input
 - Routing result per service for a scenario (first crew arrival time at every point).
