@@ -10,7 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BOARD = ROOT / "board"
-STATUSES = ["blocked", "building", "review", "todo", "done"]
+STATUSES = ["blocked", "building", "next", "todo", "done"]
+PARTS = {"P0": "Skeleton", "P1": "Data", "P2": "Travel time and routing", "P3": "Results",
+         "P4": "API", "P5": "Client shell", "P6": "Views and actions", "P7": "Operations"}
 
 
 def read(path):
@@ -39,12 +41,20 @@ def main():
     done_q = [q for q in questions if q[0].get("status") == "answered"]
 
     total = len(tasks)
-    done = sum(1 for m, _ in tasks if m.get("status") == "done")
+    status = {m.get("id"): m.get("status", "todo") for m, _ in tasks}
+    done = sum(1 for v in status.values() if v == "done")
 
-    # progress per feature (first folder of the spec id)
+    def col_of(m):
+        st = m.get("status", "todo")
+        if st != "todo":
+            return st
+        needs = [n.strip() for n in m.get("needs", "").split(",") if n.strip()]
+        return "next" if all(status.get(n) == "done" for n in needs) else "todo"
+
+    # progress per part
     feats = {}
     for m, _ in tasks:
-        f = m.get("spec", "?").split("/")[0]
+        f = m.get("id", "P?")[:2]
         feats.setdefault(f, [0, 0])
         feats[f][1] += 1
         if m.get("status") == "done":
@@ -59,17 +69,17 @@ def main():
 
     cols = []
     for s in STATUSES:
-        items = [(m, b) for m, b in tasks if m.get("status", "todo") == s]
+        items = [(m, b) for m, b in tasks if col_of(m) == s]
         rows = "".join(
-            f'<div class="t"><div class="mono">{esc(m.get("spec"))}</div>'
+            f'<div class="t"><div><span class="mono">{esc(m.get("id"))}</span> {esc(m.get("title"))}</div>'
             f'<div class="sub">{esc(m.get("owner") or "unassigned")} · {esc(m.get("updated"))}</div>'
-            + (f'<div class="note">{esc(b)}</div>' if b else "") + "</div>"
+            + (f'<div class="note">{esc(b)}</div>' if b and s in ("building", "blocked", "done") else "") + "</div>"
             for m, b in items)
         cols.append(f'<details class="col {s}" open><summary class="ch"><span class="cap">{s}</span>'
                     f'<span class="num sub">{len(items)}</span></summary><div class="list">{rows}</div></details>')
 
     feat_rows = "".join(
-        f'<div class="fr"><span>{esc(f)}</span><span class="bar"><i style="width:{100 * d / n:.0f}%"></i></span>'
+        f'<div class="fr"><span><span class="mono">{esc(f)}</span> {esc(PARTS.get(f, ""))}</span><span class="bar"><i style="width:{100 * d / n:.0f}%"></i></span>'
         f'<span class="num">{d}/{n}</span></div>' for f, (d, n) in sorted(feats.items()))
 
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -91,12 +101,12 @@ h2{{margin:0 0 10px}}
 .ans{{padding:10px 14px;border-top:1px solid var(--border)}}
 .grid{{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:26px}}
 .ch{{display:flex;justify-content:space-between;padding:0 2px 8px;list-style:none;cursor:pointer}} .ch::-webkit-details-marker{{display:none}}
-.col.blocked .cap{{color:var(--err)}} .col.building .cap{{color:var(--accent)}}
+.col.blocked .cap{{color:var(--err)}} .col.building .cap{{color:var(--accent)}} .col.next .cap{{color:var(--ok)}}
 .list{{background:var(--surface);border:1px solid var(--border);border-radius:4px}}
 .t{{padding:9px 12px;border-bottom:1px solid var(--border)}} .t:last-child{{border-bottom:0}}
 .note{{margin-top:4px}}
 .feats{{max-width:520px}}
-.fr{{display:grid;grid-template-columns:150px 1fr 48px;gap:12px;align-items:center;padding:5px 0}}
+.fr{{display:grid;grid-template-columns:230px 1fr 48px;gap:12px;align-items:center;padding:5px 0}}
 .bar{{height:6px;background:var(--border);position:relative}} .bar i{{position:absolute;inset:0 auto 0 0;background:var(--accent)}}
 .fr .num{{text-align:right}}
 .empty{{color:var(--muted);padding:6px 0 18px}}
@@ -113,18 +123,18 @@ h2{{margin:0 0 10px}}
   .col .list{{margin-top:6px}}
   .t{{padding:11px 12px}}
   .qh{{flex-direction:column;gap:2px}}
-  .fr{{grid-template-columns:110px 1fr 44px}}
+  .fr{{grid-template-columns:150px 1fr 44px}}
 }}
 </style></head><body>
 <header>
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#8C95D9" stroke-width="1.2"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="#8C95D9"/></svg>
 <div><h1>Sofia Coverage · board</h1><div class="sub">built {date.today().isoformat()}</div></div>
-<div class="r"><div class="big num">{done}/{total}</div><div class="sub">specs done</div></div>
+<div class="r"><div class="big num">{done}/{total}</div><div class="sub">tasks done</div></div>
 </header>
 <div class="qs"><h2 class="cap">Waiting for you · {len(open_q)}</h2>
 {"".join(qblock(m, b) for m, b in open_q) or '<div class="empty">Nothing waiting.</div>'}</div>
 <div class="grid">{"".join(cols)}</div>
-<div class="feats"><h2 class="cap">By feature</h2>{feat_rows}</div>
+<div class="feats"><h2 class="cap">By part</h2>{feat_rows}</div>
 {('<div class="qs" style="margin-top:26px"><h2 class="cap">Answered</h2>' + "".join(qblock(m, b) for m, b in done_q) + "</div>") if done_q else ""}
 <script>
 if (matchMedia('(max-width:760px)').matches)

@@ -2,17 +2,24 @@
 
 Progress of the build and the decisions that wait for the owner. The page is built from these files on every push and published on GitHub Pages.
 
-## Tasks: `tasks/<spec id with / as -->.md`
+## Tasks: `tasks/<id>-<slug>.md`
+
+Specs say what the product does; tasks say what to do, in order. Parts run P0 → P7; inside a part, tasks run in parallel once their `needs` are done.
 
 ```
 ---
-spec: coverage/view
-status: building        # todo | building | review | done | blocked
+id: P2-03
+title: Routing: from all stations at once, cutoff, ties, times per street
+specs: core/logic/routing          # what to read (spec ids, sometimes with rule numbers)
+needs: P2-01, P2-02, P1-06         # tasks that must be done first
+status: todo                       # todo | building | blocked | done
 owner: agent or person
 updated: 2026-12-11
 ---
-One line on where it stands.
+Done when: ...                     # replaced by a one-line note when done or blocked
 ```
+
+The board shows a todo task as **next** when all its `needs` are done.
 
 ## Questions: `questions/Q<n>-<slug>.md`
 
@@ -20,7 +27,7 @@ One line on where it stands.
 ---
 id: Q3
 status: open            # open | answered
-blocks: coverage/view, kpis/logic
+blocks: P2-03            # task ids
 asked: 2026-12-11
 answer:
 ---
@@ -33,7 +40,7 @@ Options:
 Recommendation: 1, because ...
 ```
 
-To answer: set `status: answered` and write the answer in `answer:`. The agent then writes the decision into the spec and unblocks the task.
+To answer: set `status: answered` and write the answer in `answer:`. The next agent that pulls writes the decision into the spec and sets the task back to `todo`.
 
 ## Build the page locally
 
