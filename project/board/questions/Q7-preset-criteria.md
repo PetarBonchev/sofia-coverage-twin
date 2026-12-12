@@ -1,9 +1,9 @@
 ---
 id: Q7
-status: open
+status: answered
 blocks:
 asked: 2026-12-12
-answer:
+answer: go with recommended. the intend is to present different choices that serve different purposes, so the final set should be unique 
 ---
 future-district/data rule 2 wants one preset per type, but on the real Sofia data (version 2026-12-11) the rule 3 criteria find a square for only **6 of the 12 types**: `house_street`, `village_core`, `industrial_zone`, `mixed_centre`, `single_block`, `park`. Missing: `block_district`, `block_quarter`, `new_complex`, `house_district`, `business_park`, `road_grid`.
 
