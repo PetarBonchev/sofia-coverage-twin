@@ -3,8 +3,8 @@ id: P8-12
 title: Guide the user: no training needed
 specs: core/view/usability, product/overview
 needs: P8-10
-status: todo
-owner:
+status: building
+owner: codex
 updated: 2026-12-13
 ---
 Owner: the software should need no special training, but there is no real way to show the user what to do.

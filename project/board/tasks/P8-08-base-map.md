@@ -3,8 +3,8 @@ id: P8-08
 title: Nicer base map and street outlines on or off
 specs: core/view/map, coverage/view, population/view
 needs: P8-07
-status: todo
-owner:
+status: building
+owner: codex
 updated: 2026-12-13
 ---
 Owner: the map should look nicer; the heat map is disturbed by the street outlines.
