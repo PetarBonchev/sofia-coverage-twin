@@ -39,6 +39,8 @@ class Applied:
     population: list[dict] = field(default_factory=list)     # residents, day_ratio (12), lon, lat, addition
     notices: list[dict] = field(default_factory=list)
     parts: dict[int, list[int]] = field(default_factory=dict)
+    roads: list[dict] = field(default_factory=list)          # added roads, once per street: addition, road_type, link, line
+    gates: list[dict] = field(default_factory=list)          # addition, gate, lon, lat, connected
 
 
 def notice(code: str, **params) -> dict:
@@ -157,6 +159,8 @@ class _Net:
             return False
         target = self.split(hit[1], x, y)
         self.two_way(node, target, "residential", origin)
+        for sid in self.added[-2:]:              # the access road made by rule 9
+            self.segs[sid]["link"] = True
         return True
 
     def graph(self) -> G.Graph:
@@ -220,7 +224,11 @@ def apply(g: G.Graph, additions: list[dict], presets: dict[str, dict], p: dict) 
             ends = [ids[0], ids[-1]]
         joined = 0
         for k, n in enumerate(ends):
-            if net.connect(n, radius, i):
+            ok = net.connect(n, radius, i)
+            gx, gy = net.nodes[n][1], net.nodes[n][2]
+            glo, gla = _TO_LONLAT.transform(gx, gy)
+            out.gates.append({"addition": i, "gate": k, "lon": glo, "lat": gla, "connected": ok})
+            if ok:
                 joined += 1
             else:
                 out.notices.append(notice("gate_unconnected", addition=i, gate=k))       # rule 11
@@ -228,5 +236,17 @@ def apply(g: G.Graph, additions: list[dict], presets: dict[str, dict], p: dict) 
             out.notices.append(notice("addition_unreachable", addition=i))              # rule 12
     out.graph = net.graph()
     out.snapper = sn.Snapper(out.graph)
+    seen = set()
+    for sid, d in net.segs.items():                             # the added roads, for the map
+        if d["origin"] < 0:
+            continue
+        key = (min(d["from"], d["to"]), max(d["from"], d["to"]), d["origin"])
+        if key in seen:
+            continue
+        seen.add(key)
+        xs, ys = zip(*d["line"].coords)
+        lon, lat = _TO_LONLAT.transform(xs, ys)
+        out.roads.append({"addition": d["origin"], "road_type": d["road_type"], "link": bool(d.get("link")),
+                          "line": [[round(float(a), 7), round(float(b), 7)] for a, b in zip(lon, lat)]})
     out.parts = {k: v for k, v in net.parts.items()}
     return out

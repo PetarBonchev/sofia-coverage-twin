@@ -184,6 +184,36 @@ def test_example_three_gates_connected_one_reported():
     assert reachable(r.graph, 0, centre)
 
 
+def test_map_output_roads_access_roads_and_gates():
+    """For the map: each added street once, the access roads of rule 9 marked, every gate with its state."""
+    r = A.apply(town(), [place(690900, 4723400)], {"block_quarter": plus_preset()}, P)
+    links = [x for x in r.roads if x["link"]]
+    assert len(links) == 3 and all(x["road_type"] == "residential" and x["addition"] == 0 for x in links)
+    assert all(len(x["line"]) >= 2 for x in r.roads)
+    own = [x for x in r.roads if not x["link"]]
+    assert len(own) == 4                                     # the plus: four arms, each street once
+    assert [(g["gate"], g["connected"]) for g in r.gates] == [(0, True), (1, False), (2, True), (3, True)]
+    east = r.gates[1]
+    assert east["lon"] > r.gates[0]["lon"]
+
+
+def test_additions_job_gives_the_map_output(db):
+    from city_db import store_test_city
+    from sct import processes as Pr
+    v, _ = store_test_city(db, city())
+    f = db.execute("SELECT fetch_id FROM data.road_node WHERE data_version = %s LIMIT 1", (v,)).fetchone()[0]
+    db.execute("INSERT INTO data.building (data_version, id, building_type, levels, footprint_m2, geom, fetch_id) "
+               "VALUES (%s, 'w1', 'apartments', 10, 800, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s)",
+               (v, *lonlat(690100, 4723100), f))
+    PR.load(db, v, P)
+    db.commit()
+    ctx = Pr.Context(conn=db, data_version=v, report=lambda *_: None)
+    out = Pr._additions({"scenario": {"weather": "clear", "additions": [place(690900, 4723400, t="single_block")]}}, ctx)
+    assert out["roads"] and out["gates"] and all(set(g) == {"addition", "gate", "lon", "lat", "connected"} for g in out["gates"])
+    assert out["buildings"][0]["addition"] == 0 and len(out["buildings"][0]["location"]) == 2
+    assert Pr._additions({"scenario": {"weather": "clear"}}, ctx)["roads"] == []
+
+
 def test_rule10_split_point_becomes_an_intersection_and_lengths_add_up():
     g = town()
     r = A.apply(g, [place(690900, 4723400)], {"block_quarter": plus_preset()}, P)

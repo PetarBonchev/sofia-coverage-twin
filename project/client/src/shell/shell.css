@@ -186,7 +186,7 @@
 .segmented button.on { background: var(--color-accent-light); font-weight: 500; }
 
 /* works (core/logic/travel-time/works; usability rule 14) */
-.works-legend { position: absolute; left: 16px; top: 64px; z-index: 2; display: flex; gap: 12px; padding: 6px 10px; font-size: 12px; }
+.works-legend { display: flex; gap: 12px; padding: 6px 10px; font-size: 12px; }
 .works-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .works-legend i { display: inline-block; width: 18px; border-top: 3px dashed; }
 
@@ -201,3 +201,20 @@
 .routes-box .check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .route-key { display: inline-flex; align-items: center; gap: 6px; }
 .route-key i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; box-shadow: 0 0 0 1px #fff; }
+
+/* future districts (future-district/data) */
+.map-legends { position: absolute; left: 16px; top: 64px; z-index: 2; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.district-legend { display: flex; gap: 12px; padding: 6px 10px; font-size: 12px; }
+.district-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.district-legend i.line { display: inline-block; width: 18px; border-top: 3px dashed; }
+.district-legend i.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 2.5px solid; background: #fff; }
+.district-picker { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 3; padding: 8px; width: 460px; max-height: 60%;
+  overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.district-picker ul { list-style: none; margin: 0; padding: 0; }
+.district-picker li button { width: 100%; text-align: left; border: 0; background: none; padding: 6px 8px; cursor: pointer; border-radius: var(--radius);
+  display: flex; justify-content: space-between; gap: 8px; font: inherit; font-size: 13px; color: var(--color-text); }
+.district-picker li button:hover, .district-picker li button:focus-visible { background: var(--color-accent-light); }
+.preset-figures { font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.district-notices { flex-basis: 100%; margin: 0; font-size: 12px; text-align: center; }
+.district-head { flex-basis: 100%; display: flex; align-items: center; gap: 10px; }
+.district-head .btn-plain { margin-left: auto; }

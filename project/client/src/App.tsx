@@ -5,10 +5,11 @@ import { ScenarioProvider, useScenario } from "./scenario/ScenarioContext";
 import { MapViewProvider } from "./map/MapViewContext";
 import { RunProvider } from "./run/RunContext";
 import { KpiProvider } from "./results/KpiContext";
-import { StationsProvider, useStations } from "./scenario/StationsContext";
-import { FocusProvider } from "./map/FocusContext";
-import { WorksProvider, useWorks } from "./scenario/WorksContext";
-import { IncidentsProvider, useIncidents } from "./scenario/IncidentsContext";
+import { useStations } from "./scenario/StationsContext";
+import { EditProviders } from "./scenario/EditProviders";
+import { useWorks } from "./scenario/WorksContext";
+import { useIncidents } from "./scenario/IncidentsContext";
+import { useDistrict } from "./scenario/DistrictContext";
 import { LeftPanel } from "./shell/LeftPanel";
 import { MapArea } from "./shell/MapArea";
 import { FullResults, ResultsPanel } from "./shell/ResultsPanel";
@@ -24,15 +25,9 @@ export default function App() {
       <RunProvider>
         <KpiProvider>
           <MapViewProvider>
-            <FocusProvider>
-              <StationsProvider>
-                <WorksProvider>
-                  <IncidentsProvider>
-                    <Shell />
-                  </IncidentsProvider>
-                </WorksProvider>
-              </StationsProvider>
-            </FocusProvider>
+            <EditProviders>
+              <Shell />
+            </EditProviders>
           </MapViewProvider>
         </KpiProvider>
       </RunProvider>
@@ -50,7 +45,9 @@ function Shell() {
   const { cancel: cancelStation } = useStations();
   const { setPicking } = useWorks();
   const { cancel: cancelIncident } = useIncidents();
-  const cancel = useCallback(() => { cancelStation(); setPicking(false); cancelIncident(); }, [cancelStation, setPicking, cancelIncident]);
+  const { cancel: cancelDistrict } = useDistrict();
+  const cancel = useCallback(() => { cancelStation(); setPicking(false); cancelIncident(); cancelDistrict(); },
+    [cancelStation, setPicking, cancelIncident, cancelDistrict]);
   useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v), undo, redo, cancel }), [setFullScreen, undo, redo, cancel]));
   return (
     <>

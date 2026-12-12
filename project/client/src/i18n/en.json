@@ -141,6 +141,24 @@
     "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
   },
+  "district": {
+    "choose": "District type",
+    "types": {
+      "block_district": "Block district", "block_quarter": "Block quarter", "new_complex": "New complex",
+      "house_district": "House district", "house_street": "House street", "village_core": "Village core",
+      "business_park": "Business park", "industrial_zone": "Industrial zone", "mixed_centre": "Mixed centre",
+      "single_block": "Single block", "road_grid": "Road grid", "park": "Park"
+    },
+    "figures": "{{residents}} residents · {{buildings}} buildings · {{size}} m square",
+    "approximate": "closest match",
+    "rotation": "Rotation",
+    "rotate_left": "Turn left",
+    "rotate_right": "Turn right",
+    "close": "Close district",
+    "gate_unconnected": "Gate {{gate}} has no street within reach and stays unconnected.",
+    "addition_unreachable": "No gate reaches a street, so this district cannot be reached.",
+    "legend": {"link": "Access road", "gate_ok": "Gate connected", "gate_off": "Gate not connected"}
+  },
   "incidents": {
     "new": "New incident",
     "title": "Incident {{n}}",

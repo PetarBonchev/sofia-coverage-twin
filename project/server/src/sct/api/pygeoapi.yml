@@ -173,6 +173,10 @@ resources:
     type: process
     processor:
       name: sct.api.pga.AreasProcessor
+  additions:
+    type: process
+    processor:
+      name: sct.api.pga.AdditionsProcessor
   sleep:
     type: process
     processor:

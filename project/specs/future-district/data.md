@@ -16,6 +16,7 @@
 
 ## Output
 - Added road segments, nodes, buildings and population points, used by the scenario like real ones.
+- For the map (reading, P6-09): the job `additions` returns the added roads once per street, the access roads of rule 9 marked `link`, every gate with its position and whether it connected, the buildings, and the notices of rules 11–12. The client draws each preset's square from its size (rule 2) and rotation (rule 7); rotation is set in steps of 15° (starting value: fine enough to line a square up with nearby streets, few clicks).
 
 ## Rules
 ### Presets

@@ -177,6 +177,23 @@ def _dispatch(inputs: dict, ctx: Context) -> dict:
     return _cached_run("dispatch", inputs, ctx, work)
 
 
+def _additions(inputs: dict, ctx: Context) -> dict:
+    """future-district/data on the map: the placed presets, buildings and roads with the
+    access roads made for them (rules 9-10), their gates and the notices (rules 11-12)."""
+    from sct.logic import additions as A
+
+    def work(state, s, crews):
+        if not s.additions:
+            return {"scenario": s.to_json(), "roads": [], "buildings": [], "gates": [], "notices": []}
+        p = s.params()
+        ad = A.apply(state.graph, s.additions, state.presets_of(ctx.conn), p)
+        ctx.report(0.9)
+        return {"scenario": s.to_json(), "roads": ad.roads, "gates": ad.gates, "notices": ad.notices,
+                "buildings": [{"addition": b["addition"], "building_type": b["building_type"], "footprint_m2": b["footprint_m2"],
+                               "location": [round(b["lon"], 7), round(b["lat"], 7)]} for b in ad.buildings]}
+    return _cached_run("additions", inputs, ctx, work)
+
+
 def _kpis(inputs: dict, ctx: Context) -> dict:
     """Every KPI for the city and each district (kpis/logic), with district names.
     `baseline` (kpis/logic rule 7: a reference scenario name, or a scenario) adds
@@ -415,6 +432,12 @@ REGISTRY: dict[str, Process] = {
             {"type": "string", "enum": ["empty_roads", "now", "rush_hour", "snow"]}, {"type": "object"}]},
             "minOccurs": 0, "maxOccurs": 1}},
         outputs={"kpis": {"title": "kpis", "schema": {"type": "object"}}},
+    ),
+    "additions": Process(
+        run=_additions,
+        description="The scenario's placed presets, buildings and roads with their access roads, gates and notices",
+        inputs=_SCENARIO_IN,
+        outputs={"roads": {"title": "roads", "schema": {"type": "array"}}},
     ),
     "areas": Process(
         run=_areas,

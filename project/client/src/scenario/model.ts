@@ -6,6 +6,7 @@ export type Weather = (typeof WEATHER)[number];
 
 export type Works = { segment: number; state: "partial" | "full"; direction: "both" | "one" };
 export type { StationChange } from "./stations";
+import type { Addition } from "./additions";
 import type { StationChange } from "./stations";
 export type Incident = { location: [number, number]; ambulance: number; fire: number };
 
@@ -15,7 +16,7 @@ export type ScenarioBody = {
   weather: Weather;
   works: Works[];
   stations: StationChange[];
-  additions: Record<string, unknown>[];
+  additions: Addition[];
   incidents: Incident[];
   parameters: Record<string, unknown>;
 };

@@ -11,6 +11,7 @@ import { useStations } from "./StationsContext";
 import { useFocus } from "../map/FocusContext";
 import { useWorks } from "./WorksContext";
 import { useIncidents } from "./IncidentsContext";
+import { useDistrict } from "./DistrictContext";
 import { midpoint } from "./works";
 import { loadSegment } from "../map/WorksLayer";
 
@@ -39,7 +40,10 @@ function rowText(r: Row, s: ScenarioBody, t: TFunction, lang: Lang, nameOf: (id:
       const i = s.incidents[r.index];
       return [t("scenario.row.incident"), t("scenario.row.incident_detail", { ambulance: i.ambulance, fire: i.fire })];
     }
-    case "addition": return [t("scenario.row.addition")];
+    case "addition": {
+      const a = s.additions[r.index];
+      return [t("scenario.row.addition"), a.kind === "preset" ? t(`district.types.${a.type}`) : undefined];
+    }
     case "parameter": return [t("scenario.row.parameter"), r.name];
   }
 }
@@ -93,6 +97,13 @@ export function ScenarioSection() {
   const { focusOn } = useFocus();
   const wk = useWorks();
   const inc = useIncidents();
+  const dis = useDistrict();
+  const showAddition = (index: number) => {
+    st.select(null); wk.select(null); inc.select(null);
+    dis.select(index);
+    const a = s.scenario.additions[index];
+    focusOn(a.kind === "road" ? a.line[0] : a.location);
+  };
   const showIncident = (index: number) => {
     st.select(null);
     wk.select(null);
@@ -136,7 +147,7 @@ export function ScenarioSection() {
               <button type="button" className="scenario-row" aria-expanded={editable ? open === r.kind : undefined}
                 onClick={() => editable ? setOpen(open === r.kind ? null : (r.kind as "time" | "weather"))
                   : r.kind === "station" ? showStation(r.index) : r.kind === "works" ? showWorks(r.index)
-                  : r.kind === "incident" && showIncident(r.index)}>
+                  : r.kind === "incident" ? showIncident(r.index) : r.kind === "addition" && showAddition(r.index)}>
                 <Glyph name={GLYPH[r.kind]} />
                 <span>
                   <span className="row-title">{title}</span>

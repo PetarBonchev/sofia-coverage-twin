@@ -3,10 +3,9 @@ import { ApiError } from "../api/client";
 import type { scenariosApi } from "../api/scenarios";
 import { changeCount, dayKind, emptyScenario, fromSaved, rows, sofiaHour, timeText, type SavedScenario } from "./model";
 import { ScenarioProvider, useScenario } from "./ScenarioContext";
-import { StationsProvider, useStations } from "./StationsContext";
-import { FocusProvider, useFocus } from "../map/FocusContext";
-import { WorksProvider } from "./WorksContext";
-import { IncidentsProvider } from "./IncidentsContext";
+import { useStations } from "./StationsContext";
+import { useFocus } from "../map/FocusContext";
+import { EditProviders } from "./EditProviders";
 import { ScenarioPicker } from "./ScenarioPicker";
 import { ScenarioSection } from "./ScenarioSection";
 
@@ -56,8 +55,10 @@ function fakeApi(fail = false) {
 const stationList = async () => ({ stations: [
   { id: "a1", service: "ambulance" as const, name: "Center", location: [23.32, 42.69] as [number, number], crews_total: 3 }] });
 
+const noPresets = async () => ({ features: [] });
+
 function Ui({ api }: { api: typeof scenariosApi }) {
-  return <ScenarioProvider api={api}><StationsProvider load={stationList}><WorksProvider><IncidentsProvider><ScenarioSection /><ScenarioPicker api={api} /></IncidentsProvider></WorksProvider></StationsProvider></ScenarioProvider>;
+  return <ScenarioProvider api={api}><EditProviders loadStations={stationList} loadPresets={noPresets}><ScenarioSection /><ScenarioPicker api={api} /></EditProviders></ScenarioProvider>;
 }
 
 test("edit weather and time, undo and redo, save, open again from the picker", async () => {
@@ -119,7 +120,7 @@ function StationProbe() {
 
 test("station changes are rows; clicking one selects the station and shows it on the map", async () => {
   const { api } = fakeApi();
-  render(<ScenarioProvider api={api}><FocusProvider><StationsProvider load={stationList}><WorksProvider><IncidentsProvider><ScenarioSection /><StationProbe /></IncidentsProvider></WorksProvider></StationsProvider></FocusProvider></ScenarioProvider>);
+  render(<ScenarioProvider api={api}><EditProviders loadStations={stationList} loadPresets={noPresets}><ScenarioSection /><StationProbe /></EditProviders></ScenarioProvider>);
   await screen.findByText("changes");
   await new Promise((r) => setTimeout(r, 10));
   fireEvent.click(screen.getByText("changes"));
