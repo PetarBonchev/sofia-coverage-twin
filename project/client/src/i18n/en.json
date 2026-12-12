@@ -83,7 +83,7 @@
     "restore": "Show panels",
     "view": "View",
     "service": "Service",
-    "views": {"streets": "Streets", "areas": "Areas", "population": "Population"},
+    "views": {"streets": "Streets", "areas": "Areas", "population": "Population", "routes": "Routes"},
     "limit": "Limit",
     "limit_edit": "Change the time limit",
     "limit_for": "Limit for {{service}}, minutes",
@@ -140,6 +140,21 @@
     "delete": "Delete",
     "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
+  },
+  "incidents": {
+    "new": "New incident",
+    "title": "Incident {{n}}",
+    "marker": "Incident {{n}}: {{ambulance}} ambulance, {{fire}} fire crews",
+    "ambulance": "Ambulance crews needed",
+    "fire": "Fire crews needed",
+    "close": "Close incident"
+  },
+  "routes": {
+    "label_one": "{{count}} crew · {{time}}",
+    "label_other": "{{count}} crews · {{time}}",
+    "all": "All stations",
+    "missing_one": "{{count}} crew missing",
+    "missing_other": "{{count}} crews missing"
   },
   "works": {
     "title": "Works",

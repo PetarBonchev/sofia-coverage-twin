@@ -40,7 +40,8 @@ export function AreaLayer({ api = runsApi, pollMs = 400 }: { api?: typeof runsAp
   useEffect(() => {
     if (!map) return;
     const apply = () => {
-      if (map.getLayer("streets")) map.setPaintProperty("streets", "line-color", on ? MAP_COLOURS.streetNoResult : STREET_COLOUR);
+      // the coverage colours belong to the streets view; other views show neutral streets
+      if (map.getLayer("streets")) map.setPaintProperty("streets", "line-color", view !== "streets" ? MAP_COLOURS.streetNoResult : STREET_COLOUR);
       if (!grid) return;
       const canvas = document.createElement("canvas");
       canvas.width = grid.width;
@@ -60,7 +61,7 @@ export function AreaLayer({ api = runsApi, pollMs = 400 }: { api?: typeof runsAp
       (window as unknown as { __sctAreas?: string }).__sctAreas = `${service}|${limit}|${on}`;
     };
     whenReady(map, apply);
-  }, [map, grid, on, service, limit, max]);
+  }, [map, grid, on, view, service, limit, max]);
 
   return null;
 }

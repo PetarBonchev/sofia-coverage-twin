@@ -13,7 +13,7 @@ test("view and service dropdowns open, mark the selection and switch", async ({ 
 
   await page.getByRole("button", { name: "View: Streets" }).click();
   const list = page.getByRole("listbox", { name: "View" });
-  await expect(list.getByRole("option")).toHaveText([/Streets/, /Areas/, /Population/]);
+  await expect(list.getByRole("option")).toHaveText([/Streets/, /Areas/, /Population/, /Routes/]);
   await expect(list.getByRole("option", { selected: true })).toHaveText(/Streets/);
   await page.screenshot({ path: "../board/shots/P5-05/view-open.png" });
   await list.getByRole("option", { name: /Areas/ }).click();

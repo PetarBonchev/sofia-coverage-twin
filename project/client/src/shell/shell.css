@@ -189,3 +189,15 @@
 .works-legend { position: absolute; left: 16px; top: 64px; z-index: 2; display: flex; gap: 12px; padding: 6px 10px; font-size: 12px; }
 .works-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .works-legend i { display: inline-block; width: 18px; border-top: 3px dashed; }
+
+/* incidents and routes (scenarios/view) */
+.incident-marker { background: none; border: 0; padding: 0; cursor: pointer; color: var(--color-text); display: grid; place-items: center;
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); }
+.incident-marker.selected { color: var(--color-accent); }
+.route-label { display: inline-block; background: var(--color-surface); border: 1.5px solid; border-radius: 10px; padding: 1px 6px;
+  font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.route-label.faded { opacity: 0.6; }
+.routes-box { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px; font-size: 12px; }
+.routes-box .check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.route-key { display: inline-flex; align-items: center; gap: 6px; }
+.route-key i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; box-shadow: 0 0 0 1px #fff; }

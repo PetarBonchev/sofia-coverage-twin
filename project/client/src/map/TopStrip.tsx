@@ -7,9 +7,10 @@ import { useScenario } from "../scenario/ScenarioContext";
 import { Glyph, type GlyphName } from "../style/glyphs";
 import { SERVICES, useMapView, VIEWS, type MapView, type Service } from "./MapViewContext";
 import { PopulationBox, usePopulation, type PopMode } from "./PopulationView";
+import { RoutesBox } from "./RoutesView";
 import { legend, limitsOf } from "./timeScale";
 
-const VIEW_GLYPH: Record<MapView, GlyphName> = { streets: "streets", areas: "areas", population: "people" };
+const VIEW_GLYPH: Record<MapView, GlyphName> = { streets: "streets", areas: "areas", population: "people", routes: "routes" };
 const SERVICE_GLYPH: Record<Service, GlyphName> = { ambulance: "ambulance", fire: "fire" };
 
 function useOutside(open: boolean, close: () => void) {
@@ -120,13 +121,13 @@ export function TopStrip() {
       <div className="top-left" data-testid="top-strip-left">
         <Dropdown testId="view-dropdown" label={t("map.view")} value={v.view} items={VIEWS} glyph={(x) => VIEW_GLYPH[x]}
           name={(x) => t(`map.views.${x}`)} onChange={v.setView} />
-        {v.view === "population" ? <ShowDropdown /> : (
+        {v.view === "routes" ? null : v.view === "population" ? <ShowDropdown /> : (
           <Dropdown testId="service-dropdown" label={t("map.service")} value={v.service} items={SERVICES}
             glyph={(x) => SERVICE_GLYPH[x]} name={(x) => t(`service.${x}`)} onChange={v.setService} />
         )}
       </div>
       <div className="top-right" data-testid="top-strip-right">
-        {v.view === "population" ? <PopulationBox /> : <LimitBox />}
+        {v.view === "population" ? <PopulationBox /> : v.view === "routes" ? <RoutesBox /> : <LimitBox />}
       </div>
       {computing && (   /* usability rule 2: a thin line grows along the bottom edge */
         <div className="progress-line" role="progressbar" aria-label={t("ui.computing")} aria-valuemin={0} aria-valuemax={100}

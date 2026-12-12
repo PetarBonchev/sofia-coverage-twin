@@ -1,7 +1,7 @@
 // What the map shows: the view and the service (core/view/layout rule 4).
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
-export const VIEWS = ["streets", "areas", "population"] as const;   // the list can grow
+export const VIEWS = ["streets", "areas", "population", "routes"] as const;   // the list can grow
 export type MapView = (typeof VIEWS)[number];
 export const SERVICES = ["ambulance", "fire"] as const;
 export type Service = (typeof SERVICES)[number];

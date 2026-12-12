@@ -10,6 +10,7 @@ import { useScenario } from "./ScenarioContext";
 import { useStations } from "./StationsContext";
 import { useFocus } from "../map/FocusContext";
 import { useWorks } from "./WorksContext";
+import { useIncidents } from "./IncidentsContext";
 import { midpoint } from "./works";
 import { loadSegment } from "../map/WorksLayer";
 
@@ -91,6 +92,13 @@ export function ScenarioSection() {
   const st = useStations();
   const { focusOn } = useFocus();
   const wk = useWorks();
+  const inc = useIncidents();
+  const showIncident = (index: number) => {
+    st.select(null);
+    wk.select(null);
+    inc.select(index);
+    focusOn(s.scenario.incidents[index].location);
+  };
   const showWorks = (index: number) => {
     st.select(null);
     st.cancel();
@@ -127,7 +135,8 @@ export function ScenarioSection() {
             <li key={i}>
               <button type="button" className="scenario-row" aria-expanded={editable ? open === r.kind : undefined}
                 onClick={() => editable ? setOpen(open === r.kind ? null : (r.kind as "time" | "weather"))
-                  : r.kind === "station" ? showStation(r.index) : r.kind === "works" && showWorks(r.index)}>
+                  : r.kind === "station" ? showStation(r.index) : r.kind === "works" ? showWorks(r.index)
+                  : r.kind === "incident" && showIncident(r.index)}>
                 <Glyph name={GLYPH[r.kind]} />
                 <span>
                   <span className="row-title">{title}</span>

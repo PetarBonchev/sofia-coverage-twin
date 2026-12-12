@@ -8,6 +8,7 @@ import { KpiProvider } from "./results/KpiContext";
 import { StationsProvider, useStations } from "./scenario/StationsContext";
 import { FocusProvider } from "./map/FocusContext";
 import { WorksProvider, useWorks } from "./scenario/WorksContext";
+import { IncidentsProvider, useIncidents } from "./scenario/IncidentsContext";
 import { LeftPanel } from "./shell/LeftPanel";
 import { MapArea } from "./shell/MapArea";
 import { FullResults, ResultsPanel } from "./shell/ResultsPanel";
@@ -26,7 +27,9 @@ export default function App() {
             <FocusProvider>
               <StationsProvider>
                 <WorksProvider>
-                  <Shell />
+                  <IncidentsProvider>
+                    <Shell />
+                  </IncidentsProvider>
                 </WorksProvider>
               </StationsProvider>
             </FocusProvider>
@@ -46,7 +49,8 @@ function Shell() {
   const { undo, redo } = useScenario();
   const { cancel: cancelStation } = useStations();
   const { setPicking } = useWorks();
-  const cancel = useCallback(() => { cancelStation(); setPicking(false); }, [cancelStation, setPicking]);
+  const { cancel: cancelIncident } = useIncidents();
+  const cancel = useCallback(() => { cancelStation(); setPicking(false); cancelIncident(); }, [cancelStation, setPicking, cancelIncident]);
   useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v), undo, redo, cancel }), [setFullScreen, undo, redo, cancel]));
   return (
     <>

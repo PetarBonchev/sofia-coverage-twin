@@ -28,7 +28,7 @@ describe("top strip", () => {
     fireEvent.click(view);
     const list = screen.getByRole("listbox", { name: "View" });
     const opts = within(list).getAllByRole("option");
-    expect(opts.map((o) => o.textContent?.replace("✓", "").trim())).toEqual(["Streets", "Areas", "Population"]);
+    expect(opts.map((o) => o.textContent?.replace("✓", "").trim())).toEqual(["Streets", "Areas", "Population", "Routes"]);
     expect(opts[0]).toHaveAttribute("aria-selected", "true");
     expect(opts[0].querySelector("svg")).not.toBeNull();                 // a glyph per item
     fireEvent.click(within(opts[1]).getByRole("button"));

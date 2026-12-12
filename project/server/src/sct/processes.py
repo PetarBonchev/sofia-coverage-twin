@@ -140,6 +140,26 @@ def _whole_seconds(x):
     return x
 
 
+def _route_lines(conn, data_version: str, dispatches: list[dict]) -> None:
+    """scenarios/view rules 1-2: each route also as a line, [[lon, lat], …] from the station
+    to the incident, joined from its directed segments. Segments of drawn roads (additions)
+    are not stored, so they are left out of the line."""
+    ids = {x for d in dispatches for svc in ("ambulance", "fire")
+           for r in (*d[svc]["assigned"], *d[svc]["stations"]) for x in r["route"]}
+    geo = {i: json.loads(g)["coordinates"] for i, g in conn.execute(
+        "SELECT id, ST_AsGeoJSON(geom, 6) FROM data.road_segment WHERE data_version = %s AND id = ANY(%s)",
+        (data_version, list(ids)))} if ids else {}
+    for d in dispatches:
+        for svc in ("ambulance", "fire"):
+            for r in (*d[svc]["assigned"], *d[svc]["stations"]):
+                line: list = []
+                for x in r["route"]:
+                    for c in geo.get(x, []):
+                        if not line or line[-1] != c:
+                            line.append(c)
+                r["line"] = line
+
+
 def _dispatch(inputs: dict, ctx: Context) -> dict:
     """Who goes to each incident, in list order (dispatch rules; scenarios/data rule 4)."""
     from sct import compute
@@ -147,11 +167,12 @@ def _dispatch(inputs: dict, ctx: Context) -> dict:
     def work(state, s, crews):
         r = compute.run(ctx.conn, state, s, ctx.report, crews)
         incidents = s.to_json().get("incidents", [])
-        return {"scenario": s.to_json(),
-                "dispatches": _whole_seconds([{"incident": i, "location": incidents[i]["location"], **plain(d)}
-                                              for i, d in enumerate(r.dispatches)]),
-                "stations": [{"id": st.id, "service": st.service, "crews_free": st.crews_free}
-                             for st in r.stations],
+        dispatches = _whole_seconds([{"incident": i, "location": incidents[i]["location"], **plain(d)}
+                                     for i, d in enumerate(r.dispatches)])
+        _route_lines(ctx.conn, state.data_version, dispatches)
+        return {"scenario": s.to_json(), "dispatches": dispatches,
+                "stations": [{"id": st.id, "service": st.service, "crews_free": st.crews_free,
+                              "location": [round(st.lon, 7), round(st.lat, 7)]} for st in r.stations],
                 **({"notices": r.notices} if r.notices else {})}
     return _cached_run("dispatch", inputs, ctx, work)
 

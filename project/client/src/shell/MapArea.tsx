@@ -11,6 +11,8 @@ import { useStations } from "../scenario/StationsContext";
 import { useWorks } from "../scenario/WorksContext";
 import { WorksEditor, WorksLayer, WorksLegend } from "../map/WorksLayer";
 import { MapFocus } from "../map/FocusContext";
+import { DispatchProvider, IncidentEditor, IncidentLayer, RoutesLayer } from "../map/RoutesView";
+import { useIncidents } from "../scenario/IncidentsContext";
 import { StreetColours } from "../map/StreetColours";
 import { TopStrip } from "../map/TopStrip";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
@@ -22,6 +24,12 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
   const { t } = useTranslation();
   const st = useStations();
   const wk = useWorks();
+  const inc = useIncidents();
+  // one thing is chosen at a time: choosing a station, an incident or works lets go of the others
+  useEffect(() => { if (st.selected) { inc.select(null); wk.select(null); } }, [st.selected?.id]);          // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (inc.selected !== null) { st.select(null); wk.select(null); } }, [inc.selected]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (wk.selected !== null) { st.select(null); inc.select(null); } }, [wk.selected]);    // eslint-disable-line react-hooks/exhaustive-deps
+  const stopAll = () => { st.setMode(null); wk.setPicking(false); inc.setMode(null); };
   const [map, setMap] = useState<MapLibreMap | null>(null);
   // Tiles always name their data version, so a cached tile of an older version is never shown.
   const [version, setVersion] = useState<string | null | undefined>(undefined);
@@ -40,17 +48,21 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
   return (
     <MapContext.Provider value={ctx}>
     <PopulationProvider>
+    <DispatchProvider>
     <StreetColours />
     <AreaLayer />
     <PopulationLayer />
     <WorksLayer />
+    <RoutesLayer />
+    <IncidentLayer />
     <StationLayer />
     <MapFocus />
     <main className="map-area" aria-label={t("map.label")}>
       {version !== undefined ? <BaseMap dataVersion={version} /> : <div className="map-canvas" data-testid="map-canvas" />}
       {!fullScreen && <TopStrip />}
       {!fullScreen && <StationEditor />}
-      {!fullScreen && !st.selected && st.mode === null && <WorksEditor />}
+      {!fullScreen && !st.selected && st.mode === null && <IncidentEditor />}
+      {!fullScreen && !st.selected && st.mode === null && inc.selected === null && inc.mode === null && <WorksEditor />}
       {!fullScreen && <WorksLegend />}
       <div className="map-controls box" role="group" aria-label={t("map.label")} data-testid="map-controls">
         <GlyphButton name="plus" label={t("map.zoom_in")} onClick={() => map?.zoomIn()} />
@@ -70,18 +82,22 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">
           <button type="button" className={st.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.station")}
             title={t("actions.station")} aria-pressed={st.mode?.kind === "add"} disabled={!st.base}
-            onClick={() => { st.select(null); wk.setPicking(false); wk.select(null);
-              st.setMode(st.mode?.kind === "add" ? null : { kind: "add", service: "ambulance", crews: 1 }); }}>
+            onClick={() => { const was = st.mode?.kind === "add"; stopAll(); st.select(null); wk.select(null); inc.select(null);
+              st.setMode(was ? null : { kind: "add", service: "ambulance", crews: 1 }); }}>
             <Glyph name="station" /> <span className="btn-label">{t("actions.station")}</span></button>
           <button type="button" className={st.mode?.kind === "pick" ? "btn on" : "btn"} aria-label={t("actions.crews")}
             title={t("actions.crews")} aria-pressed={st.mode?.kind === "pick"} disabled={!st.base}
-            onClick={() => { wk.setPicking(false); wk.select(null); st.setMode(st.mode?.kind === "pick" ? null : { kind: "pick" }); }}>
+            onClick={() => { const was = st.mode?.kind === "pick"; stopAll(); wk.select(null); inc.select(null); st.setMode(was ? null : { kind: "pick" }); }}>
             <Glyph name="station" /> <span className="btn-label">{t("actions.crews")}</span></button>
           <button type="button" className={wk.picking ? "btn on" : "btn"} aria-label={t("actions.works")} title={t("actions.works")}
-            aria-pressed={wk.picking} onClick={() => { st.setMode(null); st.select(null); wk.setPicking(!wk.picking); }}>
+            aria-pressed={wk.picking} onClick={() => { const was = wk.picking; stopAll(); st.select(null); inc.select(null); wk.setPicking(!was); }}>
             <Glyph name="works" /> <span className="btn-label">{t("actions.works")}</span></button>
           <button type="button" className="btn" aria-label={t("actions.district")} title={t("actions.district")}><Glyph name="district" /> <span className="btn-label">{t("actions.district")}</span></button>
-          <button type="button" className="btn" aria-label={t("actions.incident")} title={t("actions.incident")}><Glyph name="incident" /> <span className="btn-label">{t("actions.incident")}</span></button>
+          <button type="button" className={inc.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.incident")}
+            title={t("actions.incident")} aria-pressed={inc.mode?.kind === "add"}
+            onClick={() => { const was = inc.mode?.kind === "add"; stopAll(); st.select(null); wk.select(null); inc.select(null);
+              inc.setMode(was ? null : { kind: "add", ambulance: 1, fire: 0 }); }}>
+            <Glyph name="incident" /> <span className="btn-label">{t("actions.incident")}</span></button>
           <button type="button" className="btn btn-primary">{t("actions.recommend")}</button>
           <ScenarioPicker />
           <GlyphButton name="chevronDown" label={t("actions.hide_bar")} onClick={onToggleActionBar} />
@@ -93,6 +109,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
         </div>
       )}
     </main>
+    </DispatchProvider>
     </PopulationProvider>
     </MapContext.Provider>
   );

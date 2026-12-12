@@ -6,6 +6,7 @@ import { ScenarioProvider, useScenario } from "./ScenarioContext";
 import { StationsProvider, useStations } from "./StationsContext";
 import { FocusProvider, useFocus } from "../map/FocusContext";
 import { WorksProvider } from "./WorksContext";
+import { IncidentsProvider } from "./IncidentsContext";
 import { ScenarioPicker } from "./ScenarioPicker";
 import { ScenarioSection } from "./ScenarioSection";
 
@@ -56,7 +57,7 @@ const stationList = async () => ({ stations: [
   { id: "a1", service: "ambulance" as const, name: "Center", location: [23.32, 42.69] as [number, number], crews_total: 3 }] });
 
 function Ui({ api }: { api: typeof scenariosApi }) {
-  return <ScenarioProvider api={api}><StationsProvider load={stationList}><WorksProvider><ScenarioSection /><ScenarioPicker api={api} /></WorksProvider></StationsProvider></ScenarioProvider>;
+  return <ScenarioProvider api={api}><StationsProvider load={stationList}><WorksProvider><IncidentsProvider><ScenarioSection /><ScenarioPicker api={api} /></IncidentsProvider></WorksProvider></StationsProvider></ScenarioProvider>;
 }
 
 test("edit weather and time, undo and redo, save, open again from the picker", async () => {
@@ -118,7 +119,7 @@ function StationProbe() {
 
 test("station changes are rows; clicking one selects the station and shows it on the map", async () => {
   const { api } = fakeApi();
-  render(<ScenarioProvider api={api}><FocusProvider><StationsProvider load={stationList}><WorksProvider><ScenarioSection /><StationProbe /></WorksProvider></StationsProvider></FocusProvider></ScenarioProvider>);
+  render(<ScenarioProvider api={api}><FocusProvider><StationsProvider load={stationList}><WorksProvider><IncidentsProvider><ScenarioSection /><StationProbe /></IncidentsProvider></WorksProvider></StationsProvider></FocusProvider></ScenarioProvider>);
   await screen.findByText("changes");
   await new Promise((r) => setTimeout(r, 10));
   fireEvent.click(screen.getByText("changes"));

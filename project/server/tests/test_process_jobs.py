@@ -57,6 +57,14 @@ def test_dispatch_job_matches_the_test_town(town):
         assert (got["first_arrival_s"], got["full_arrival_s"], got["missing"]) == \
             (want[svc]["first_arrival_s"], want[svc]["full_arrival_s"], want[svc]["missing"])
         assert all(isinstance(x, int) for a in got["assigned"] for x in a["route"])
+        # scenarios/view rules 1-2: every route also comes as a line from the station to the incident
+        for a in (*got["assigned"], *got["stations"]):
+            if a["route"]:
+                assert len(a["line"]) >= 2 and all(len(c) == 2 for c in a["line"])
+    st_loc = {s["id"]: s["location"] for s in body["stations"]}
+    a0 = d["fire"]["assigned"][0] if d["fire"]["assigned"] else d["ambulance"]["assigned"][0]
+    start = st_loc[a0["station"]]
+    assert abs(a0["line"][0][0] - start[0]) + abs(a0["line"][0][1] - start[1]) < 0.01      # starts near its station
     free = {s["id"]: s["crews_free"] for s in body["stations"]}
     assert {k: free[k] for k in want["free_crews_after"]} == want["free_crews_after"]
     _, again = run(client, db, "dispatch", {"scenario": exp["scenario"]})
