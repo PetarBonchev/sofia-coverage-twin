@@ -3,8 +3,8 @@ id: P8-05
 title: Every action answers at once
 specs: core/view/usability, scenarios/view
 needs: P8-02
-status: todo
-owner:
+status: building
+owner: codex
 updated: 2026-12-13
 ---
 Owner, most important: the user clicks or does something and for most things does not know what is going on. They need to see at once that the action registered, even before the result is computed.
