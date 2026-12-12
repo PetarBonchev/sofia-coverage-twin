@@ -8,6 +8,10 @@ import { ErrorLine, Status } from "../ui/parts";
 import { changeCount, dayKind, rows, timeText, WEATHER, type Row, type ScenarioBody, type Weather } from "./model";
 import { useScenario } from "./ScenarioContext";
 import { useStations } from "./StationsContext";
+import { useFocus } from "../map/FocusContext";
+import { useWorks } from "./WorksContext";
+import { midpoint } from "./works";
+import { loadSegment } from "../map/WorksLayer";
 
 const GLYPH: Record<Row["kind"], GlyphName> = {
   time: "clock", weather: "weather", works: "works", station: "station", incident: "incident",
@@ -85,13 +89,25 @@ export function ScenarioSection() {
   const lang: Lang = i18n.language === "bg" ? "bg" : "en";
   const s = useScenario();
   const st = useStations();
+  const { focusOn } = useFocus();
+  const wk = useWorks();
+  const showWorks = (index: number) => {
+    st.select(null);
+    st.cancel();
+    wk.select(index);
+    const id = s.scenario.works[index].segment;
+    const known = wk.segments[id];
+    if (known) focusOn(midpoint(known.coords));
+    else loadSegment(id).then(([seg, rev]) => { wk.remember(rev ? [seg, rev] : [seg]); focusOn(midpoint(seg.coords)); }).catch(() => {});
+  };
   const [open, setOpen] = useState<"time" | "weather" | null>(null);
   // clicking a station change selects that station and shows it on the map
   const showStation = (index: number) => {
     const c = s.scenario.stations[index];
     const id = c.action === "add" ? `new${s.scenario.stations.slice(0, index + 1).filter((x) => x.action === "add").length}` : c.id;
     const found = st.stations.find((x) => x.id === id) ?? (c.action === "remove" ? st.base?.find((x) => x.id === id) : undefined);
-    if (found) st.focusOn(found.location);
+    if (found) focusOn(found.location);
+    wk.select(null);
     st.select(c.action === "remove" ? null : id);
   };
   const n = changeCount(s.scenario);
@@ -111,7 +127,7 @@ export function ScenarioSection() {
             <li key={i}>
               <button type="button" className="scenario-row" aria-expanded={editable ? open === r.kind : undefined}
                 onClick={() => editable ? setOpen(open === r.kind ? null : (r.kind as "time" | "weather"))
-                  : r.kind === "station" && showStation(r.index)}>
+                  : r.kind === "station" ? showStation(r.index) : r.kind === "works" && showWorks(r.index)}>
                 <Glyph name={GLYPH[r.kind]} />
                 <span>
                   <span className="row-title">{title}</span>

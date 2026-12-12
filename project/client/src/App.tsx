@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useKeys } from "./ui/keys";
 import { ScenarioProvider, useScenario } from "./scenario/ScenarioContext";
@@ -6,6 +6,8 @@ import { MapViewProvider } from "./map/MapViewContext";
 import { RunProvider } from "./run/RunContext";
 import { KpiProvider } from "./results/KpiContext";
 import { StationsProvider, useStations } from "./scenario/StationsContext";
+import { FocusProvider } from "./map/FocusContext";
+import { WorksProvider, useWorks } from "./scenario/WorksContext";
 import { LeftPanel } from "./shell/LeftPanel";
 import { MapArea } from "./shell/MapArea";
 import { FullResults, ResultsPanel } from "./shell/ResultsPanel";
@@ -21,9 +23,13 @@ export default function App() {
       <RunProvider>
         <KpiProvider>
           <MapViewProvider>
-            <StationsProvider>
-              <Shell />
-            </StationsProvider>
+            <FocusProvider>
+              <StationsProvider>
+                <WorksProvider>
+                  <Shell />
+                </WorksProvider>
+              </StationsProvider>
+            </FocusProvider>
           </MapViewProvider>
         </KpiProvider>
       </RunProvider>
@@ -38,7 +44,9 @@ function Shell() {
   const fullScreenScreen = s.screen === "data_sources" || s.screen === "settings";
   const { setFullScreen } = s;
   const { undo, redo } = useScenario();
-  const { cancel } = useStations();
+  const { cancel: cancelStation } = useStations();
+  const { setPicking } = useWorks();
+  const cancel = useCallback(() => { cancelStation(); setPicking(false); }, [cancelStation, setPicking]);
   useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v), undo, redo, cancel }), [setFullScreen, undo, redo, cancel]));
   return (
     <>

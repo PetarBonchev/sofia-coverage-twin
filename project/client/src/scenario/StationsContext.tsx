@@ -14,7 +14,6 @@ type Ctx = {
   mode: Mode; setMode: (m: Mode) => void; cancel: () => void;
   place: (location: [number, number]) => void;
   remove: (id: string) => void; setCrews: (id: string, crews: number, busy: number) => void;
-  focus: { at: [number, number]; n: number } | null; focusOn: (at: [number, number]) => void;
   nameOf: (id: string) => string | null;
 };
 const StationsCtx = createContext<Ctx | null>(null);
@@ -27,7 +26,6 @@ export function StationsProvider({ children, load = loadStations }: { children: 
   const [failed, setFailed] = useState(false);
   const [selectedId, select] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>(null);
-  const [focus, setFocus] = useState<Ctx["focus"]>(null);
   useEffect(() => {
     load().then((r) => setBase(r.stations.map((s) => ({ id: s.id, service: s.service, name: s.name, location: s.location,
       crews_total: s.crews_total })))).catch(() => setFailed(true));
@@ -53,11 +51,10 @@ export function StationsProvider({ children, load = loadStations }: { children: 
   const setCrews = useCallback((id: string, crews: number, busy: number) =>
     edit({ stations: St.setCrews(changes, base ?? [], id, crews, busy) }), [changes, base, edit]);
   const cancel = useCallback(() => setMode(null), []);
-  const focusOn = useCallback((at: [number, number]) => setFocus((f) => ({ at, n: (f?.n ?? 0) + 1 })), []);
   const nameOf = useCallback((id: string) => base?.find((s) => s.id === id)?.name ?? null, [base]);
 
   const ctx = useMemo<Ctx>(() => ({ base, stations, failed, selected, select, mode, setMode, cancel, place, remove,
-    setCrews, focus, focusOn, nameOf }), [base, stations, failed, selected, mode, cancel, place, remove, setCrews, focus, focusOn, nameOf]);
+    setCrews, nameOf }), [base, stations, failed, selected, mode, cancel, place, remove, setCrews, nameOf]);
   return <StationsCtx.Provider value={ctx}>{children}</StationsCtx.Provider>;
 }
 

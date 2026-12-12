@@ -141,6 +141,19 @@
     "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
   },
+  "works": {
+    "title": "Works",
+    "segment": "Street segment {{id}}",
+    "state": "Works",
+    "direction": "Direction",
+    "partial": "Partly closed",
+    "full": "Closed",
+    "both": "Both directions",
+    "heading": "Towards {{to}}",
+    "remove": "Remove",
+    "close": "Close works"
+  },
+  "compass": {"N": "north", "NE": "north-east", "E": "east", "SE": "south-east", "S": "south", "SW": "south-west", "W": "west", "NW": "north-west"},
   "stations": {
     "new": "New station",
     "new_name": "New station {{id}}",

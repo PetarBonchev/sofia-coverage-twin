@@ -173,7 +173,7 @@
 .station-marker.added { background: var(--color-surface); color: var(--color-text); border: 2px dashed var(--color-text); }
 .station-marker.changed { outline: 2px solid var(--color-text); outline-offset: 1px; }
 .station-marker.selected { background: var(--color-accent); color: #fff; border-color: #fff; border-style: solid; }
-.station-editor { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 10px; padding: 8px 10px; font-size: 13px; }
+.station-editor { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 32px); width: max-content; align-items: center; gap: 10px; padding: 8px 10px; font-size: 13px; }
 .station-editor strong { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
 .stepper { display: flex; align-items: center; gap: 4px; }
 .stepper .btn { padding: 2px 6px; }
@@ -184,3 +184,8 @@
   color: var(--color-text); font: inherit; font-size: 12px; white-space: nowrap; }
 .segmented button + button { border-left: 1px solid var(--color-border); }
 .segmented button.on { background: var(--color-accent-light); font-weight: 500; }
+
+/* works (core/logic/travel-time/works; usability rule 14) */
+.works-legend { position: absolute; left: 16px; top: 64px; z-index: 2; display: flex; gap: 12px; padding: 6px 10px; font-size: 12px; }
+.works-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.works-legend i { display: inline-block; width: 18px; border-top: 3px dashed; }

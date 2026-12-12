@@ -45,11 +45,6 @@ export function StationLayer() {
     return () => { map.off("click", click); };
   }, [map, s.mode, s.place, s]);
 
-  // a change clicked in the left panel is shown on the map (core/view/layout rule 2)
-  useEffect(() => {
-    if (map && s.focus) map.easeTo({ center: s.focus.at, zoom: Math.max(map.getZoom(), 14) });
-  }, [map, s.focus]);
-
   return (
     <>
       {s.stations.map((st) => {

@@ -30,6 +30,8 @@ export function BaseMap({ dataVersion }: { dataVersion?: string | null }) {
         const want = pitchFor(m.getZoom());
         if ((want === 0) !== (m.getPitch() === 0)) m.easeTo({ pitch: want, duration: 600 });
       });
+      // the attribution starts closed as its (i), so it never covers the action bar
+      m.once("load", () => m.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
       (window as unknown as { __sctMap?: unknown }).__sctMap = map;
       setMap(map);
     }).catch(() => {});                          // MapLibre cannot load here (tests)

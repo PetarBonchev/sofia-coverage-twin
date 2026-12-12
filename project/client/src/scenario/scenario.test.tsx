@@ -4,6 +4,8 @@ import type { scenariosApi } from "../api/scenarios";
 import { changeCount, dayKind, emptyScenario, fromSaved, rows, sofiaHour, timeText, type SavedScenario } from "./model";
 import { ScenarioProvider, useScenario } from "./ScenarioContext";
 import { StationsProvider, useStations } from "./StationsContext";
+import { FocusProvider, useFocus } from "../map/FocusContext";
+import { WorksProvider } from "./WorksContext";
 import { ScenarioPicker } from "./ScenarioPicker";
 import { ScenarioSection } from "./ScenarioSection";
 
@@ -54,7 +56,7 @@ const stationList = async () => ({ stations: [
   { id: "a1", service: "ambulance" as const, name: "Center", location: [23.32, 42.69] as [number, number], crews_total: 3 }] });
 
 function Ui({ api }: { api: typeof scenariosApi }) {
-  return <ScenarioProvider api={api}><StationsProvider load={stationList}><ScenarioSection /><ScenarioPicker api={api} /></StationsProvider></ScenarioProvider>;
+  return <ScenarioProvider api={api}><StationsProvider load={stationList}><WorksProvider><ScenarioSection /><ScenarioPicker api={api} /></WorksProvider></StationsProvider></ScenarioProvider>;
 }
 
 test("edit weather and time, undo and redo, save, open again from the picker", async () => {
@@ -105,17 +107,18 @@ test("a failed save says so where it happened and keeps the edits", async () => 
 function StationProbe() {
   const { edit } = useScenario();
   const st = useStations();
+  const { focus } = useFocus();
   return (
     <>
       <button onClick={() => edit({ stations: [{ action: "set_crews", id: "a1", crews: 5, busy: 2 }, { action: "add", service: "fire", location: [23.4, 42.6], crews: 2 }] })}>changes</button>
-      <output data-testid="sel">{`${st.selected?.id ?? "-"}|${st.focus?.at.join(",") ?? "-"}`}</output>
+      <output data-testid="sel">{`${st.selected?.id ?? "-"}|${focus?.at.join(",") ?? "-"}`}</output>
     </>
   );
 }
 
 test("station changes are rows; clicking one selects the station and shows it on the map", async () => {
   const { api } = fakeApi();
-  render(<ScenarioProvider api={api}><StationsProvider load={stationList}><ScenarioSection /><StationProbe /></StationsProvider></ScenarioProvider>);
+  render(<ScenarioProvider api={api}><FocusProvider><StationsProvider load={stationList}><WorksProvider><ScenarioSection /><StationProbe /></WorksProvider></StationsProvider></FocusProvider></ScenarioProvider>);
   await screen.findByText("changes");
   await new Promise((r) => setTimeout(r, 10));
   fireEvent.click(screen.getByText("changes"));

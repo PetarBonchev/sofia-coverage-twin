@@ -29,6 +29,7 @@ A scenario is the full set of inputs for one calculation. It describes one momen
 4. Incidents are handled in list order (see core/logic/dispatch).
 5. Comparing scenarios is defined in compare/logic.
    Readings (P6-06): station changes are kept short as the user edits. A station keeps at most one move and one set-crews change; moving or changing the crews of an added station edits its add (while none of its crews are busy); setting crews back to the base number with none busy drops the change; removing a station drops its other changes, and removing an added station takes its add back (later `newN` ids move down by one). On the map a new station is placed by choosing its service and crews and clicking the map; a station is chosen by clicking it (the Crews action asks for that click); `Esc` cancels placing.
+   Readings (P6-07): works are marked by turning on the Works action and clicking streets; the street whose line passes closest to the click is taken. A new works entry is `full` in `both` directions; a click on a street that already has works selects it instead. "One direction" names the directed segment of that direction (the two directions of a street are two segments with swapped end nodes), shown as its compass heading. On the map closed streets are dashed in the error colour and partly closed ones in the warning colour, with a legend while there are works.
 
 ## Examples
 - `{ time: 2027-01-15 08:00, weather: snow, works: [Tsarigradsko shose, full, both], incidents: [building X, 0 ambulance, 2 fire] }`.
