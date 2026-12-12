@@ -20,6 +20,7 @@
 4. If A has none of those changes, the twin would equal A, so the shortcut is disabled and the user is told there is nothing to compare.
 5. **Reference scenarios** come ready: `empty_roads` (next weekday 08:00, `clear`, `city_congestion` set to 0), `now` (current time, live weather), `rush_hour` (next weekday 08:00, `clear`), `snow` (next weekday 08:00, `snow`). The user can mark any saved scenario as a reference too.
 6. For KPIs where lower is better (times, `white_spot_people`), a negative difference is better; for percentages, a positive one.
+   Readings (P3-02): a time not reached (over the cutoff or unreachable) counts as `cutoff`, as in kpis/logic rule 2, so a street that becomes unreachable shows a positive difference. A street or point that exists in only one of the two (an addition) has no difference (null). The map points are the population points. `people_present`, `residents` get no better/worse; the verdict uses the rounded difference, so a 0 difference is "same". "Next weekday 08:00" is the first Monday–Friday 08:00 after the current time.
 
 ## Examples
 - A: snow, 08:00, Tsarigradsko shose closed. Twin B: snow, 08:00, nothing closed. → reached_8 A 21.3%, B 23.0%, −1.7 (worse).

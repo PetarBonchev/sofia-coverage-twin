@@ -98,15 +98,20 @@ def arrivals(g: Graph, snaps: list[Snap | None], node_time: np.ndarray, seg_time
     return out
 
 
+def _part(share: float, t: float) -> float:
+    """share × t, where no distance takes no time even on a closed segment."""
+    return 0.0 if share <= 0 else share * t
+
+
 def start_seeds(g: Graph, s: Snap, seg_time: np.ndarray, p: dict) -> list[tuple[int, float]]:
     """Rule 6: a station snapped onto A→B can drive on to B, or back to A on
     the reverse segment; its walking time is added at the start."""
     w = walk_s(s.walk_m, p)
     a, b = int(g.seg_from[s.segment]), int(g.seg_to[s.segment])
-    seeds = [(b, w + (1 - s.f) * seg_time[s.segment])]
+    seeds = [(b, w + _part(1 - s.f, seg_time[s.segment]))]
     r = int(g.reverse[s.segment])
     if r >= 0:
-        seeds.append((a, w + s.f * seg_time[r]))
+        seeds.append((a, w + _part(s.f, seg_time[r])))
     # a station exactly on a node is at that node
     if s.f <= 1e-9:
         seeds.append((a, w))

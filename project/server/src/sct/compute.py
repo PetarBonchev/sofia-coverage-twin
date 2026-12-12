@@ -111,14 +111,15 @@ def _district_of(conn: psycopg.Connection, data_version: str, lon: list, lat: li
     return [r[0] for r in rows]
 
 
-def kpis(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario, rounded: bool = True) -> dict:
-    """The KPIs of a run for the city and each district, rounded for output (rule 6).
-    Added population points and buildings (future-district/data) count like real ones."""
+def points(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario) -> dict:
+    """Every population point and building of a run with its first-crew time
+    per service (np.inf = unreachable). Added ones (future-district/data)
+    count like real ones; their ids are `add<n>`."""
     from sct.data import population
-    from sct.logic import kpis as K
     p = r.params
     base = kpi_base(conn, state)
     pts, bld = base["points"], base["buildings"]
+    ids = [str(i) for i in pts.get("id", range(len(pts["lon"])))]
     lon, lat, res, ratio, dist = pts["lon"], pts["lat"], pts["residents"], pts["day_ratio"], pts["district"]
     blon, blat, bdist = bld["lon"], bld["lat"], bld["district"]
     snapper = state.snapper
@@ -126,6 +127,7 @@ def kpis(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario, rounded:
         snapper = r.additions.snapper
         ap, ab = r.additions.population, r.additions.buildings
         if ap:
+            ids = ids + [f"add{k}" for k in range(len(ap))]
             lon = np.concatenate([lon, [q["lon"] for q in ap]]); lat = np.concatenate([lat, [q["lat"] for q in ap]])
             res = np.concatenate([res, [q["residents"] for q in ap]])
             ratio = np.concatenate([ratio, np.array([q["day_ratio"] for q in ap], dtype=float)])
@@ -148,6 +150,18 @@ def kpis(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario, rounded:
     t = {svc: R.point_times(g, r.routing[svc], psnap, r.seg_time, p)[0] if len(psnap) else np.array([])
          for svc in SERVICES}
     tb = R.point_times(g, r.routing["fire"], bsnap, r.seg_time, p)[0] if len(bsnap) else np.array([])
-    k = K.by_area(t["ambulance"], t["fire"], np.asarray(present, float), np.asarray(res, float), dist, tb, bdist,
-                  p["limit_s"], p["cutoff"], base["districts"])
+    return {"id": ids, "lon": np.asarray(lon, float), "lat": np.asarray(lat, float),
+            "present": np.asarray(present, float), "residents": np.asarray(res, float), "district": np.asarray(dist),
+            "time": t, "building_fire_time": tb, "building_district": np.asarray(bdist),
+            "districts": base["districts"]}
+
+
+def kpis(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario, rounded: bool = True,
+         pts: dict | None = None) -> dict:
+    """The KPIs of a run for the city and each district, rounded for output (rule 6)."""
+    from sct.logic import kpis as K
+    q = pts or points(conn, state, r, s)
+    k = K.by_area(q["time"]["ambulance"], q["time"]["fire"], q["present"], q["residents"], q["district"],
+                  q["building_fire_time"], q["building_district"], r.params["limit_s"], r.params["cutoff"],
+                  q["districts"])
     return K.rounded(k) if rounded else k
