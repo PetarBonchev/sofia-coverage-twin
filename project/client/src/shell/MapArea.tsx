@@ -4,6 +4,8 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { useTranslation } from "react-i18next";
 import { BaseMap } from "../map/BaseMap";
 import { MapContext } from "../map/MapContext";
+import { MapViewProvider } from "../map/MapViewContext";
+import { TopStrip } from "../map/TopStrip";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
 import { Glyph, GlyphButton } from "../style/glyphs";
 
@@ -28,14 +30,10 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
   );
   return (
     <MapContext.Provider value={ctx}>
+    <MapViewProvider>
     <main className="map-area" aria-label={t("map.label")}>
       {version !== undefined ? <BaseMap dataVersion={version} /> : <div className="map-canvas" data-testid="map-canvas" />}
-      {!fullScreen && (
-        <div className="top-strip" data-testid="top-strip">
-          <div className="top-left" data-testid="top-strip-left" />
-          <div className="top-right" data-testid="top-strip-right" />
-        </div>
-      )}
+      {!fullScreen && <TopStrip />}
       <div className="map-controls box" role="group" aria-label={t("map.label")} data-testid="map-controls">
         <GlyphButton name="plus" label={t("map.zoom_in")} onClick={() => map?.zoomIn()} />
         <GlyphButton name="minus" label={t("map.zoom_out")} onClick={() => map?.zoomOut()} />
@@ -68,6 +66,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
         </div>
       )}
     </main>
+    </MapViewProvider>
     </MapContext.Provider>
   );
 }

@@ -80,7 +80,17 @@
     "north": "Point north",
     "locate": "Show my location",
     "full_screen": "Full screen",
-    "restore": "Show panels"
+    "restore": "Show panels",
+    "view": "View",
+    "service": "Service",
+    "views": {"streets": "Streets", "areas": "Areas", "population": "Population"},
+    "limit": "Limit",
+    "limit_edit": "Change the time limit",
+    "limit_for": "Limit for {{service}}, minutes",
+    "limit_minutes": "Limit in minutes",
+    "minutes": "{{n}} min",
+    "up_to": "up to {{n}} min",
+    "scale": "Time scale: coloured up to the limit of {{limit}} min, grey to {{max}} min, white beyond"
   },
   "actions": {
     "label": "Scenario actions",
@@ -106,6 +116,7 @@
     "more_info": "More information",
     "computing": "Computing",
     "cancel": "Cancel",
+    "apply": "Apply",
     "delete": "Delete",
     "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"

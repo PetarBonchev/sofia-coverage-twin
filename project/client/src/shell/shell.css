@@ -106,3 +106,22 @@
 .choice-row { display: flex; gap: 20px; }
 .check { display: inline-flex; gap: 6px; align-items: center; }
 [data-testid^="crews-"] th:last-child, [data-testid^="crews-"] td:last-child { width: 200px; }
+
+/* top strip (core/view/layout rule 4) */
+.dropdown { position: relative; }
+.dropdown-button { display: inline-flex; gap: 6px; align-items: center; height: 36px; padding: 0 12px; }
+.dropdown-value { font-weight: 500; }
+.dropdown-list { position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; list-style: none; margin: 0; padding: 4px 0; z-index: 5; }
+.dropdown-list button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 8px 12px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--color-text); }
+.dropdown-list button:hover { background: var(--color-accent-light); }
+.dropdown-list li[aria-selected="true"] button { background: var(--color-accent-light); }
+.dropdown-list .check-mark { margin-left: auto; }
+.limit-box { position: relative; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; }
+.limit-button { cursor: pointer; padding: 0; white-space: nowrap; }
+.scale { display: flex; align-items: stretch; height: 8px; width: 180px; }
+.scale-step { flex: 1; }
+.scale-step.at-limit { box-shadow: inset -1.5px 0 0 var(--color-text); }
+.scale-max { font-size: 12px; color: var(--color-muted); }
+.limit-editor { position: absolute; top: calc(100% + 6px); right: 0; padding: 10px 12px; display: flex; gap: 8px; align-items: end; z-index: 5; }
+.limit-editor label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--color-muted); }
+.limit-editor input { width: 90px; }

@@ -26,6 +26,7 @@
    - Right: the limit and the time scale (core/view/time-scale) in one box.
    - Each item is its own box, with a gap between them.
    - Time and weather are not repeated here (they are in the left panel).
+   Readings (P5-05): the views are Streets, Areas and Population; routes can join later. Clicking the limit opens a minutes field, and a new limit is stored as the scenario's `limit_s` for the selected service, so it is an undoable change. The scale shows the 20 time-scale steps with a line at the limit and max at its end; each step's tooltip gives the minutes it reaches.
 5. **Map controls**: one box split by thin lines, at the right under the top strip: zoom in, zoom out, north, locate, full screen.
 6. **Bottom action bar on the map**
    - Separate buttons with a gap between them: station, crews, works, district, incident; then recommend (primary); then the scenario picker; then the button that hides the bar.

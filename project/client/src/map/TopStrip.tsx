@@ -1,0 +1,118 @@
+// Top strip on the map (core/view/layout rule 4): View and Service dropdowns on
+// the left; the limit with the time scale (core/view/time-scale) on the right.
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useScenario } from "../scenario/ScenarioContext";
+import { Glyph, type GlyphName } from "../style/glyphs";
+import { SERVICES, useMapView, VIEWS, type MapView, type Service } from "./MapViewContext";
+import { legend, limitsOf } from "./timeScale";
+
+const VIEW_GLYPH: Record<MapView, GlyphName> = { streets: "streets", areas: "areas", population: "people" };
+const SERVICE_GLYPH: Record<Service, GlyphName> = { ambulance: "ambulance", fire: "fire" };
+
+function useOutside(open: boolean, close: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) close(); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
+  }, [open, close]);
+  return ref;
+}
+
+export function Dropdown<T extends string>({ label, value, items, glyph, name, onChange, testId }: {
+  label: string; value: T; items: readonly T[]; glyph: (v: T) => GlyphName; name: (v: T) => string;
+  onChange: (v: T) => void; testId: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useOutside(open, () => setOpen(false));
+  return (
+    <div className="dropdown" ref={ref} data-testid={testId}>
+      <button type="button" className="btn box dropdown-button" aria-haspopup="listbox" aria-expanded={open}
+        aria-label={`${label}: ${name(value)}`} onClick={() => setOpen(!open)}>
+        <span className="muted">{label}</span> <span className="dropdown-value">{name(value)}</span> <Glyph name="chevronDown" />
+      </button>
+      {open && (
+        <ul role="listbox" aria-label={label} className="dropdown-list box">
+          {items.map((v) => (
+            <li key={v} role="option" aria-selected={v === value}>
+              <button type="button" onClick={() => { onChange(v); setOpen(false); }}>
+                <Glyph name={glyph(v)} /> <span>{name(v)}</span>
+                {v === value && <span className="check-mark" aria-hidden="true">✓</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const minutes = (s: number) => Math.round((s / 60) * 10) / 10;
+
+export function LimitBox() {
+  const { t } = useTranslation();
+  const { service } = useMapView();
+  const { scenario, edit } = useScenario();
+  const { limit, max } = limitsOf(scenario.parameters, service);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const ref = useOutside(editing, () => setEditing(false));
+  const steps = legend(limit, max);
+  const maxMin = minutes(max);
+
+  const apply = () => {
+    const v = Number(draft.replace(",", "."));
+    if (!Number.isFinite(v) || v <= 0 || v * 60 >= max) return;
+    const ls = { ...((scenario.parameters.limit_s ?? {}) as Record<string, number>), [service]: Math.round(v * 60) };
+    edit({ parameters: { ...scenario.parameters, limit_s: ls } });
+    setEditing(false);
+  };
+
+  return (
+    <div className="limit-box box" ref={ref} data-testid="limit-box">
+      <button type="button" className="btn-plain limit-button" aria-label={t("map.limit_edit")}
+        onClick={() => { setDraft(String(minutes(limit))); setEditing(!editing); }}>
+        <span className="muted">{t("map.limit")}</span> <strong>{t("map.minutes", { n: minutes(limit) })}</strong>
+      </button>
+      <div className="scale" role="img" aria-label={t("map.scale", { limit: minutes(limit), max: maxMin })}>
+        {steps.map((s, i) => (
+          <span key={i} className={`scale-step${i === 9 ? " at-limit" : ""}`} style={{ background: s.colour }}
+            title={t("map.up_to", { n: minutes(s.upTo) })} data-testid="scale-step" />
+        ))}
+      </div>
+      <span className="scale-max mono">{maxMin}</span>
+      {editing && (
+        <form className="limit-editor box" onSubmit={(e) => { e.preventDefault(); apply(); }}>
+          <label>
+            {t("map.limit_for", { service: t(`service.${service}`) })}
+            <input type="number" inputMode="decimal" min={0.5} max={maxMin - 0.5} step={0.5} value={draft} autoFocus
+              onChange={(e) => setDraft(e.target.value)} aria-label={t("map.limit_minutes")} />
+          </label>
+          <button type="submit" className="btn btn-primary">{t("ui.apply")}</button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+export function TopStrip() {
+  const { t } = useTranslation();
+  const v = useMapView();
+  return (
+    <div className="top-strip" data-testid="top-strip">
+      <div className="top-left" data-testid="top-strip-left">
+        <Dropdown testId="view-dropdown" label={t("map.view")} value={v.view} items={VIEWS} glyph={(x) => VIEW_GLYPH[x]}
+          name={(x) => t(`map.views.${x}`)} onChange={v.setView} />
+        <Dropdown testId="service-dropdown" label={t("map.service")} value={v.service} items={SERVICES}
+          glyph={(x) => SERVICE_GLYPH[x]} name={(x) => t(`service.${x}`)} onChange={v.setService} />
+      </div>
+      <div className="top-right" data-testid="top-strip-right">
+        <LimitBox />
+      </div>
+    </div>
+  );
+}
