@@ -7,4 +7,4 @@ status: blocked
 owner: codex
 updated: 2026-12-13
 ---
-Blocked: live Google Routes sample, recorded responses and measured errors need GOOGLE_ROUTES_API_KEY (Q1). The sampler, resumable collector, car comparison and report are implemented and tested offline.
+Live measurements and recorded responses await GOOGLE_ROUTES_API_KEY (Q1). The offline Sofia run found 297 routes and three disconnected trips. See research/validation.md.
