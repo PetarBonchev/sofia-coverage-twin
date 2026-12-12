@@ -4,6 +4,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { useTranslation } from "react-i18next";
 import { BaseMap } from "../map/BaseMap";
 import { MapContext } from "../map/MapContext";
+import { AreaLayer } from "../map/AreaLayer";
 import { StreetColours } from "../map/StreetColours";
 import { TopStrip } from "../map/TopStrip";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
@@ -31,6 +32,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
   return (
     <MapContext.Provider value={ctx}>
     <StreetColours />
+    <AreaLayer />
     <main className="map-area" aria-label={t("map.label")}>
       {version !== undefined ? <BaseMap dataVersion={version} /> : <div className="map-canvas" data-testid="map-canvas" />}
       {!fullScreen && <TopStrip />}

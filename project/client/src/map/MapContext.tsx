@@ -6,3 +6,9 @@ export const MapContext = createContext<{ map: MapLibreMap | null; setMap: (m: M
 });
 
 export const useMap = () => useContext(MapContext).map;
+
+/** Run `fn` now if the style is ready, else on the next `idle` ("load" fires only once). */
+export function whenReady(map: MapLibreMap, fn: () => void) {
+  if (map.isStyleLoaded()) fn();
+  else map.once("idle", fn);
+}

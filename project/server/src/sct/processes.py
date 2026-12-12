@@ -208,6 +208,16 @@ def _compare(inputs: dict, ctx: Context) -> dict:
                   **out})
 
 
+def _areas(inputs: dict, ctx: Context) -> dict:
+    """coverage/view rule 2: the time of every map cell, for both services."""
+    from sct import areas, compute
+
+    def work(state, s, crews):
+        r = compute.run(ctx.conn, state, s, ctx.report, crews)
+        return {"scenario": s.to_json(), **areas.grid(ctx.conn, state, r)}
+    return _cached_run("areas", inputs, ctx, work)
+
+
 def _recommend(inputs: dict, ctx: Context) -> dict:
     """recommend/logic: the optimal stations, their real spots and the explanation."""
     from sct import recommend as RC
@@ -336,6 +346,12 @@ REGISTRY: dict[str, Process] = {
         description="Every KPI for the city and each district under a scenario",
         inputs=_SCENARIO_IN,
         outputs={"kpis": {"title": "kpis", "schema": {"type": "object"}}},
+    ),
+    "areas": Process(
+        run=_areas,
+        description="The time of every map cell for both services (nearest street time + walking)",
+        inputs=_SCENARIO_IN,
+        outputs={"time_s": {"title": "time_s", "schema": {"type": "object"}}},
     ),
     "recommend": Process(
         run=_recommend,

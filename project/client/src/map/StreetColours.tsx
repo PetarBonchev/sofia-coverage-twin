@@ -5,7 +5,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { useRun } from "../run/RunContext";
 import type { StreetTimes } from "../run/runs";
 import { useScenario } from "../scenario/ScenarioContext";
-import { useMap } from "./MapContext";
+import { useMap, whenReady } from "./MapContext";
 import { useMapView } from "./MapViewContext";
 import { colourFor, limitsOf } from "./timeScale";
 
@@ -39,15 +39,13 @@ export function StreetColours() {
       painted.current = key;
       (window as unknown as { __sctPainted?: string }).__sctPainted = key;
     };
-    if (map.isStyleLoaded()) apply();
-    else map.once("load", apply);
+    whenReady(map, apply);
   }, [map, result, service, limit, max]);
 
   useEffect(() => {
     if (!map) return;
     const set = () => map.getLayer("streets") && map.setPaintProperty("streets", "line-opacity", computing && result ? COMPUTING_OPACITY : 1);
-    if (map.isStyleLoaded()) set();
-    else map.once("load", set);
+    whenReady(map, set);
   }, [map, computing, result]);
 
   return null;

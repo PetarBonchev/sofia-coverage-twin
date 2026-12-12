@@ -17,3 +17,23 @@ export const runsApi = {
 };
 
 export const coverageInputs = (s: ScenarioBody) => ({ scenario: s });
+
+/** Submit a job and follow it to its result (core/api/conventions rule 5). `stale()` stops listening. */
+export async function runJob<T>(api: typeof runsApi, process: string, inputs: Record<string, unknown>,
+  onStatus: (s: JobStatus) => void, stale: () => boolean, pollMs: number): Promise<T | null> {
+  let job = await api.submit(process, inputs);
+  while (job.status === "queued" || job.status === "running") {
+    if (stale()) return null;
+    onStatus(job);
+    await new Promise((r) => setTimeout(r, pollMs));
+    job = await api.status(job.job_id);
+  }
+  if (stale()) return null;
+  onStatus(job);
+  if (job.status === "failed") throw job.error ?? { code: "server", message_key: "error.server", params: {} };
+  return api.result<T>(job.job_id);
+}
+
+export type AreaGrid = { width: number; height: number; cell_m: number; corners: [number, number][];
+  encoding: "uint16-le-base64"; outside: number; not_reached: number; time_s: { ambulance: string; fire: string };
+  data_version: string };

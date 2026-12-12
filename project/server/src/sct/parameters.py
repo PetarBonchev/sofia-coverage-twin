@@ -76,6 +76,7 @@ _PARAMS: list[Parameter] = [
     Parameter("partial_works_factor", 0.6, "factor", "core/logic/travel-time/works"),
     # core/logic/travel-time/snapping (research §6)
     Parameter("max_walk", 750, "m", "core/logic/travel-time/snapping"),
+    Parameter("area_cell_m", 100, "m (starting value: a city block; about 0.6 MB per service for Sofia)", "coverage/view"),
     Parameter("walk_speed", 4.5, "km/h", "core/logic/travel-time/snapping"),
     # core/logic/routing
     Parameter("turnout_s", {"ambulance": 60, "fire": 80}, "s by service", "core/logic/routing"),
