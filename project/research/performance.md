@@ -1,0 +1,34 @@
+# Sofia performance, 13 December 2026
+
+Local Docker Desktop, PostGIS 16 under amd64 emulation, Chromium 1280×800.
+On a dedicated stack, stop the worker and run
+`docker compose exec -T api python - < server/scripts/profile_worker.py`.
+Run `npm run acceptance -- profile.spec` in client. Restore the worker afterwards.
+Use a fresh data version or an uncached hour for the cold run. The two
+nested run lines bracket process completion and job storage. Times below
+are single observations in seconds, including scheduling noise.
+
+## Before (4b2ece4)
+
+| Request | Queue | Graph load / district build | Routing | Job write | Result HTTP | Response to map ready |
+|---|---:|---:|---:|---:|---:|---:|
+| Streets | .243 | 1.270 | .062 | .226 | .151 | .115 |
+| Areas | .311 | warm | .066 | .014 | .050 | .328 |
+| Block quarter preview | 2.082 | .591 | none | .002 | .039 | .153 |
+| Streets after placement | 2.636 | .648 | .063 | .219 | .153 | concurrent |
+
+Map ready uses the client's paint signal and MapLibre loaded state as a proxy.
+Initial tile load and startup took 1.073 s. Zoom to 14 took .686 s.
+The complete flow took 18.5 s. KPI work took 2.253 s initially and 2.370 s
+after placement. Each repeated baseline spent .34 s deriving point times and
+station IDs, although these KPIs use only times. Snapping took .775 s for
+the areas grid and .910 s for people and buildings.
+
+The worker slept up to one second between jobs, then displayed zero through
+graph load. The areas job arrived before the preview and took 1.847 s.
+The same district at 23.34, 42.676 was built four times (.724, .591, .648,
+.566 s). P8-02 should prioritise the preview, coalesce requests and start
+progress at claim. P8-03 should reuse district graphs, point and grid snaps,
+and skip unused station assignments. Station-to-city tables would target
+only a small fraction of the delay and change whenever roads change.
+Warm repeat took 7.7 s. Across 36 tile requests the mean was 5.23 ms and maximum 8.31 ms.
