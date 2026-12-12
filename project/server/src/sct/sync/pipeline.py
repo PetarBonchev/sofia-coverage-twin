@@ -9,7 +9,8 @@ from zoneinfo import ZoneInfo
 
 import psycopg
 
-from sct.data import buildings, candidate_sites, districts, landuse, population, presets, quality, road_network, stations
+from sct.data import (buildings, candidate_sites, districts, landuse, population, presets, quality, road_network,
+                      stations, trees)
 from sct.db.versions import newest_version
 from sct.parameters import defaults
 from sct.settings import data_dir
@@ -55,6 +56,7 @@ def osm_version(conn: psycopg.Connection, on: date, source: str | Path = osm.GEO
         raise osm.SyncError(f"quality: {err}")
     candidate_sites.load(conn, v, p)
     landuse.load(conn, v)
+    trees.load(conn, v)
     presets.load(conn, v, p)
     return v
 

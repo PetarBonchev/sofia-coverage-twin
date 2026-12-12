@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MapContext } from "./MapContext";
-import { baseStyle, SOFIA } from "./style";
+import { baseStyle, pitchFor, SOFIA } from "./style";
 
 /** Absolute: MapLibre fetches tiles in a web worker, which cannot resolve "/tiles". */
 export const tilesBase = () => new URL("/tiles", window.location.href).href;
@@ -24,6 +24,12 @@ export function BaseMap({ dataVersion }: { dataVersion?: string | null }) {
       } catch {
         return;                                  // no WebGL
       }
+      // rule 2: past the 3D zoom the map tilts; back below it, it lies flat again
+      const m = map;
+      m.on("zoomend", () => {
+        const want = pitchFor(m.getZoom());
+        if ((want === 0) !== (m.getPitch() === 0)) m.easeTo({ pitch: want, duration: 600 });
+      });
       (window as unknown as { __sctMap?: unknown }).__sctMap = map;
       setMap(map);
     }).catch(() => {});                          // MapLibre cannot load here (tests)

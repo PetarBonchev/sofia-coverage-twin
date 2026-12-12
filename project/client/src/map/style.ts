@@ -16,6 +16,22 @@ export const MAP_COLOURS = {
   buildingEdge: "#968E82",
 } as const;
 
+// 3D view (rule 2). Starting values: tilt from street zoom 15 to 50°; 3 m per level;
+// 1.5 levels when a building has neither `height` nor `building:levels`
+// (as future-district/data uses for a missing floor count).
+export const VIEW_3D = { zoom: 15, pitch: 50 };
+export const LEVEL_HEIGHT_M = 3;
+export const DEFAULT_LEVELS = 1.5;
+
+export const COLOURS_3D = {
+  top: "#F6F2EA", sideLight: "#E2DCD1", sideDark: "#D4CDC1", edge: "#968E82",
+  trunk: "#786955", crown: "#96AA78", crownOutline: "#6E8058",
+} as const;
+
+/** Building height in metres: OSM `height`, else levels × level height. */
+export const buildingHeight = ["coalesce", ["get", "height_m"],
+  ["*", ["coalesce", ["get", "levels"], DEFAULT_LEVELS], LEVEL_HEIGHT_M]] as unknown as ExpressionSpecification;
+
 export const SOFIA = { center: [23.3219, 42.6977] as [number, number], zoom: 12 };
 
 // Road class → rank; widths grow with it (rule 1: main roads widest).
@@ -52,12 +68,14 @@ export function baseStyle(tilesBase: string, dataVersion?: string | null): Style
   const src = (name: string) => ({ type: "vector" as const, tiles: [tileUrl(tilesBase, name, dataVersion)], minzoom: 0, maxzoom: 22 });
   return {
     version: 8,
-    sources: { streets: { ...src("streets"), promoteId: "id" }, buildings: src("buildings"), parks: src("parks") },
+    sources: { streets: { ...src("streets"), promoteId: "id" }, buildings: src("buildings"), parks: src("parks"), trees: src("trees") },
+    // Flat tones by facing (rule 2): the top keeps its colour, the light only sets the side tones.
+    light: { anchor: "map", position: [1.5, 210, 40], intensity: 0.22, color: "#FFFFFF" },
     layers: [
       { id: "background", type: "background", paint: { "background-color": MAP_COLOURS.background } },
       { id: "parks", type: "fill", source: "parks", "source-layer": "parks", paint: { "fill-color": MAP_COLOURS.park } },
       {
-        id: "buildings", type: "fill", source: "buildings", "source-layer": "buildings", minzoom: 13,
+        id: "buildings", type: "fill", source: "buildings", "source-layer": "buildings", minzoom: 13, maxzoom: VIEW_3D.zoom,
         paint: { "fill-color": MAP_COLOURS.buildingFill, "fill-outline-color": MAP_COLOURS.buildingEdge },
       },
       {
@@ -74,6 +92,34 @@ export function baseStyle(tilesBase: string, dataVersion?: string | null): Style
           "line-width": width(),
         },
       },
+      {
+        id: "building-edges", type: "line", source: "buildings", "source-layer": "buildings", minzoom: VIEW_3D.zoom,
+        paint: { "line-color": COLOURS_3D.edge, "line-width": 0.6 },
+      },
+      {
+        id: "buildings-3d", type: "fill-extrusion", source: "buildings", "source-layer": "buildings", minzoom: VIEW_3D.zoom,
+        paint: {
+          "fill-extrusion-color": COLOURS_3D.top, "fill-extrusion-height": buildingHeight, "fill-extrusion-base": 0,
+          "fill-extrusion-opacity": 1, "fill-extrusion-vertical-gradient": false,
+        },
+      },
+      {
+        id: "tree-trunks", type: "fill-extrusion", source: "trees", "source-layer": "trees", minzoom: VIEW_3D.zoom,
+        filter: ["==", ["get", "part"], "trunk"],
+        paint: { "fill-extrusion-color": COLOURS_3D.trunk, "fill-extrusion-base": ["get", "base_m"],
+                 "fill-extrusion-height": ["get", "top_m"], "fill-extrusion-vertical-gradient": false },
+      },
+      {
+        id: "tree-crowns", type: "fill-extrusion", source: "trees", "source-layer": "trees", minzoom: VIEW_3D.zoom,
+        filter: ["==", ["get", "part"], "crown"],
+        paint: { "fill-extrusion-color": COLOURS_3D.crown, "fill-extrusion-base": ["get", "base_m"],
+                 "fill-extrusion-height": ["get", "top_m"], "fill-extrusion-vertical-gradient": false },
+      },
     ],
   };
+}
+
+/** The pitch the map should have at a zoom (rule 2): tilted past VIEW_3D.zoom, flat below. */
+export function pitchFor(zoom: number): number {
+  return zoom >= VIEW_3D.zoom ? VIEW_3D.pitch : 0;
 }

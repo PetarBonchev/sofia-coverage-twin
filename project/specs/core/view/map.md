@@ -25,6 +25,8 @@
    - Faces are flat tones, never shaded by a light: top `#F6F2EA`, sides `#E2DCD1` and `#D4CDC1` (by facing), edges `#968E82`.
    - Trees from OSM tree points: a short trunk `#786955` with a round crown `#96AA78`, outline `#6E8058`.
    - Streets keep their time colours and edges.
+   Starting values (P5-04): the map tilts to 50° from zoom 15 and lies flat again below it; a level is 3 m; a building with neither `height` nor levels gets 1.5 levels, as future-district/data uses for a missing floor count.
+   Readings (P5-04): MapLibre extrudes blocks with no vertical gradient, and a weak fixed light sets the two side tones by facing; the top keeps `#F6F2EA`. MapLibre draws edges only at ground level, as `#968E82` footprint lines. A tree is a trunk block (0–2.2 m, radius 0.35 m) with a crown block on it (2.2–6.5 m, radius 2.4 m); the crown outline is not drawn. Trees are OSM `natural=tree` points and are served only at zoom 14 and above.
 3. Stations and other placed things stay visible in both views.
 
 ## Examples
