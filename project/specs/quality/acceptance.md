@@ -31,6 +31,7 @@
    | A13 | Live: the 24-hour forecast line shows and an alert appears when it drops |
 
 3. A release is ready when all checks pass.
+4. Readings (P7-04): the checks are `client/acceptance/acceptance.spec.ts`, run with `npm run acceptance`. They need a stack on the real data: `SCT_API_URL` (the API, with a worker on the same database), `SCT_TILES_URL` (its tiles service) and `SCT_ACCEPTANCE_DB` (that database, for A13). A13 writes one row into `live_kpi`: the ambulance value 12 hours ahead, a week earlier and 20 points higher, so that the next live run must alert. A4 closes a main street near the centre (23.3418, 42.6874); A5 adds an ambulance station in the south-west (23.30, 42.66); A6 makes both crews of station a01 busy.
 
 ## Examples
 - A4 on Tsarigradsko shose: Mladost streets get slower; the compare table shows `reached_8` worse.
