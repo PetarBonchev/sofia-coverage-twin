@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ScenarioProvider, useScenario } from "../scenario/ScenarioContext";
+import { RunProvider } from "../run/RunContext";
 import { MapViewProvider, useMapView } from "./MapViewContext";
 import { TopStrip } from "./TopStrip";
 
@@ -15,7 +16,7 @@ function Probe() {
 }
 
 function setup() {
-  render(<ScenarioProvider api={api}><MapViewProvider><TopStrip /><Probe /></MapViewProvider></ScenarioProvider>);
+  render(<ScenarioProvider api={api}><RunProvider><MapViewProvider><TopStrip /><Probe /></MapViewProvider></RunProvider></ScenarioProvider>);
   return () => screen.getByTestId("probe").textContent;
 }
 

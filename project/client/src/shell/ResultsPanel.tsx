@@ -1,9 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { Glyph, GlyphButton } from "../style/glyphs";
 import { Rings } from "../style/Rings";
+import { useRun } from "../run/RunContext";
+import { ErrorLine } from "../ui/parts";
 
 export function ResultsPanel({ onExpand }: { onExpand: () => void }) {
   const { t } = useTranslation();
+  const r = useRun();
   return (
     <aside className="results" aria-labelledby="results-title" data-testid="results-panel">
       <header className="results-header">
@@ -16,7 +19,10 @@ export function ResultsPanel({ onExpand }: { onExpand: () => void }) {
       <div className="results-body">
         <div className="empty" data-testid="results-empty">
           <Rings size={64} count={4} />
-          <button type="button" className="btn btn-primary">{t("results.empty")}</button>
+          <button type="button" className="btn btn-primary" onClick={r.run} disabled={r.computing}>
+            {r.computing ? t("ui.computing") : t("results.empty")}
+          </button>
+          {r.error && <ErrorLine>{t(r.error.body.message_key, { ...r.error.body.params, defaultValue: t("error.server") })}</ErrorLine>}
         </div>
       </div>
       <footer className="results-footer">

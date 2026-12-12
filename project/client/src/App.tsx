@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useKeys } from "./ui/keys";
 import { ScenarioProvider, useScenario } from "./scenario/ScenarioContext";
+import { MapViewProvider } from "./map/MapViewContext";
+import { RunProvider } from "./run/RunContext";
 import { LeftPanel } from "./shell/LeftPanel";
 import { MapArea } from "./shell/MapArea";
 import { FullResults, ResultsPanel } from "./shell/ResultsPanel";
@@ -14,7 +16,11 @@ import "./shell/shell.css";
 export default function App() {
   return (
     <ScenarioProvider>
-      <Shell />
+      <RunProvider>
+        <MapViewProvider>
+          <Shell />
+        </MapViewProvider>
+      </RunProvider>
     </ScenarioProvider>
   );
 }

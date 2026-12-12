@@ -32,7 +32,7 @@ describe("base map style", () => {
   it("reads streets, buildings and parks from the tiles service", () => {
     expect(Object.keys(style.sources).sort()).toEqual(["buildings", "parks", "streets", "trees"]);
     expect((style.sources.streets as { tiles: string[] }).tiles).toEqual(["/tiles/streets/{z}/{x}/{y}"]);
-    expect((style.sources.streets as { promoteId?: string }).promoteId).toBe("id");  // coloured by street id later
+    expect((style.sources.streets as { promoteId?: string }).promoteId).toBeUndefined();  // the tile's feature id is the street id
     expect(tileUrl("/tiles/", "buildings", "2026-12-07")).toBe("/tiles/buildings/{z}/{x}/{y}?data_version=2026-12-07");
   });
 

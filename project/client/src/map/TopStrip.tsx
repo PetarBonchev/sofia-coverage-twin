@@ -2,6 +2,7 @@
 // the left; the limit with the time scale (core/view/time-scale) on the right.
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useRun } from "../run/RunContext";
 import { useScenario } from "../scenario/ScenarioContext";
 import { Glyph, type GlyphName } from "../style/glyphs";
 import { SERVICES, useMapView, VIEWS, type MapView, type Service } from "./MapViewContext";
@@ -102,6 +103,7 @@ export function LimitBox() {
 export function TopStrip() {
   const { t } = useTranslation();
   const v = useMapView();
+  const { computing, progress } = useRun();
   return (
     <div className="top-strip" data-testid="top-strip">
       <div className="top-left" data-testid="top-strip-left">
@@ -113,6 +115,10 @@ export function TopStrip() {
       <div className="top-right" data-testid="top-strip-right">
         <LimitBox />
       </div>
+      {computing && (   /* usability rule 2: a thin line grows along the bottom edge */
+        <div className="progress-line" role="progressbar" aria-label={t("ui.computing")} aria-valuemin={0} aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)} style={{ width: `${Math.max(2, progress * 100)}%` }} data-testid="progress-line" />
+      )}
     </div>
   );
 }

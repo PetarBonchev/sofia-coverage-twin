@@ -68,7 +68,8 @@ export function baseStyle(tilesBase: string, dataVersion?: string | null): Style
   const src = (name: string) => ({ type: "vector" as const, tiles: [tileUrl(tilesBase, name, dataVersion)], minzoom: 0, maxzoom: 22 });
   return {
     version: 8,
-    sources: { streets: { ...src("streets"), promoteId: "id" }, buildings: src("buildings"), parks: src("parks"), trees: src("trees") },
+    // street features carry the segment id as their feature id (ST_AsMVT), for colouring by id
+    sources: { streets: src("streets"), buildings: src("buildings"), parks: src("parks"), trees: src("trees") },
     // Flat tones by facing (rule 2): the top keeps its colour, the light only sets the side tones.
     light: { anchor: "map", position: [1.5, 210, 40], intensity: 0.22, color: "#FFFFFF" },
     layers: [

@@ -16,6 +16,7 @@
 1. **Streets view**: every street is coloured by its time.
 2. **Areas view**: every point of the map is coloured by its time, using the snapping rule (nearest street time + walking).
 3. Both views colour times with core/view/time-scale.
+   Readings (P6-01): the first run starts from the results panel ("Run a scenario"); after that every scenario change runs again. A run is a `coverage` job. Its street times colour the street tiles by segment id; switching the service or the limit recolours them without a new job. While a new result computes, the old colours fade to 35% opacity (usability rule 2).
 
 ## Examples
 - Limit 8 min: a street at 5 min is in colour, a street at 12 min is dark grey, a street at 39 min is almost white.
