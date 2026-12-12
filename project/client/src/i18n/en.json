@@ -121,6 +121,14 @@
     "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
   },
+  "population": {
+    "mode": "Show",
+    "present": "People present",
+    "residents": "Residents",
+    "per_point": "People per 100 m point",
+    "legend": "Population bands",
+    "range": "{{from}}–{{to}}"
+  },
   "weather": {
     "live": "Live weather",
     "clear": "Clear",

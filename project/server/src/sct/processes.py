@@ -218,6 +218,28 @@ def _areas(inputs: dict, ctx: Context) -> dict:
     return _cached_run("areas", inputs, ctx, work)
 
 
+def _population(inputs: dict, ctx: Context) -> dict:
+    """population/view: the heat map surface for the scenario's time, both modes, fixed band edges."""
+    import numpy as np
+    from sct import compute, population_view as PV
+    from sct.worker.state import cached
+    s = _scenario(inputs.get("scenario"))
+    state = _state().get(ctx.conn, ctx.data_version)
+    p = s.params()
+
+    def compute_edges():
+        pts = compute.kpi_base(ctx.conn, state)["points"]
+        r, day, inside, nx, ny, _ = PV.raster(ctx.conn, state, pts, float(p["area_cell_m"]))
+        sg = p["population_smooth_cells"]
+        return PV.edges(PV.smooth(r, nx, ny, sg), np.stack([PV.smooth(day[m], nx, ny, sg) for m in range(12)]), inside, p)
+
+    def edges_cache():          # rule 5: fixed per data version, computed once
+        return cached(ctx.conn, "population_bands", "edges", ctx.data_version, compute_edges)[0]
+
+    out = PV.view(ctx.conn, state, s, p, edges_cache=edges_cache)
+    return {"scenario": s.to_json(), "month": s.month, "hour": s.hour, "day_type": s.day_type, **out}
+
+
 def _recommend(inputs: dict, ctx: Context) -> dict:
     """recommend/logic: the optimal stations, their real spots and the explanation."""
     from sct import recommend as RC
@@ -352,6 +374,12 @@ REGISTRY: dict[str, Process] = {
         description="The time of every map cell for both services (nearest street time + walking)",
         inputs=_SCENARIO_IN,
         outputs={"time_s": {"title": "time_s", "schema": {"type": "object"}}},
+    ),
+    "population": Process(
+        run=_population,
+        description="Heat map of people present and residents for the scenario's time, with fixed band edges",
+        inputs=_SCENARIO_IN,
+        outputs={"people": {"title": "people", "schema": {"type": "object"}}},
     ),
     "recommend": Process(
         run=_recommend,

@@ -126,3 +126,11 @@
 .limit-editor label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--color-muted); }
 .limit-editor input { width: 90px; }
 .progress-line { position: absolute; left: 0; bottom: -6px; height: 2px; background: var(--color-accent); transition: width .3s; pointer-events: none; }
+
+/* population view (population/view rule 7): one row, the height of the strip */
+.population-box { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; }
+.pop-caption { font-size: 12px; white-space: nowrap; }
+.pop-scale { display: flex; flex-direction: column; gap: 2px; width: 230px; }
+.pop-legend { list-style: none; margin: 0; padding: 0; display: flex; height: 8px; }
+.pop-legend li { flex: 1; }
+.pop-edges { display: flex; justify-content: space-between; font-size: 9px; color: var(--color-muted); margin: 0 -6px; }

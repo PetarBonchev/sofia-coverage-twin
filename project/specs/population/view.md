@@ -19,6 +19,7 @@
    - The edges are fixed for each mode (people present, residents), computed once from all hours of the year, so a colour means the same number of people at every hour and the day/night movement shows.
 6. Band colours: the population scale in core/view/style, lightest for the fewest people.
 7. The legend lists each band with its range in people per 100 m point.
+   Readings (P6-02/P6-03): the points are summed on the 100 m map grid of coverage/view (`area_cell_m`) and smoothed with a Gaussian of `population_smooth_cells` (starting value 1 cell: enough to join the 100 m points into a surface without blurring districts together). A cell under `population_min` people (starting value 0.5: less than one person is "no people") is not coloured. "All hours of the year" weighs each hour the same: weekdays follow `hour_curve`, weekends are night all day. In this view a Show dropdown (people present, residents) takes the Service dropdown's place in the top strip, and the legend is one row of 10 swatches with their 11 edges.
 
 ## Out of scope
 - The colour values (core/view/style).

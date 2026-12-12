@@ -6,6 +6,7 @@ import { useRun } from "../run/RunContext";
 import { useScenario } from "../scenario/ScenarioContext";
 import { Glyph, type GlyphName } from "../style/glyphs";
 import { SERVICES, useMapView, VIEWS, type MapView, type Service } from "./MapViewContext";
+import { PopulationBox, usePopulation, type PopMode } from "./PopulationView";
 import { legend, limitsOf } from "./timeScale";
 
 const VIEW_GLYPH: Record<MapView, GlyphName> = { streets: "streets", areas: "areas", population: "people" };
@@ -100,6 +101,16 @@ export function LimitBox() {
   );
 }
 
+/** population/view rule 2: people present or residents; it takes the Service dropdown's place in this view. */
+function ShowDropdown() {
+  const { t } = useTranslation();
+  const { mode, setMode } = usePopulation();
+  return (
+    <Dropdown<PopMode> testId="show-dropdown" label={t("population.mode")} value={mode} items={["present", "residents"]}
+      glyph={(x) => (x === "present" ? "people" : "station")} name={(x) => t(`population.${x}`)} onChange={setMode} />
+  );
+}
+
 export function TopStrip() {
   const { t } = useTranslation();
   const v = useMapView();
@@ -109,11 +120,13 @@ export function TopStrip() {
       <div className="top-left" data-testid="top-strip-left">
         <Dropdown testId="view-dropdown" label={t("map.view")} value={v.view} items={VIEWS} glyph={(x) => VIEW_GLYPH[x]}
           name={(x) => t(`map.views.${x}`)} onChange={v.setView} />
-        <Dropdown testId="service-dropdown" label={t("map.service")} value={v.service} items={SERVICES}
-          glyph={(x) => SERVICE_GLYPH[x]} name={(x) => t(`service.${x}`)} onChange={v.setService} />
+        {v.view === "population" ? <ShowDropdown /> : (
+          <Dropdown testId="service-dropdown" label={t("map.service")} value={v.service} items={SERVICES}
+            glyph={(x) => SERVICE_GLYPH[x]} name={(x) => t(`service.${x}`)} onChange={v.setService} />
+        )}
       </div>
       <div className="top-right" data-testid="top-strip-right">
-        <LimitBox />
+        {v.view === "population" ? <PopulationBox /> : <LimitBox />}
       </div>
       {computing && (   /* usability rule 2: a thin line grows along the bottom edge */
         <div className="progress-line" role="progressbar" aria-label={t("ui.computing")} aria-valuemin={0} aria-valuemax={100}
