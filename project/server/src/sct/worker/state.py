@@ -20,6 +20,7 @@ class State:
     snapper: sn.Snapper
     stations: list[dict]          # base stations: id, service, lon, lat, crews_total
     presets: dict | None = None   # future-district presets, loaded when a scenario first needs them
+    kpi: dict | None = None       # population points, buildings and districts for KPIs (sct.compute.kpi_base)
 
     def presets_of(self, conn: psycopg.Connection) -> dict:
         if self.presets is None:

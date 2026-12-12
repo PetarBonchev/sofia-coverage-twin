@@ -35,6 +35,7 @@
 4. Services are never combined into one score.
 5. Time limits can be changed by the user; KPI names follow the limit in use.
 6. Percentages are rounded to 0.1, times to whole seconds, in the output only.
+   Output keys (P3-01): times are in seconds as `avg_time_s` and `p90_time_s`; each area also gives `people_present` and `residents`, and `headline` names the headline KPI of each service. A district with no people has no percentages or times (null).
 
 ## Baseline and targets
 7. **Baseline**: the KPIs of the current stations in the four reference scenarios (compare/logic rule 5). Every scenario's KPIs are shown with their difference from a baseline the user picks (default `now`).

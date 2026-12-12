@@ -81,3 +81,73 @@ def street_times_json(state: State, r: Run, svc: str) -> dict[str, int | None]:
     for sid, v in zip(g.seg_ids.tolist(), t.tolist()):
         out[str(sid)] = int(round(v)) if v <= cutoff else None
     return out
+
+
+# ---------------------------------------------------------------- KPIs (kpis/logic)
+def kpi_base(conn: psycopg.Connection, state: State) -> dict:
+    """Population points, buildings and districts of the data version, with
+    their snaps to the real network; kept on the state (one per data version)."""
+    if state.kpi is None:
+        from sct.data import population
+        pts = population.points(conn, state.data_version)
+        b = conn.execute("SELECT ST_X(geom), ST_Y(geom), coalesce(district, -1) FROM data.building "
+                         "WHERE data_version = %s ORDER BY id", (state.data_version,)).fetchall()
+        bld = {"lon": np.array([r[0] for r in b]), "lat": np.array([r[1] for r in b]),
+               "district": np.array([r[2] for r in b], dtype=int)}
+        districts = [r[0] for r in conn.execute(
+            "SELECT id FROM version_district WHERE data_version = %s ORDER BY id", (state.data_version,))]
+        state.kpi = {"points": pts, "buildings": bld, "districts": districts}
+    return state.kpi
+
+
+def _district_of(conn: psycopg.Connection, data_version: str, lon: list, lat: list) -> list[int]:
+    if not lon:
+        return []
+    rows = conn.execute(
+        "SELECT coalesce((SELECT d.id FROM version_district d WHERE d.data_version = %s "
+        "AND ST_Contains(d.geom, ST_SetSRID(ST_MakePoint(q.x, q.y), 4326)) LIMIT 1), -1) "
+        "FROM unnest(%s::float8[], %s::float8[]) WITH ORDINALITY AS q(x, y, n) ORDER BY q.n",
+        (data_version, lon, lat)).fetchall()
+    return [r[0] for r in rows]
+
+
+def kpis(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario, rounded: bool = True) -> dict:
+    """The KPIs of a run for the city and each district, rounded for output (rule 6).
+    Added population points and buildings (future-district/data) count like real ones."""
+    from sct.data import population
+    from sct.logic import kpis as K
+    p = r.params
+    base = kpi_base(conn, state)
+    pts, bld = base["points"], base["buildings"]
+    lon, lat, res, ratio, dist = pts["lon"], pts["lat"], pts["residents"], pts["day_ratio"], pts["district"]
+    blon, blat, bdist = bld["lon"], bld["lat"], bld["district"]
+    snapper = state.snapper
+    if r.additions is not None:
+        snapper = r.additions.snapper
+        ap, ab = r.additions.population, r.additions.buildings
+        if ap:
+            lon = np.concatenate([lon, [q["lon"] for q in ap]]); lat = np.concatenate([lat, [q["lat"] for q in ap]])
+            res = np.concatenate([res, [q["residents"] for q in ap]])
+            ratio = np.concatenate([ratio, np.array([q["day_ratio"] for q in ap], dtype=float)])
+            dist = np.concatenate([dist, _district_of(conn, state.data_version, [q["lon"] for q in ap],
+                                                      [q["lat"] for q in ap])])
+        if ab:
+            blon = np.concatenate([blon, [q["lon"] for q in ab]]); blat = np.concatenate([blat, [q["lat"] for q in ab]])
+            bdist = np.concatenate([bdist, _district_of(conn, state.data_version, [q["lon"] for q in ab],
+                                                        [q["lat"] for q in ab])])
+    if r.additions is None and "snaps" in base:
+        psnap, bsnap = base["snaps"]
+    else:
+        psnap = snapper.snap_many(lon, lat, p["max_walk"]) if len(lon) else []
+        bsnap = snapper.snap_many(blon, blat, p["max_walk"]) if len(blon) else []
+        if r.additions is None:
+            base["snaps"] = (psnap, bsnap)
+    present = population.people_present(res, ratio[:, s.month - 1] if len(ratio) else ratio, s.hour, s.day_type,
+                                        p["hour_curve"])
+    g = r.graph if r.graph is not None else state.graph
+    t = {svc: R.point_times(g, r.routing[svc], psnap, r.seg_time, p)[0] if len(psnap) else np.array([])
+         for svc in SERVICES}
+    tb = R.point_times(g, r.routing["fire"], bsnap, r.seg_time, p)[0] if len(bsnap) else np.array([])
+    k = K.by_area(t["ambulance"], t["fire"], np.asarray(present, float), np.asarray(res, float), dist, tb, bdist,
+                  p["limit_s"], p["cutoff"], base["districts"])
+    return K.rounded(k) if rounded else k
