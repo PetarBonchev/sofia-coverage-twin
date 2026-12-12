@@ -1,0 +1,73 @@
+{
+  "report": {
+    "title_scenario": "Coverage report",
+    "title_compare": "Comparison report",
+    "title_recommend": "Recommendation report",
+    "generated": "Generated {{time}}",
+    "data_version": "Data version {{version}}",
+    "scenario": "Scenario",
+    "scenario_a": "Scenario A",
+    "scenario_b": "Scenario B",
+    "no_changes": "Default settings, no changes.",
+    "map": "Map",
+    "no_map": "No map image was sent.",
+    "headline": "Headline KPIs",
+    "all_kpis": "All KPIs for the city",
+    "districts": "KPIs per district",
+    "recommendation": "Recommended stations",
+    "sources": "Data sources",
+    "quality": "Quality checks",
+    "kpi": "KPI",
+    "value": "Value",
+    "a": "A",
+    "b": "B",
+    "diff": "A − B",
+    "better": "better",
+    "worse": "worse",
+    "same": "same",
+    "station": "Station {{n}}",
+    "moves": "moves station {{id}}",
+    "gain": "gain {{gain}} pp",
+    "spot": "{{kind}}, {{distance}} m away: {{gain}} pp",
+    "no_spot": "No real spot within reach.",
+    "source": "Source",
+    "fetched_at": "Fetched",
+    "never": "never",
+    "check": "Check",
+    "result": "Result"
+  },
+  "field": {
+    "time": "Time: {{value}}",
+    "holiday": "Public holiday",
+    "weather": "Weather: {{value}}",
+    "works": "Street works: {{count}}",
+    "stations": "Station changes: {{count}}",
+    "additions": "Additions: {{count}}",
+    "incidents": "Incidents: {{count}}",
+    "parameters": "Changed parameters: {{names}}"
+  },
+  "weather": {
+    "live": "live", "clear": "clear", "rain": "rain", "heavy_rain": "heavy rain", "snow": "snow", "ice": "ice", "fog": "fog"
+  },
+  "service": {"ambulance": "Ambulance", "fire": "Fire"},
+  "kpi": {
+    "reached": "reached within {{min}} min (%)",
+    "buildings": "buildings within {{min}} min (%)",
+    "avg_time_s": "average time (s)",
+    "p90_time_s": "90% reached within (s)",
+    "white_spot_people": "people in white spots",
+    "people_present": "people present",
+    "residents": "residents"
+  },
+  "csv": {
+    "district": "district",
+    "city": "city",
+    "a": "A",
+    "b": "B",
+    "diff": "diff"
+  },
+  "spot_kind": {
+    "parking": "parking", "free_land": "free land", "building": "building", "station": "station", "hospital": "hospital",
+    "user": "own spot"
+  }
+}

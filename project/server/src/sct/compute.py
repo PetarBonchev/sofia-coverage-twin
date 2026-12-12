@@ -90,10 +90,11 @@ def kpi_base(conn: psycopg.Connection, state: State) -> dict:
     if state.kpi is None:
         from sct.data import population
         pts = population.points(conn, state.data_version)
-        b = conn.execute("SELECT ST_X(geom), ST_Y(geom), coalesce(district, -1) FROM data.building "
+        b = conn.execute("SELECT ST_X(geom), ST_Y(geom), coalesce(district, -1), id, building_type FROM data.building "
                          "WHERE data_version = %s ORDER BY id", (state.data_version,)).fetchall()
         bld = {"lon": np.array([r[0] for r in b]), "lat": np.array([r[1] for r in b]),
-               "district": np.array([r[2] for r in b], dtype=int)}
+               "district": np.array([r[2] for r in b], dtype=int), "id": [r[3] for r in b],
+               "building_type": [r[4] for r in b]}
         districts = [r[0] for r in conn.execute(
             "SELECT id FROM version_district WHERE data_version = %s ORDER BY id", (state.data_version,))]
         state.kpi = {"points": pts, "buildings": bld, "districts": districts}
@@ -122,10 +123,14 @@ def points(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario) -> dic
     ids = [str(i) for i in pts.get("id", range(len(pts["lon"])))]
     lon, lat, res, ratio, dist = pts["lon"], pts["lat"], pts["residents"], pts["day_ratio"], pts["district"]
     blon, blat, bdist = bld["lon"], bld["lat"], bld["district"]
+    bid = list(bld.get("id", [str(k) for k in range(len(blon))]))
+    btype = list(bld.get("building_type", [None] * len(blon)))
     snapper = state.snapper
     if r.additions is not None:
         snapper = r.additions.snapper
         ap, ab = r.additions.population, r.additions.buildings
+        bid += [f"add{k}" for k in range(len(ab))]
+        btype += [q["building_type"] for q in ab]
         if ap:
             ids = ids + [f"add{k}" for k in range(len(ap))]
             lon = np.concatenate([lon, [q["lon"] for q in ap]]); lat = np.concatenate([lat, [q["lat"] for q in ap]])
@@ -149,10 +154,14 @@ def points(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario) -> dic
     g = r.graph if r.graph is not None else state.graph
     t = {svc: R.point_times(g, r.routing[svc], psnap, r.seg_time, p)[0] if len(psnap) else np.array([])
          for svc in SERVICES}
-    tb = R.point_times(g, r.routing["fire"], bsnap, r.seg_time, p)[0] if len(bsnap) else np.array([])
+    bt = {svc: R.point_times(g, r.routing[svc], bsnap, r.seg_time, p)[0] if len(bsnap) else np.array([])
+          for svc in SERVICES}
+    tb = bt["fire"]
     return {"id": ids, "lon": np.asarray(lon, float), "lat": np.asarray(lat, float),
             "present": np.asarray(present, float), "residents": np.asarray(res, float), "district": np.asarray(dist),
             "time": t, "building_fire_time": tb, "building_district": np.asarray(bdist),
+            "building_time": bt, "building_id": bid, "building_type": btype,
+            "building_lon": np.asarray(blon, float), "building_lat": np.asarray(blat, float),
             "districts": base["districts"]}
 
 
