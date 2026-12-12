@@ -30,6 +30,7 @@
 4. After the ideal points are chosen, each one is replaced in turn by each of its real spots (the other stations stay), and the headline KPI is recalculated. Real spots are sorted by that KPI, best first.
 5. If an ideal point has no real spot within `spot_radius`, the output says so.
 6. The other service is not changed and not considered.
+   Readings (P3-03): the optimum is found exactly as an integer program (maximal covering: a point counts when a station reaches it within the headline limit, as in kpis/logic). `add` keeps what existing stations reach; `move` chooses which `k` stations with a free crew to take away and where to put them (a station whose crews are all busy reaches nothing, so moving it changes nothing); `redesign` places every station with a free crew. Moved stations are paired with the chosen points by the smallest total straight distance. The before and after KPIs come from running the changed scenario with the full model; the optimiser's own value is reported next to them.
 ### Explanation
 7. **Gain per station**: the stations are taken one at a time in the order that adds the most first; each shows the people it adds to the headline KPI and to `white_spot_people` given the ones before it.
 8. **Runner-ups**: the `runner_up_count` (parameter, default 3) best ideal points not chosen, each with the gain it would have instead of the weakest chosen one.
