@@ -37,8 +37,11 @@ describe("kpi formats", () => {
   });
   it("rule 6: percentages to 0.1, times as minutes and seconds", () => {
     expect(formatKpi("reached_8", 40.25)).toBe("40.3%");       // toFixed rounds the shown value
-    expect(formatKpi("avg_time_s", 1020)).toBe("17:00");
-    expect(formatKpi("p90_time_s", 61)).toBe("1:01");
+    expect(formatKpi("avg_time_s", 1020)).toBe("17:00 min");
+    expect(formatKpi("p90_time_s", 61)).toBe("1:01 min");
+    expect(formatKpi("reached_8", 71.44, "bg")).toBe("71,4 %");
+    expect(formatKpi("white_spot_people", 12500, "bg")).toBe("12 500");
+    expect(formatDiff("reached_8", 2.1, "bg")).toBe("+2,1 п.п.");
     expect(formatKpi("white_spot_people", 494803)).toBe("494,803");
     expect(formatKpi("reached_8", null)).toBe("–");
     expect(formatDiff("reached_8", 2.2)).toBe("+2.2 pp");
@@ -95,7 +98,7 @@ describe("results panel", () => {
     expect(head).toHaveTextContent("40.3%");
     expect(within(head).getByText("+2.2 pp")).toHaveClass("status-ok");
     const amb = screen.getByTestId("kpis-ambulance");
-    expect(amb).toHaveTextContent("Average time10:00−0:45");
+    expect(amb).toHaveTextContent("Average time10:00 min−0:45");
     expect(screen.getByText("People in white spots").closest("tr")).toHaveTextContent("120±0");
     const low = within(screen.getByTestId("lowest-districts")).getAllByRole("listitem").map((li) => li.textContent);
     expect(low).toEqual(["Lozenets5.0%", "Sredets10.0%", "District 620.0%", "District 430.0%", "District 255.0%"]);

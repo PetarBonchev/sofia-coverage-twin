@@ -1,5 +1,6 @@
 // kpis/logic on the client: names, formats and the lowest districts.
 import type { Service } from "../map/MapViewContext";
+import { diffPP, largeNumber, percent, timeDiff, timeTable, type Lang } from "../ui/format";
 
 export type ServiceKpis = Record<string, number | null>;
 export type AreaKpis = { ambulance: ServiceKpis; fire: ServiceKpis; white_spot_people: number | null;
@@ -26,27 +27,24 @@ export function kpiLabel(key: string): { key: string; params: Record<string, unk
 export const isPercent = (key: string) => /^(reached|buildings)_/.test(key);
 export const isTime = (key: string) => key.endsWith("_time_s");
 
-/** Rule 6: percentages to 0.1, times as m:ss, people as whole numbers. */
+const asLang = (lang: string): Lang => (lang === "bg" ? "bg" : "en");
+
+/** kpis/logic rule 6 in the usability rule 15 formats: `71.4%`, `7:40 min`, `12,500`. */
 export function formatKpi(key: string, v: number | null | undefined, lang = "en"): string {
   if (v === null || v === undefined) return "–";
-  if (isPercent(key)) return `${v.toFixed(1)}%`;
-  if (isTime(key)) return clock(v);
-  return Math.round(v).toLocaleString(lang === "bg" ? "bg-BG" : "en-GB");
+  if (isPercent(key)) return percent(v / 100, asLang(lang));
+  if (isTime(key)) return timeTable(v, asLang(lang));
+  return largeNumber(v, asLang(lang));
 }
 
-export function clock(s: number): string {
-  const t = Math.round(Math.abs(s));
-  return `${s < 0 ? "−" : ""}${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
-}
-
-/** A difference with its sign: +2.1 pp, −0:45, +1,200. */
+/** A difference with its sign: `+2.1 pp`, `−0:45`, `+1,200`; no difference is `±0`. */
 export function formatDiff(key: string, d: number | null | undefined, lang = "en"): string {
   if (d === null || d === undefined) return "";
-  const sign = d > 0 ? "+" : d < 0 ? "−" : "±";
-  const a = Math.abs(d);
-  if (isPercent(key)) return `${sign}${a.toFixed(1)} pp`;
-  if (isTime(key)) return `${sign}${clock(a)}`;
-  return `${sign}${Math.round(a).toLocaleString(lang === "bg" ? "bg-BG" : "en-GB")}`;
+  const l = asLang(lang);
+  if (d === 0) return isPercent(key) ? `±${l === "bg" ? "0,0 п.п." : "0.0 pp"}` : isTime(key) ? "±0:00" : "±0";
+  if (isPercent(key)) return diffPP(d / 100, l);
+  if (isTime(key)) return timeDiff(d);
+  return (d > 0 ? "+" : "") + largeNumber(d, l);
 }
 
 /** The KPI keys of a service in the spec's order, the headline first. */
