@@ -17,8 +17,8 @@ logging:
   level: WARNING
 metadata:
   identification:
-    title: Sofia coverage twin
-    description: Ambulance and fire coverage of Sofia
+    title: "Sofia coverage twin"
+    description: "Ambulance and fire coverage of Sofia"
     keywords: [coverage]
     keywords_type: theme
     terms_of_service: none
@@ -33,6 +33,118 @@ metadata:
     name: local
     url: http://localhost:8000
 resources:
+  streets:
+    type: collection
+    title: "Street segments (both directions)"
+    description: "Street segments (both directions) per data version (?data_version=, default the newest)"
+    keywords: [streets]
+    extents:
+      spatial:
+        bbox: [23.0, 42.4, 23.7, 42.9]
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+      - type: feature
+        name: sct.api.features.SctFeatures
+        data: streets
+        id_field: id
+  buildings:
+    type: collection
+    title: "Buildings"
+    description: "Buildings per data version (?data_version=, default the newest)"
+    keywords: [buildings]
+    extents:
+      spatial:
+        bbox: [23.0, 42.4, 23.7, 42.9]
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+      - type: feature
+        name: sct.api.features.SctFeatures
+        data: buildings
+        id_field: id
+  stations:
+    type: collection
+    title: "Fire and ambulance stations"
+    description: "Fire and ambulance stations per data version (?data_version=, default the newest)"
+    keywords: [stations]
+    extents:
+      spatial:
+        bbox: [23.0, 42.4, 23.7, 42.9]
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+      - type: feature
+        name: sct.api.features.SctFeatures
+        data: stations
+        id_field: id
+  population:
+    type: collection
+    title: "Population points"
+    description: "Population points per data version (?data_version=, default the newest)"
+    keywords: [population]
+    extents:
+      spatial:
+        bbox: [23.0, 42.4, 23.7, 42.9]
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+      - type: feature
+        name: sct.api.features.SctFeatures
+        data: population
+        id_field: id
+  districts:
+    type: collection
+    title: "Districts"
+    description: "Districts per data version (?data_version=, default the newest)"
+    keywords: [districts]
+    extents:
+      spatial:
+        bbox: [23.0, 42.4, 23.7, 42.9]
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+      - type: feature
+        name: sct.api.features.SctFeatures
+        data: districts
+        id_field: id
+  ideal_points:
+    type: collection
+    title: "Candidate sites: ideal points"
+    description: "Candidate sites: ideal points per data version (?data_version=, default the newest)"
+    keywords: [ideal_points]
+    extents:
+      spatial:
+        bbox: [23.0, 42.4, 23.7, 42.9]
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+      - type: feature
+        name: sct.api.features.SctFeatures
+        data: ideal_points
+        id_field: id
+  real_spots:
+    type: collection
+    title: "Candidate sites: real spots"
+    description: "Candidate sites: real spots per data version (?data_version=, default the newest)"
+    keywords: [real_spots]
+    extents:
+      spatial:
+        bbox: [23.0, 42.4, 23.7, 42.9]
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+      - type: feature
+        name: sct.api.features.SctFeatures
+        data: real_spots
+        id_field: id
+  presets:
+    type: collection
+    title: "Future-district presets"
+    description: "Future-district presets per data version (?data_version=, default the newest)"
+    keywords: [presets]
+    extents:
+      spatial:
+        bbox: [23.0, 42.4, 23.7, 42.9]
+        crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+    providers:
+      - type: feature
+        name: sct.api.features.SctFeatures
+        data: presets
+        id_field: id
   coverage:
     type: process
     processor:

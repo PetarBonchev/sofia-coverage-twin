@@ -39,6 +39,7 @@
 
 4. **Running**: Docker Compose with five services: `db`, `api`, `worker`, `sync`, `tiles`. The same setup runs on any machine; each copy runs on one machine for its user; hosting it for others is not part of the product.
 5. **Map data flow**: street and building shapes come from the tiles service. A computed result is sent as a compact list of times keyed by street id, and the client colours the tiles with it. Shapes are not sent again for each scenario.
+   Readings (P4-01): Martin serves the functions `streets` and `buildings` at `/{source}/{z}/{x}/{y}` (layer names the same; street features keep the segment id so the client can colour them by id); `?data_version=` picks a version, default the newest. The data collections (`streets`, `buildings`, `stations`, `population`, `districts`, `ideal_points`, `real_spots`, `presets`) are OGC API Features under `/api/v1/collections`, with the same `?data_version=` rule and `bbox`.
 6. **Worker memory**: the worker keeps the road graph of the current data version in memory and reloads it only when the data version changes.
 7. **Result cache**: a result is stored under a hash of the scenario and the data version; the same scenario on the same data returns the stored result without recalculating.
 8. **Secrets** (the Routes API key) live only in the server's `.env`, which git ignores; the repo has `.env.example` with names and no values.
