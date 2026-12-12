@@ -14,6 +14,7 @@
 1. **Standards**: served by pygeoapi.
    - Data is OGC API Features: streets, buildings, stations, population, districts, candidate sites.
    - Computations are OGC API Processes: routing, dispatch, KPIs, recommend, compare, export.
+   Readings (P4-03): the processes are `coverage` (routing), `dispatch`, `kpis` and `compare`. Each takes `scenario` or a saved `scenario_id`, plus `data_version`. `compare` takes `a` and `b`, each `{scenario_id}` or `{scenario, data_version}`; `b: "twin"` builds the unchanged twin. Its result repeats `data_version_a` and `data_version_b`, with `data_version` being A's. Dispatch times are whole seconds, like street times. KPI values keep the ids and percentages of kpis/logic (see Q8).
 2. **Paths and names**: everything is under `/api/v1/`. Paths are lower case; JSON fields are `snake_case`.
 3. **Units are in the field name**
    - Time in seconds: `time_s`. Distance in metres: `_m`. Area in square metres: `_m2`.

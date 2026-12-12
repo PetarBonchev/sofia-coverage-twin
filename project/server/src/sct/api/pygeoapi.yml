@@ -149,6 +149,18 @@ resources:
     type: process
     processor:
       name: sct.api.pga.CoverageProcessor
+  dispatch:
+    type: process
+    processor:
+      name: sct.api.pga.DispatchProcessor
+  kpis:
+    type: process
+    processor:
+      name: sct.api.pga.KpisProcessor
+  compare:
+    type: process
+    processor:
+      name: sct.api.pga.CompareProcessor
   sleep:
     type: process
     processor:

@@ -33,3 +33,16 @@ class SleepProcessor(BaseProcessor):
 class CoverageProcessor(SleepProcessor):
     def __init__(self, processor_def):
         BaseProcessor.__init__(self, processor_def, _metadata("coverage"))
+
+
+def _processor(process_id: str):
+    class P(SleepProcessor):
+        def __init__(self, processor_def):
+            BaseProcessor.__init__(self, processor_def, _metadata(process_id))
+    P.__name__ = P.__qualname__ = f"{process_id.capitalize()}Processor"
+    return P
+
+
+DispatchProcessor = _processor("dispatch")
+KpisProcessor = _processor("kpis")
+CompareProcessor = _processor("compare")
