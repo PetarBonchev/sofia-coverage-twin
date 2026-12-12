@@ -46,3 +46,17 @@ project/
 
 - Server: `docker compose exec api pytest`
 - Client: `npm test` and `npx playwright test` in `client/`
+
+## Travel-time validation
+
+Run these commands from `project/`. The plan uses imported Sofia residents and makes no network requests. Collection needs a server-side `GOOGLE_ROUTES_API_KEY` in the ignored `.env` and available request quota. Recreate the API container when changing its environment. Pick a future non-holiday weekday with `--date YYYY-MM-DD` if needed.
+
+```sh
+docker compose exec -T api python -m sct.validation plan
+docker compose exec -T api python -m sct.validation collect
+docker compose exec -T api python -m sct.validation report
+docker compose exec -T api python -m sct.validation calibrate
+docker compose exec -T api python -m sct.validation history
+```
+
+Re-running collection resumes the same sample. Supply a new date for expired pending trips. Each successful duration is saved immediately. The local limit is 330 attempts per database month including failures. Use `--version` to target a specific imported version. Reports include trip errors as fractions, unreachable counts, road and hour breakdowns, held-out scores and calibration history. See [validation rules](specs/validation/logic.md).

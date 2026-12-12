@@ -39,6 +39,10 @@
 ## Out of scope
 - Emergency-vehicle speeds: they cannot be checked against normal-car trips; overspeed and emergency bonus stay as researched.
 
-## Open questions
-- The split between fitting and check sets.
-- The fitting method.
+## Implementation choices
+
+- Starting split is 80 fitting and 20 check pairs, every fifth pair in seeded draw order held out. All three hours of each pair stay together to avoid leakage.
+- Use the selected Sofia workday for all departures. Score 17:30 with the 17:00 model hour. Attribute a trip to its starting road class. Count unreachable model trips separately and omit them from relative error statistics.
+- Starting search uses 18 joint proposals with decreasing step sizes, bounded to 70–130% of each research default. This limits cost and drift with only 240 fitting trips. One multiplier scales the entire congestion table. A run starts at the research defaults and competes against the last accepted settings for this sample and road version.
+- History includes rejected proposals at the run level. The accepted settings apply to subsequent validation reports. They can be used as scenario overrides. Published model defaults stay reproducible.
+- The collector uses [Google computeRoutes](https://developers.google.com/maps/documentation/routes/reference/rest/v2/TopLevel/computeRoutes) with traffic-aware driving. A local monthly ceiling of 330 attempts allows one 300-call batch and 10% retry headroom. It cannot track use of the same key elsewhere. Use a dedicated project quota within the available allowance.

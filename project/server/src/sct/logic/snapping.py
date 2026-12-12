@@ -48,13 +48,13 @@ class Snapper:
         pts = shapely.points(x, y)
         (pi, ti), dist = self.tree.query_nearest(pts, return_distance=True, all_matches=False)
         out: list[Snap | None] = [UNREACHABLE] * len(pts)
-        for p, t, d in zip(pi.tolist(), ti.tolist(), dist.tolist()):
-            if d > max_walk:
-                continue
-            seg = int(self.indexed[t])
-            line = self.lines[seg]
-            f = line.project(pts[p], normalized=True) if line.length > 0 else 0.0
-            out[p] = Snap(seg, float(f), float(d))
+        valid = dist <= max_walk
+        seg = self.indexed[ti[valid]]
+        lines = self.lines[seg]
+        fraction = shapely.line_locate_point(lines, pts[pi[valid]], normalized=True)
+        fraction[shapely.length(lines) == 0] = 0
+        for i, j, f, d in zip(pi[valid].tolist(), seg.tolist(), fraction.tolist(), dist[valid].tolist()):
+            out[i] = Snap(j, f, d)
         return out
 
     def snap(self, lon: float, lat: float, max_walk: float) -> Snap | None:
@@ -70,10 +70,10 @@ def arrival(g: Graph, s: Snap, node_time: np.ndarray, seg_time: np.ndarray, p: d
     """Rule 4 + 5: time to the snapped point plus the walk. Returns (time,
     node index the time came through); np.inf when neither end is reached."""
     a, b = int(g.seg_from[s.segment]), int(g.seg_to[s.segment])
-    best, via = node_time[a] + s.f * seg_time[s.segment], a
+    best, via = node_time[a] + _part(s.f, seg_time[s.segment]), a
     r = int(g.reverse[s.segment])
     if r >= 0:
-        t = node_time[b] + (1 - s.f) * seg_time[r]
+        t = node_time[b] + _part(1 - s.f, seg_time[r])
         if t < best:
             best, via = t, b
     return best + walk_s(s.walk_m, p), via
@@ -89,11 +89,13 @@ def arrivals(g: Graph, snaps: list[Snap | None], node_time: np.ndarray, seg_time
     seg = np.array([snaps[i].segment for i in ok])
     f = np.array([snaps[i].f for i in ok])
     walk = np.array([snaps[i].walk_m for i in ok]) / (p["walk_speed"] * 1000 / 3600)
-    t = node_time[g.seg_from[seg]] + f * seg_time[seg]
+    t = node_time[g.seg_from[seg]] + np.multiply(f, seg_time[seg], out=np.zeros_like(f), where=f > 0)
     rev = g.reverse[seg]
     has = rev >= 0
     back = np.full(len(ok), np.inf)
-    back[has] = node_time[g.seg_to[seg[has]]] + (1 - f[has]) * seg_time[rev[has]]
+    share = 1 - f[has]
+    back[has] = node_time[g.seg_to[seg[has]]] + np.multiply(
+        share, seg_time[rev[has]], out=np.zeros_like(share), where=share > 0)
     out[np.array(ok)] = np.minimum(t, back) + walk
     return out
 

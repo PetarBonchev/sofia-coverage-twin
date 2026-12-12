@@ -28,8 +28,7 @@ def base_speed(road_type: str, speed_limit_kmh: float | None, p: dict) -> float:
 
 # ---------------------------------------------------------------- intersections
 def node_delay(node_type: str, mode: str, p: dict) -> float:
-    """Rule 1: fixed delay per node type and vehicle mode. Values the spec
-    leaves open (`car` roundabout, crossing, intersection) are an error."""
+    """Rule 1: fixed delay per node type and vehicle mode."""
     v = p["node_delay_s"][mode][node_type]
     if v is None:
         raise ValueError(f"node delay for {mode}/{node_type} is not set")
