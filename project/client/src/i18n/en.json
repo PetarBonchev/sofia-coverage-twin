@@ -136,10 +136,20 @@
     "more_info": "More information",
     "computing": "Computing",
     "cancel": "Cancel",
+    "close": "Close",
     "apply": "Apply",
     "delete": "Delete",
     "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
+  },
+  "export": {
+    "title": "Export",
+    "content": { "scenario": "This scenario", "compare": "This comparison", "recommend": "This recommendation" },
+    "formats": { "pdf": "PDF report", "link": "Link", "csv": "CSV", "gpkg": "GeoPackage" },
+    "hints": { "pdf": "For presenting a decision", "link": "For sharing the scenario", "csv": "For working with the numbers", "gpkg": "For GIS tools" },
+    "copy": "Copy",
+    "copied": "Copied",
+    "invalid_link": "This link could not be opened. It may be incomplete."
   },
   "compare": {
     "title": "Compare",

@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { ApiError } from "../api/client";
 import { scenariosApi } from "../api/scenarios";
 import { useHistory } from "../ui/history";
+import { pinVersion } from "../api/pin";
 import { emptyScenario, fromSaved, type SavedScenario, type ScenarioBody } from "./model";
 
 type Ctx = {
@@ -14,6 +15,7 @@ type Ctx = {
   saving: boolean; error: ApiError | null;
   save: () => Promise<void>;
   open: (s: SavedScenario) => void;
+  load: (body: ScenarioBody) => void;
   newScenario: () => void;
 };
 
@@ -53,7 +55,17 @@ export function ScenarioProvider({ children, api = scenariosApi }: { children: R
     setError(null);
   }, [reset]);
 
+  // a scenario from a link (export/logic rule 4): shown as it is, not saved yet
+  const load = useCallback((body: ScenarioBody) => {
+    reset(fromSaved(body));
+    setName("");
+    setSaved(null);
+    setSavedBody(null);
+    setError(null);
+  }, [reset]);
+
   const newScenario = useCallback(() => {
+    pinVersion(null);
     reset(emptyScenario());
     setName("");
     setSaved(null);
@@ -64,8 +76,8 @@ export function ScenarioProvider({ children, api = scenariosApi }: { children: R
   const ctx = useMemo<Ctx>(() => ({
     scenario: value, edit, undo: h.undo, redo: h.redo, canUndo: h.canUndo, canRedo: h.canRedo,
     name, setName, saved, dirty: savedBody !== value || (saved?.name ?? "") !== name,
-    saving, error, save, open, newScenario,
-  }), [value, edit, h.undo, h.redo, h.canUndo, h.canRedo, name, saved, savedBody, saving, error, save, open, newScenario]);
+    saving, error, save, open, load, newScenario,
+  }), [value, edit, h.undo, h.redo, h.canUndo, h.canRedo, name, saved, savedBody, saving, error, save, open, load, newScenario]);
 
   return <ScenarioCtx.Provider value={ctx}>{children}</ScenarioCtx.Provider>;
 }

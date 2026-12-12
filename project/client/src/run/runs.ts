@@ -1,5 +1,6 @@
 // Coverage jobs (core/api/conventions rule 5): submit, follow status and progress, read the result.
 import { api } from "../api/client";
+import { withPinned } from "../api/pin";
 import type { ScenarioBody } from "../scenario/model";
 
 export type JobStatus = { job_id: string; status: "queued" | "running" | "done" | "failed"; progress: number;
@@ -11,7 +12,7 @@ export type CoverageResult = { data_version: string; street_time_s: { ambulance:
 
 export const runsApi = {
   submit: (process: string, inputs: Record<string, unknown>) =>
-    api<JobStatus>("POST", `/processes/${process}/execution`, { inputs }),
+    api<JobStatus>("POST", `/processes/${process}/execution`, { inputs: withPinned(inputs) }),
   status: (id: string) => api<JobStatus>("GET", `/jobs/${encodeURIComponent(id)}`),
   result: <T>(id: string) => api<T>("GET", `/jobs/${encodeURIComponent(id)}/results`),
 };

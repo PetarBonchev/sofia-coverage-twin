@@ -18,6 +18,8 @@ import { DistrictEditor, DistrictLayer, DistrictLegend } from "../map/DistrictLa
 import { useRecommend } from "../recommend/RecommendContext";
 import { RecommendForm, RecommendLayer } from "../recommend/RecommendViews";
 import { CompareLayer, CompareLegend } from "../compare/CompareViews";
+import { LinkOpener } from "../export/LinkOpener";
+import { onPinned, pinnedVersion } from "../api/pin";
 import { StreetColours } from "../map/StreetColours";
 import { TopStrip } from "../map/TopStrip";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
@@ -40,14 +42,19 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
   const stopAll = () => { st.setMode(null); wk.setPicking(false); inc.setMode(null); dis.setMode(null); rec.closeForm(); };
   const [map, setMap] = useState<MapLibreMap | null>(null);
   // Tiles always name their data version, so a cached tile of an older version is never shown.
-  const [version, setVersion] = useState<string | null | undefined>(undefined);
+  // A pinned version (an opened link) is used when it is still here; otherwise the newest.
+  const [versions, setVersions] = useState<string[] | null | undefined>(undefined);
+  const [pinned, setPinned] = useState<string | null>(pinnedVersion());
+  useEffect(() => onPinned(setPinned), []);
   useEffect(() => {
     let gone = false;
     api<{ versions: { id: string }[] }>("GET", "/data-sources")
-      .then((d) => !gone && setVersion(d.versions[0]?.id ?? null))
-      .catch(() => !gone && setVersion(null));
+      .then((d) => !gone && setVersions(d.versions.map((v) => v.id)))
+      .catch(() => !gone && setVersions(null));
     return () => { gone = true; };
   }, []);
+  const version = versions === undefined ? undefined
+    : versions === null ? null : pinned && versions.includes(pinned) ? pinned : versions[0] ?? null;
   const ctx = useMemo(() => ({ map, setMap }), [map]);
   const locate = () => navigator.geolocation?.getCurrentPosition(
     (p) => map?.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 15 }),
@@ -63,6 +70,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
     <DistrictLayer />
     <RecommendLayer />
     <CompareLayer />
+    <LinkOpener />
     <WorksLayer />
     <RoutesLayer />
     <IncidentLayer />

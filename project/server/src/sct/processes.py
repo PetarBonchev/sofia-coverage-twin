@@ -478,7 +478,10 @@ REGISTRY: dict[str, Process] = {
                 "map_png": {"title": "map_png", "schema": {"type": "string", "contentEncoding": "base64"},
                             "minOccurs": 0, "maxOccurs": 1},
                 "view": {"title": "view", "schema": {"type": "object"}, "minOccurs": 0, "maxOccurs": 1},
-                "app_url": {"title": "app_url", "schema": {"type": "string"}, "minOccurs": 0, "maxOccurs": 1}},
+                "app_url": {"title": "app_url", "schema": {"type": "string"}, "minOccurs": 0, "maxOccurs": 1},
+                "a": {"title": "a (content compare)", "schema": {"type": "object"}, "minOccurs": 0, "maxOccurs": 1},
+                "b": {"title": "b (content compare)", "schema": {"oneOf": [{"type": "object"}, {"const": "twin"}]},
+                      "minOccurs": 0, "maxOccurs": 1}},
         outputs={"file": {"title": "file", "schema": {"type": "string"}}},
     ),
     "compare": Process(

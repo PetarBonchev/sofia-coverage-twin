@@ -12,6 +12,7 @@ import { useRecommend } from "../recommend/RecommendContext";
 import { RecommendPanel } from "../recommend/RecommendViews";
 import { useCompare } from "../compare/CompareContext";
 import { ComparePanel } from "../compare/CompareViews";
+import { ExportMenu } from "../export/ExportMenu";
 
 const SERVICE_GLYPH = { ambulance: "ambulance", fire: "fire" } as const;
 
@@ -120,7 +121,7 @@ export function ResultsPanel({ onExpand, onCompare }: { onExpand: () => void; on
       <header className="results-header">
         <h2 id="results-title" className="results-title">{t("results.title")}</h2>
         <span>
-          <GlyphButton name="download" label={t("results.export")} />
+          <ExportMenu />
           <GlyphButton name="expand" label={t("results.expand")} onClick={onExpand} />
         </span>
       </header>
@@ -167,7 +168,7 @@ export function FullResults({ onClose }: { onClose: () => void }) {
       <header className="results-header">
         <h2 id="full-results-title" className="results-title">{t("results.title")}</h2>
         <span>
-          <GlyphButton name="download" label={t("results.export")} />
+          <ExportMenu />
           <GlyphButton name="close" label={t("results.close_full")} onClick={onClose} />
         </span>
       </header>

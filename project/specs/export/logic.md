@@ -15,6 +15,8 @@
 - **PDF report**, **link**, **CSV** or **GeoPackage**.
 
 ## Rules
+Reading (P6-12): the Export button of the results panel offers the four formats for what is on screen: the comparison while compare is on, else a shown recommendation, else the scenario. A file downloads as soon as its job is done; a link is shown with a Copy button.
+
 ### PDF report (for presenting a decision)
 1. Contains, in order:
    1. title and date of generation
@@ -32,6 +34,7 @@
 3. The link holds the scenario, the data version and the map view.
 4. Opening it shows the same scenario with the same data version and the same view.
    Reading (P3-05): `<app url>/?link=<token>`, the token being the zlib-compressed JSON `{v: 1, scenario, data_version, view}` in URL-safe base64. A data version that is gone is handled by data-sync/data rule 5.
+   Reading (P6-12): the client reads the token itself, loads the scenario as unsaved, restores the map view (centre, zoom, bearing, pitch, map view and service) and pins the data version: every job it starts then names that version, and the tiles use it while it is loaded, until a new scenario is started. The link leaves the address bar once read. An unreadable link is reported and the app starts as usual.
 
 ### CSV (for working with the numbers)
 5. One row for the city and one per district; one column per KPI.
