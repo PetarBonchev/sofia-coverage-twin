@@ -36,6 +36,7 @@
 8. **Runner-ups**: the `runner_up_count` (parameter, default 3) best ideal points not chosen, each with the gain it would have instead of the weakest chosen one.
 9. **All KPIs**: the result is compared with its unchanged twin (compare/logic), so every KPI shows before, after and difference, for the city and per district.
 10. **Text**: one sentence per station from translation keys filled with the numbers, e.g. "A station at Lyulin 7 adds 18,000 people within 8 min and removes 4,200 from white spots; the best real spot is a parking lot 400 m away." Target T1 (kpis/logic) is stated with the achieved cut.
+   Readings (P3-06): gains are in people (people present for ambulance, residents for fire), from the full model. The weakest chosen station (rule 8) is the one whose removal loses the fewest people; runner-ups are ranked with the optimiser's coverage. Rule 9 compares the recommended scenario with the scenario as given (the unchanged twin when the user made no other changes, so the user's own changes stay on both sides). The text is sent as `message_key` + `params` (core/api/conventions rule 6); `place` is the district the station is in; the summary states T1 with the achieved cut.
 
 ## Examples
 - `add`, ambulance, `k = 2` → two ideal points, e.g. "+18,000 people", with real spots "parking 400 m away: +16,500".

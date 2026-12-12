@@ -227,6 +227,8 @@ def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: in
         "optimiser_value": _r1(100.0 * sol.covered_weight / total) if total else None,
         "scenario_after": after_s.to_json(),
         "changes": changes,                 # one station change per entry of `stations`, in order
+        "_model": {"cover": cover, "existing": existing, "weight": np.asarray(weight, float), "free": free,
+                   "removed": sol.removed, "chosen": sol.chosen, "ideal": ideal, "mode": mode},
     }
 
 
@@ -313,3 +315,107 @@ def _pair(stations: list[int], chosen: list[int], mine, ideal) -> list[tuple[int
 
 def _r1(v):
     return None if v is None else float(np.floor(v * 10 + 0.5) / 10)
+
+
+# ---- rules 7-10: the explanation -------------------------------------------------------
+
+def _people(conn, state, s: S.Scenario, service: str, base_crews) -> tuple[float, float, dict]:
+    """(people reached within the headline limit, white_spot_people, KPIs) with the full model."""
+    r = compute.run(conn, state, s, base_crews=base_crews)
+    k = compute.kpis(conn, state, r, s, rounded=False)
+    share = k["city"][service][k["headline"][service]] or 0.0
+    total = k["city"]["people_present" if service == "ambulance" else "residents"]
+    return share * total / 100.0, k["city"]["white_spot_people"], k
+
+
+def explain(conn, state, s: S.Scenario, out: dict, base_crews: dict | None = None) -> dict:
+    """Rules 7-10 on a recommendation (after `recommend`, optionally `with_spots`)."""
+    from sct import compare as C
+    p = s.params()
+    svc = out["service"]
+    original = s.to_json()["stations"]
+    changes = out["changes"]
+    sc = lambda ch: S.parse({**s.to_json(), "stations": original + ch})
+    limit_min = p["limit_s"][svc] / 60
+
+    # rule 7: one at a time, the one that adds the most first
+    people0, white0, _ = _people(conn, state, s, svc, base_crews)
+    order, taken, gains = list(range(len(changes))), [], []
+    reached, white = people0, white0
+    while order:
+        best = None
+        for i in order:
+            pe, wh, _ = _people(conn, state, sc([changes[j] for j in taken] + [changes[i]]), svc, base_crews)
+            if best is None or pe > best[1] or (pe == best[1] and wh < best[2]):
+                best = (i, pe, wh)
+        i, pe, wh = best
+        gains.append({"station": i, "people": int(np.floor(pe - reached + 0.5)),
+                      "white_spot_removed": int(np.floor(white - wh + 0.5))})
+        reached, white = pe, wh
+        taken.append(i)
+        order.remove(i)
+    out["gain_order"] = gains
+
+    # rule 8: runner-ups instead of the weakest chosen one (the optimiser's coverage)
+    m = out.pop("_model", None)
+    out["runner_ups"] = []
+    if m is not None and m["chosen"]:
+        cover, existing, w = m["cover"], m["existing"], m["weight"]
+        chosen = m["chosen"]
+        alone = {j: solve_value(cover, existing, w, chosen, m["removed"], m["mode"], m["free"])
+                 - solve_value(cover, existing, w, [c for c in chosen if c != j], m["removed"], m["mode"], m["free"])
+                 for j in chosen}
+        weakest = min(chosen, key=lambda j: (alone[j], j))
+        rest = [c for c in chosen if c != weakest]
+        have = np.zeros(cover.shape[1], bool)
+        if rest:
+            have |= np.asarray(cover[rest].sum(axis=0)).ravel() > 0
+        if existing is not None and m["mode"] != "redesign":
+            keep = [i for i in range(existing.shape[0]) if i not in m["removed"] and m["free"][i]]
+            if keep:
+                have |= np.asarray(existing[keep].sum(axis=0)).ravel() > 0
+        add = np.asarray(cover[:, ~have] @ w[~have]).ravel()
+        add[chosen] = -1
+        top = [int(j) for j in np.lexsort((np.arange(len(add)), -add))[:p["runner_up_count"]] if add[j] >= 0]
+        ideal = m["ideal"]
+        out["runner_ups"] = [{"ideal_point": ideal[j][0], "location": [ideal[j][1], ideal[j][2]],
+                              "people": int(np.floor(add[j] + 0.5)),
+                              "instead_of": ideal[weakest][0], "instead_of_people": int(np.floor(alone[weakest] + 0.5))}
+                             for j in top]
+
+    # rule 9: every KPI before, after and difference (B = the scenario without the recommendation)
+    out["kpis"] = C.compare(conn, (state, sc(changes)), (state, s), base_crews)["kpis"]
+
+    # rule 10: one sentence per station, as translation keys with their numbers
+    names = {r[0]: r[1] for r in conn.execute(
+        "SELECT id, name_en FROM version_district WHERE data_version = %s", (state.data_version,))}
+    text = []
+    by_station = {g["station"]: g for g in gains}
+    for i, st in enumerate(out["stations"]):
+        g = by_station.get(i, {"people": 0, "white_spot_removed": 0})
+        place = _district_at(conn, state.data_version, st["location"])
+        params = {"place": names.get(place), "district_id": place, "people": g["people"], "minutes": f"{limit_min:g}",
+                  "white_spot_removed": g["white_spot_removed"], "service": svc}
+        spots = st.get("spots")
+        if spots:
+            params.update(spot_kind=spots[0]["kind"], spot_distance_m=spots[0]["distance_m"])
+            key = "recommend.text.station_spot"
+        elif spots is not None:
+            key = "recommend.text.station_no_spot"
+        else:
+            key = "recommend.text.station"
+        text.append({"message_key": key, "params": params})
+    cut = (white0 - white) / white0 if white0 else None
+    summary = {"message_key": "recommend.text.summary",
+               "params": {"stations": len(changes), "people": int(np.floor(reached - people0 + 0.5)),
+                          "white_spot_removed": int(np.floor(white0 - white + 0.5)),
+                          "white_spot_cut_share": None if cut is None else round(cut, 3),
+                          "t1_target_share": 0.2, "t1_met": None if cut is None else bool(cut >= 0.2 and len(changes) <= 2)}}
+    out["text"] = {"stations": text, "summary": summary}
+    return out
+
+
+def _district_at(conn, v: str, loc) -> int | None:
+    row = conn.execute("SELECT id FROM version_district WHERE data_version = %s AND "
+                       "ST_Contains(geom, ST_SetSRID(ST_MakePoint(%s, %s), 4326)) LIMIT 1", (v, *loc)).fetchone()
+    return row[0] if row else None

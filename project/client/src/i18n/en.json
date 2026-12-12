@@ -132,6 +132,14 @@
     "invalid_weather": "The weather is not valid. Pick one from the list.",
     "no_data_version": "No map data yet. Wait for the first sync, then save."
   },
+  "recommend": {
+    "text": {
+      "station": "A station in {{place}} adds {{people}} people within {{minutes}} min and removes {{white_spot_removed}} from white spots.",
+      "station_spot": "A station in {{place}} adds {{people}} people within {{minutes}} min and removes {{white_spot_removed}} from white spots; the best real spot is a {{spot_kind}} {{spot_distance_m}} m away.",
+      "station_no_spot": "A station in {{place}} adds {{people}} people within {{minutes}} min and removes {{white_spot_removed}} from white spots; there is no real spot within reach.",
+      "summary": "{{stations}} stations add {{people}} people and remove {{white_spot_removed}} from white spots. Target T1 (cut white spots by one fifth with at most 2 stations): achieved cut {{white_spot_cut_share}}."
+    }
+  },
   "notice": {
     "data_version_gone": "Data from {{wanted}} is no longer available; results use the data from {{used}} and may differ.",
     "gate_unconnected": "An entry road of addition {{addition}} has no street within reach and stays unconnected.",

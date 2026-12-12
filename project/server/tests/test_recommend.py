@@ -161,3 +161,77 @@ def test_rule5_no_spot_within_the_radius_is_reported(town):
     out = RC.with_spots(db, state, s, RC.recommend(db, state, s, "ambulance", "add", k=2))
     assert all(st["no_spot"] and st["spots"] == [] for st in out["stations"])
     assert out["after_spots"][out["headline"]] == out["after"][out["headline"]]       # the ideal points stay
+
+
+# ---- rules 7-10: the explanation (P3-06) -------------------------------------------------------
+
+def people_with(db, state, s, adds):
+    sc = S.parse({**s.to_json(), "stations": [{"action": "add", "service": "ambulance", "location": a, "crews": 1}
+                                              for a in adds]})
+    k = compute.kpis(db, state, compute.run(db, state, sc), sc, rounded=False)
+    return k["city"]["ambulance"][k["headline"]["ambulance"]] * k["city"]["people_present"] / 100, \
+        k["city"]["white_spot_people"]
+
+
+@pytest.fixture
+def explained(town):
+    db, state = town
+    s = S.parse({"weather": "clear", "time": "2026-12-14T08:00:00+02:00", "parameters": LIMIT})
+    out = RC.explain(db, state, s, RC.with_spots(db, state, s, RC.recommend(db, state, s, "ambulance", "add", k=2)))
+    return db, state, s, out
+
+
+def test_rule7_gain_per_station_most_first(explained):
+    db, state, s, out = explained
+    g = out["gain_order"]
+    assert len(g) == 2 and g[0]["people"] >= g[1]["people"]
+    p0, w0 = people_with(db, state, s, [])
+    p2, w2 = people_with(db, state, s, [st["location"] for st in out["stations"]])
+    assert sum(x["people"] for x in g) == pytest.approx(p2 - p0, abs=1)
+    assert sum(x["white_spot_removed"] for x in g) == pytest.approx(w0 - w2, abs=1)
+    first = out["stations"][g[0]["station"]]["location"]
+    assert g[0]["people"] == pytest.approx(people_with(db, state, s, [first])[0] - p0, abs=1)
+
+
+def test_rule8_runner_ups_instead_of_the_weakest(explained):
+    db, state, s, out = explained
+    ru = out["runner_ups"]
+    chosen = {st["ideal_point"] for st in out["stations"]}
+    assert 1 <= len(ru) <= 3 and not chosen & {r["ideal_point"] for r in ru}
+    assert [r["people"] for r in ru] == sorted([r["people"] for r in ru], reverse=True)
+    weak = next(st for st in out["stations"] if st["ideal_point"] == ru[0]["instead_of"])
+    other = [st["location"] for st in out["stations"] if st is not weak]
+    base = people_with(db, state, s, other)[0]
+    assert ru[0]["people"] == pytest.approx(people_with(db, state, s, other + [ru[0]["location"]])[0] - base, abs=1)
+    assert ru[0]["people"] <= ru[0]["instead_of_people"]              # the optimum is not beaten
+
+
+def test_rule9_all_kpis_before_after_and_difference(explained):
+    db, state, s, out = explained
+    head = out["headline"]
+    v = out["kpis"]["city"]["ambulance"][head]
+    assert v["a"] == out["after"][head] and v["b"] == out["before"][head] and v["better"] == "better"
+    assert set(out["kpis"]["districts"]) == set() or isinstance(out["kpis"]["districts"], dict)
+    assert "fire" in out["kpis"]["city"] and out["kpis"]["city"]["fire"]["reached_10"]["diff"] == 0    # rule 6
+
+
+def test_rule10_text_from_translation_keys(explained):
+    import json
+    from pathlib import Path
+    db, state, s, out = explained
+    en = json.loads((Path(__file__).parents[2] / "client" / "src" / "i18n" / "en.json").read_text(encoding="utf-8")) \
+        if (Path(__file__).parents[2] / "client").exists() else None
+    keys = [x["message_key"] for x in out["text"]["stations"]] + [out["text"]["summary"]["message_key"]]
+    assert len(out["text"]["stations"]) == 2 and all(k.startswith("recommend.text.") for k in keys)
+    p = out["text"]["stations"][0]["params"]
+    assert {"people", "minutes", "white_spot_removed", "place"} <= set(p) and p["minutes"] == "2.5"
+    sm = out["text"]["summary"]["params"]
+    assert {"white_spot_cut_share", "t1_target_share", "t1_met"} <= set(sm)
+    if en is not None:
+        for k in keys:
+            node = en
+            for part in k.split("."):
+                node = node[part]
+            assert isinstance(node, str)
+    assert "_model" not in out
+    json.dumps(out)                                                   # the result is plain JSON
