@@ -19,6 +19,13 @@ class State:
     graph: G.Graph
     snapper: sn.Snapper
     stations: list[dict]          # base stations: id, service, lon, lat, crews_total
+    presets: dict | None = None   # future-district presets, loaded when a scenario first needs them
+
+    def presets_of(self, conn: psycopg.Connection) -> dict:
+        if self.presets is None:
+            from sct.data import presets
+            self.presets = presets.of_version(conn, self.data_version)
+        return self.presets
 
 
 def load_state(conn: psycopg.Connection, data_version: str) -> State:

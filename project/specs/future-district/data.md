@@ -9,6 +9,10 @@
 ## Input
 - What the user adds: a preset, a single building, or a drawn road.
 - Placement: location, rotation.
+- In a scenario's `additions` list (scenarios/data), each item is one of:
+  - `{kind: "preset", type, location: [lon, lat], rotation}`: `location` is the centre of the copied square; `rotation` in degrees clockwise, default 0.
+  - `{kind: "building", location: [lon, lat], building_type, residents}`.
+  - `{kind: "road", road_type, line: [[lon, lat], …]}`: at least 2 points; the road is two-way.
 
 ## Output
 - Added road segments, nodes, buildings and population points, used by the scenario like real ones.
@@ -62,9 +66,23 @@
    | 11 | road_grid (L) | — | 0 (buildings dropped when copied) | — | drivable road density ≥ 15 km/km², taken from a type-1-like square |
    | 12 | park (M) | ≤ 100 | building footprint ≤ 5% of area | — | ≥ 70% `leisure=park` / green land use; roads only on edges |
 
+   Starting values and readings (P2-06):
+   - Squares are a grid aligned to multiples of the size in EPSG:32634; a square is scanned when its centre is inside Sofia Municipality.
+   - Missing levels for "other" types: 1.5, the middle of 1–2 (starting value).
+   - "Mostly house types" (`house_district`): house types ≥ 50% of the tagged floor area (starting value).
+   - Floor-area shares are taken over the tagged floor area; the square must have ≥ `tagged_floor_area_min` of its floor area tagged. Residential land use is not loaded, so the other choice is not used.
+   - Apartment buildings: `building` = `apartments` or `residential`.
+   - Urban centre / cluster: DEGURBA on a 1 km grid of the population points. Centre: 4-connected cells ≥ 1,500 inh/km² with ≥ 50,000 in all; cluster: 8-connected cells ≥ 300 inh/km² with ≥ 5,000 (starting values from the DEGURBA definition, research §8). A square takes the class of the 1 km cell its centre is in.
+   - `day_ratio` of a square: day people ÷ residents, with the year's mean ratio of each point.
+   - "Most buildings post-2000": more than half of the buildings that have a `start_date` start after 2000; passes when none has one.
+   - Gates for `new_complex` are counted as in rule 6.
+   - `single_block`: ≥ 1 access street = some street inside or on the edge of the square.
+   - `road_grid`: a square that meets the `block_district` criteria without geometry and has ≥ 15 km/km² of streets (each two-way street counted once); its buildings and population points are dropped.
+   - `park`: green = the parks, forests, wood, water and protected areas of candidate-sites/data; "roads only on edges" = streets inside the square, none deeper than `park_edge_band` = 50 m from its edge (starting value: one street width plus a pavement).
+   - Closest to the median: smallest sum of |residents − median| ÷ median and |buildings − median| ÷ median, over the matching squares.
 4. Each preset records its residents, number of buildings and area in m², shown to the user.
 5. Population points of a preset keep their residents and the `day_ratio` of their original location.
-6. Each preset has **gates**: points where its roads cross the edge of the copied area.
+6. Each preset has **gates**: points where its roads cross the edge of the copied area. A road crossing the edge is cut there and keeps the share of its length that is inside; a node exactly on the edge with a road leaving is itself a gate.
 
 ### Placing
 7. The user places a preset by location and rotation. Everything in it moves and rotates together.
@@ -72,12 +90,12 @@
 
 ### Connecting
 9. Each gate is joined to the nearest point on a road segment (real or added earlier in the scenario) within `gate_radius` (parameter, default 200 m) by a new two-way segment of type `residential`.
-10. That segment is split at that point; the new node has `node_type = intersection`.
-11. A gate with no road within `gate_radius` stays unconnected, and the user is told.
-12. If no gate is connected, the preset is unreachable, and the user is told.
+10. That segment is split at that point; the new node has `node_type = intersection`. Both directions of a two-way street are split at the same point. A point within 1 m of a segment's end uses the end node instead. Works on a split street apply to all its pieces.
+11. A gate with no road within `gate_radius` stays unconnected, and the user is told (notice `gate_unconnected`, with the addition and gate number).
+12. If no gate is connected, the preset is unreachable, and the user is told (notice `addition_unreachable`).
 
 ### Single buildings and roads
-13. A single building has a location, `building_type` and a number of residents typed by the user. It is snapped to streets like any building.
+13. A single building has a location, `building_type` and a number of residents typed by the user. It is snapped to streets like any building. Its residents get `day_ratio` 1.
 14. A drawn road has a road type; its ends connect like gates (rules 9–11).
 
 ## Examples
@@ -88,4 +106,4 @@
 - Removing real buildings or roads.
 
 ## Open questions
-- 
+- Q7: on the real Sofia data the criteria find only 6 of the 12 types (OSM levels and `building=yes`).

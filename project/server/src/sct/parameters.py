@@ -40,14 +40,14 @@ _PRESET_CRITERIA = {
     "block_district": {"size_m": 1000, "residents_per_km2": [10000, None], "residential_share_min": 0.70, "median_levels": [8, None], "apartment_buildings_min": 30},
     "block_quarter": {"size_m": 500, "residents_per_km2": [12000, None], "residential_share_min": 0.75, "median_levels": [8, None]},
     "new_complex": {"size_m": 500, "residents_per_km2": [4000, 12000], "residential_share_min": 0.75, "median_levels": [4, 8], "gates_max": 2, "built_after_year": 2000},
-    "house_district": {"size_m": 1000, "residents_per_km2": [1000, 4000], "residential_share_min": 0.80, "median_levels": [None, 3], "mostly_house_types": True},
+    "house_district": {"size_m": 1000, "residents_per_km2": [1000, 4000], "residential_share_min": 0.80, "median_levels": [None, 3], "house_share_min": 0.50},
     "house_street": {"size_m": 200, "residents_per_km2": [1000, 5000], "house_share_min": 0.80, "median_levels": [None, 3], "buildings": [5, 30]},
     "village_core": {"size_m": 500, "residents_per_km2": [300, 2000], "residential_share_min": 0.70, "median_levels": [None, 3], "outside_urban_centre": True},
     "business_park": {"size_m": 1000, "residents_per_km2": [None, 1000], "office_share_min": 0.60, "median_levels": [4, None], "day_ratio_min": 3},
     "industrial_zone": {"size_m": 500, "residents_per_km2": [None, 300], "industrial_share_min": 0.60, "median_levels": [None, 3]},
     "mixed_centre": {"size_m": 500, "residents_per_km2": [8000, None], "residential_share": [0.40, 0.80], "retail_office_share_min": 0.20, "median_levels": [4, None], "inside_urban_centre": True},
     "single_block": {"size_m": 200, "apartment_buildings": [1, 2], "median_levels": [8, None], "access_streets_min": 1},
-    "road_grid": {"size_m": 1000, "buildings": [0, 0], "road_density_km_per_km2_min": 15},
+    "road_grid": {"size_m": 1000, "like": "block_district", "drop_buildings": True, "road_density_km_per_km2_min": 15},
     "park": {"size_m": 500, "residents_per_km2": [None, 100], "footprint_share_max": 0.05, "green_share_min": 0.70, "roads_only_on_edges": True},
 }
 
@@ -127,6 +127,9 @@ _PARAMS: list[Parameter] = [
     Parameter("default_levels", {"house": 2, "apartments": 6, "other": [1, 2]}, "levels when building:levels is missing (other: range from the spec)", "future-district/data"),
     Parameter("tagged_floor_area_min", 0.5, "share of floor area with a specific building tag", "future-district/data"),
     Parameter("preset_criteria", _PRESET_CRITERIA, "per preset type", "future-district/data"),
+    # DEGURBA: urban centre / cluster cells on a 1 km grid (density inh/km², total of the connected cells)
+    Parameter("degurba", {"centre_density": 1500, "centre_total": 50000, "cluster_density": 300, "cluster_total": 5000}, "inh/km², inh", "future-district/data"),
+    Parameter("park_edge_band", 50, "m inside the square's edge where a park's roads may run", "future-district/data"),
     # validation/logic
     Parameter("validation_pairs", 100, "start-end pairs", "validation/logic"),
     Parameter("validation_pair_distance_m", [2000, 15000], "m straight line", "validation/logic"),

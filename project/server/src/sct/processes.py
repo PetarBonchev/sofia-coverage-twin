@@ -64,8 +64,11 @@ def _coverage(inputs: dict, ctx: Context) -> dict:
             r = compute.run(ctx.conn, state, s, ctx.report, crews)
         except S.ScenarioError as e:
             raise ProcessError(e.code, e.params)
-        return {"scenario": s.to_json(), "weather": r.conditions.weather,
-                "street_time_s": {svc: compute.street_times_json(state, r, svc) for svc in compute.SERVICES}}
+        out = {"scenario": s.to_json(), "weather": r.conditions.weather,
+               "street_time_s": {svc: compute.street_times_json(state, r, svc) for svc in compute.SERVICES}}
+        if r.notices:                     # future-district/data rules 11-12
+            out["notices"] = r.notices
+        return out
 
     key = s.key(ctx.data_version) + (":crews=" + json.dumps(crews, sort_keys=True) if crews else "")
     result, hit = cached(ctx.conn, "coverage", key, ctx.data_version, work)

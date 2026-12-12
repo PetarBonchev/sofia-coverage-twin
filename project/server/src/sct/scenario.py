@@ -6,13 +6,14 @@ is valid); `apply_stations` and `conditions` turn it into what routing needs.
 from __future__ import annotations
 
 import hashlib
+import math
 import json
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from sct.logic import travel_time as tt
-from sct.parameters import PARAMETERS, resolve
+from sct.parameters import PARAMETERS, ROAD_TYPES, resolve
 
 SOFIA = ZoneInfo("Europe/Sofia")
 SERVICES = ("ambulance", "fire")
@@ -184,8 +185,39 @@ def parse(body: dict | None, now: datetime | None = None) -> Scenario:
     additions = body.get("additions", []) or []
     if not isinstance(additions, list):
         raise ScenarioError("invalid_additions", {"field": "additions"})
+    additions = [_addition(a, f"additions[{i}]") for i, a in enumerate(additions)]
 
     return Scenario(t, bool(body.get("holiday", False)), weather, works, changes, additions, incidents, params)
+
+
+PRESET_TYPES = tuple(PARAMETERS["preset_criteria"].default)
+DRAWN_ROAD_TYPES = tuple(t for t in ROAD_TYPES if t != "other")
+
+
+def _addition(a, where: str) -> dict:
+    """future-district/data: a placed preset, a single building or a drawn road."""
+    if not isinstance(a, dict):
+        raise ScenarioError("invalid_addition", {"field": where})
+    kind = a.get("kind")
+    if kind == "preset":
+        if a.get("type") not in PRESET_TYPES:
+            raise ScenarioError("invalid_preset_type", {"field": where})
+        rot = a.get("rotation", 0)
+        if not isinstance(rot, (int, float)) or isinstance(rot, bool) or not math.isfinite(rot):
+            raise ScenarioError("invalid_number", {"field": where})
+        return {"kind": "preset", "type": a["type"], "location": list(_loc(a.get("location"), where)),
+                "rotation": float(rot) % 360}
+    if kind == "building":
+        if not isinstance(a.get("building_type"), str) or not a["building_type"]:
+            raise ScenarioError("invalid_addition", {"field": where})
+        return {"kind": "building", "location": list(_loc(a.get("location"), where)),
+                "building_type": a["building_type"], "residents": _int(a.get("residents", 0), where)}
+    if kind == "road":
+        line = a.get("line")
+        if a.get("road_type") not in DRAWN_ROAD_TYPES or not isinstance(line, list) or len(line) < 2:
+            raise ScenarioError("invalid_addition", {"field": where})
+        return {"kind": "road", "road_type": a["road_type"], "line": [list(_loc(q, where)) for q in line]}
+    raise ScenarioError("invalid_addition", {"field": where})
 
 
 # ---------------------------------------------------------------- applying
@@ -224,13 +256,16 @@ def apply_stations(base: list[dict], changes: list[StationChange]) -> list[Effec
     return list(out.values())
 
 
-def conditions(s: Scenario, weather: str, g, p: dict, mode: str = "emergency") -> tt.Conditions:
+def conditions(s: Scenario, weather: str, g, p: dict, mode: str = "emergency",
+               parts: dict[int, list[int]] | None = None) -> tt.Conditions:
     """Scenario → travel-time conditions on graph `g`. `weather` is the
-    resolved condition (live weather already looked up)."""
+    resolved condition (live weather already looked up). `parts`: segments
+    split by additions → all their pieces, which share the works."""
     idx = g.seg_index()
     works = []
     for w in s.works:
         if w.segment not in idx:
             raise ScenarioError("segment_not_found", {"id": w.segment})
-        works.append((idx[w.segment], w.state, w.direction))
+        for piece in (parts or {}).get(w.segment, [w.segment]):
+            works.append((idx[piece], w.state, w.direction))
     return tt.Conditions(s.day_type, s.hour, s.season(p), weather, tt.expand_works(g, works), mode)

@@ -133,7 +133,9 @@
     "no_data_version": "No map data yet. Wait for the first sync, then save."
   },
   "notice": {
-    "data_version_gone": "Data from {{wanted}} is no longer available; results use the data from {{used}} and may differ."
+    "data_version_gone": "Data from {{wanted}} is no longer available; results use the data from {{used}} and may differ.",
+    "gate_unconnected": "An entry road of addition {{addition}} has no street within reach and stays unconnected.",
+    "addition_unreachable": "Addition {{addition}} is not connected to any street, so it cannot be reached."
   },
   "sources": {
     "source": "Source",
