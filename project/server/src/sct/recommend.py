@@ -226,7 +226,63 @@ def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: in
                   "white_spot_people": after_k["city"]["white_spot_people"]},
         "optimiser_value": _r1(100.0 * sol.covered_weight / total) if total else None,
         "scenario_after": after_s.to_json(),
+        "changes": changes,                 # one station change per entry of `stations`, in order
     }
+
+
+# ---- rules 4-5: real spots near each chosen ideal point -----------------------------
+
+def _headline(conn, state, s: S.Scenario, service: str, base_crews) -> tuple[float | None, float]:
+    r = compute.run(conn, state, s, base_crews=base_crews)
+    k = compute.kpis(conn, state, r, s, rounded=False)
+    return k["city"][service][k["headline"][service]], k["city"]["white_spot_people"]
+
+
+def with_spots(conn, state, s: S.Scenario, out: dict, base_crews: dict | None = None) -> dict:
+    """Rule 4: each ideal point is replaced in turn by each of its nearest real
+    spots (the other stations stay) and the headline KPI is recalculated; the
+    spots are sorted best first. Rule 5: a point with no spot says so. Gains
+    are the KPI with that station minus the KPI without it."""
+    from pyproj import Transformer
+    from sct.data import candidate_sites
+    p = s.params()
+    svc = out["service"]
+    spots = candidate_sites.spots_for(conn, state.data_version, svc,
+                                      {"ambulance": p["min_area_ambulance"], "fire": p["min_area_fire"]})
+    tf = Transformer.from_crs("EPSG:4326", "EPSG:32634", always_xy=True)
+    sx, sy = tf.transform([q["location"][0] for q in spots], [q["location"][1] for q in spots]) if spots else ([], [])
+    sx, sy = np.asarray(sx), np.asarray(sy)
+    original = s.to_json()["stations"]
+    changes = out["changes"]
+
+    def scenario(ch):
+        return S.parse({**s.to_json(), "stations": original + ch})
+
+    best_changes = []
+    for i, st in enumerate(out["stations"]):
+        others = changes[:i] + changes[i + 1:]
+        h_all, _ = _headline(conn, state, scenario(changes), svc, base_crews)
+        h_without, _ = _headline(conn, state, scenario(others), svc, base_crews)
+        st["gain"] = _r1(h_all - h_without)
+        x, y = tf.transform(*st["location"])
+        d = np.hypot(sx - x, sy - y) if len(spots) else np.array([])
+        near = [int(j) for j in np.argsort(d, kind="stable") if d[j] <= p["spot_radius"]][:p["spot_count"]]
+        ranked = []
+        for j in near:
+            ch = dict(changes[i], location=list(spots[j]["location"]))
+            h, _ = _headline(conn, state, scenario(changes[:i] + [ch] + changes[i + 1:]), svc, base_crews)
+            ranked.append({"id": spots[j]["id"], "kind": spots[j]["kind"], "location": spots[j]["location"],
+                           "distance_m": int(np.floor(d[j] + 0.5)), "gain": _r1(h - h_without), "_h": h})
+        ranked.sort(key=lambda q: (-q["_h"], q["distance_m"], q["id"]))
+        best_changes.append(dict(changes[i], location=list(ranked[0]["location"])) if ranked else changes[i])
+        for q in ranked:
+            del q["_h"]
+        st["spots"] = ranked
+        st["no_spot"] = not ranked                                  # rule 5
+    h, white = _headline(conn, state, scenario(best_changes), svc, base_crews)
+    out["after_spots"] = {out["headline"]: _r1(h), "white_spot_people": int(np.floor(white + 0.5))}
+    out["scenario_after_spots"] = scenario(best_changes).to_json()
+    return out
 
 
 def solve_value(cover, existing, weight, chosen, removed, mode, free) -> float:

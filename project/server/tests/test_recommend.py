@@ -119,3 +119,45 @@ def test_move_mode_moves_the_station(town):
         k = compute.kpis(db, state, compute.run(db, state, sc), sc, rounded=False)
         return k["city"]["ambulance"][k["headline"]["ambulance"]]
     assert moved(out["stations"][0]["location"]) == pytest.approx(max(moved(loc) for loc in ideal))
+
+
+# ---- rules 4-5: real spots (P3-04) ------------------------------------------------------
+
+def add_spot(db, v, sid, x, y, kind="parking", area=5000.0):
+    f = db.execute("SELECT fetch_id FROM data.road_node WHERE data_version = %s LIMIT 1", (v,)).fetchone()[0]
+    db.execute("INSERT INTO data.real_spot (data_version, id, kind, area_m2, geom, fetch_id) "
+               "VALUES (%s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s)", (v, sid, kind, area, *lonlat(x, y), f))
+    db.commit()
+
+
+def test_rule4_spots_replace_the_ideal_point_in_turn_and_are_sorted(town):
+    from test_future_district import TO_METRIC
+    db, state = town
+    s = S.parse({"weather": "clear", "time": "2026-12-14T08:00:00+02:00", "parameters": LIMIT})
+    out = RC.recommend(db, state, s, "ambulance", "add", k=1)
+    x, y = TO_METRIC.transform(*out["stations"][0]["location"])
+    v = state.data_version
+    add_spot(db, v, "far", x + 1500, y)                         # outside spot_radius
+    add_spot(db, v, "small", x + 50, y, area=10)                # too small for a station
+    for name, dx in (("a", 100), ("b", 300), ("c", 600), ("d", 900)):
+        add_spot(db, v, name, x + dx, y)
+    out = RC.with_spots(db, state, s, out)
+    sp = out["stations"][0]["spots"]
+    assert [q["id"] for q in sp] != [] and {q["id"] for q in sp} == {"a", "b", "c"}     # the 3 nearest usable ones
+    assert [q["distance_m"] for q in sorted(sp, key=lambda q: q["distance_m"])] == [100, 300, 600]
+    gains = [q["gain"] for q in sp]
+    assert gains == sorted(gains, reverse=True)                  # best first
+    # a spot's gain: the headline with the station there, minus without it (the full model)
+    without = headline_with(db, state, s, [])
+    there = headline_with(db, state, s, [sp[0]["location"]])
+    assert sp[0]["gain"] == pytest.approx(round(there - without, 1), abs=0.051)
+    assert out["stations"][0]["no_spot"] is False
+    assert out["after_spots"][out["headline"]] == pytest.approx(round(there, 1), abs=0.051)
+
+
+def test_rule5_no_spot_within_the_radius_is_reported(town):
+    db, state = town
+    s = S.parse({"weather": "clear", "time": "2026-12-14T08:00:00+02:00", "parameters": LIMIT})
+    out = RC.with_spots(db, state, s, RC.recommend(db, state, s, "ambulance", "add", k=2))
+    assert all(st["no_spot"] and st["spots"] == [] for st in out["stations"])
+    assert out["after_spots"][out["headline"]] == out["after"][out["headline"]]       # the ideal points stay
