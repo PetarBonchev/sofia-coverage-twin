@@ -20,6 +20,8 @@ GREEN = {"leisure": {"park", "garden", "playground"},
 
 
 def kind_of(tags) -> str | None:
+    if tags.get("natural") == "water" or tags.get("waterway") == "riverbank":
+        return "water"
     if tags.get("landuse") == "residential":
         return "residential"
     if any(tags.get(k) in v for k, v in GREEN.items()):
@@ -31,7 +33,7 @@ def read(path: Path) -> list[tuple[str, str, str]]:
     """(osm id, kind, WKT) of every residential and green area."""
     factory = osmium.geom.WKBFactory()
     out = []
-    pairs = [("landuse", "residential")] + [(k, v) for k, vs in GREEN.items() for v in sorted(vs)]
+    pairs = [("landuse", "residential"), ("natural", "water"), ("waterway", "riverbank")] + [(k, v) for k, vs in GREEN.items() for v in sorted(vs)]
     fp = osmium.FileProcessor(str(path)).with_areas().with_filter(osmium.filter.TagFilter(*pairs))
     for o in fp:
         if not o.is_area():

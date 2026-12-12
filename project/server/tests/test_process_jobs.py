@@ -166,3 +166,17 @@ def test_latest_edit_only_cancels_unshared_work(town):
     assert submit("a", 1, "snow") == b
     assert jobs.claim(db)["id"] == b
     assert jobs.claim(db) is None
+
+
+def test_inspect_location_and_station(town):
+    client, db, v, _ = town
+    station = processes.STATE.get(db, v).stations[0]
+    st, r = run(client, db, "inspect", {"scenario": {"weather": "clear"},
+                 "location": [station["lon"], station["lat"]], "station": station["id"]})
+    assert st["status"] == "done"
+    body = r.json()
+    assert set(body["time_s"]) == {"ambulance", "fire"}
+    assert body["nodes"] > 0 and body["free"] == station["crews_total"]
+    assert body["night"] >= 0 and body["day"] >= 0
+    st, _ = run(client, db, "inspect", {"location": [400, 0]})
+    assert st["error"]["code"] == "invalid_location"

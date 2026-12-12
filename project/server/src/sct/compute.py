@@ -11,7 +11,7 @@ from sct.station_settings import with_base_crews
 from sct import scenario as S
 from sct.data import weather
 from sct.logic import dispatch as D
-from sct.logic import routing as R
+from sct.logic import routing as R, snapping as sn
 from sct.logic import travel_time as tt
 from sct.worker.state import State
 
@@ -40,8 +40,7 @@ def run(conn: psycopg.Connection, state: State, s: S.Scenario, report=lambda x: 
     p = s.params()
     g, snapper, added = state.graph, state.snapper, None
     if s.additions:                           # future-district/data: used like the real network
-        from sct.logic import additions as A
-        added = A.apply(g, s.additions, state.presets_of(conn), p)
+        added = state.district(conn, s.additions, p)
         g, snapper = added.graph, added.snapper
     cond = S.conditions(s, resolve_weather(conn, s, p), g, p, parts=added.parts if added else None)
     seg_time = tt.segment_times(g, cond, p)
@@ -142,20 +141,21 @@ def points(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario) -> dic
             blon = np.concatenate([blon, [q["lon"] for q in ab]]); blat = np.concatenate([blat, [q["lat"] for q in ab]])
             bdist = np.concatenate([bdist, _district_of(conn, state.data_version, [q["lon"] for q in ab],
                                                         [q["lat"] for q in ab])])
-    if r.additions is None and "snaps" in base:
+    if r.additions is None and base.get("snap_radius") == p["max_walk"]:
         psnap, bsnap = base["snaps"]
     else:
         psnap = snapper.snap_many(lon, lat, p["max_walk"]) if len(lon) else []
         bsnap = snapper.snap_many(blon, blat, p["max_walk"]) if len(blon) else []
         if r.additions is None:
             base["snaps"] = (psnap, bsnap)
+            base["snap_radius"] = p["max_walk"]
     present = population.people_present(res, ratio[:, s.month - 1] if len(ratio) else ratio, s.hour, s.day_type,
                                         p["hour_curve"])
     g = r.graph if r.graph is not None else state.graph
-    t = {svc: R.point_times(g, r.routing[svc], psnap, r.seg_time, p)[0] if len(psnap) else np.array([])
-         for svc in SERVICES}
-    bt = {svc: R.point_times(g, r.routing[svc], bsnap, r.seg_time, p)[0] if len(bsnap) else np.array([])
-          for svc in SERVICES}
+    people_times = sn.prepare_arrivals(g, psnap, r.seg_time, p)
+    building_times = sn.prepare_arrivals(g, bsnap, r.seg_time, p)
+    t = {svc: people_times(r.routing[svc].node_time) for svc in SERVICES}
+    bt = {svc: building_times(r.routing[svc].node_time) for svc in SERVICES}
     tb = bt["fire"]
     return {"id": ids, "lon": np.asarray(lon, float), "lat": np.asarray(lat, float),
             "present": np.asarray(present, float), "residents": np.asarray(res, float), "district": np.asarray(dist),

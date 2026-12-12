@@ -39,7 +39,7 @@ def submit(conn: psycopg.Connection, process_id: str, inputs: dict,
         if data_version is None:
             raise ApiError(409, "no_data_version")
     interactive = process_id in {"coverage", "areas", "population", "dispatch", "additions",
-                                 "kpis", "compare", "recommend"}
+                                 "kpis", "compare", "recommend", "inspect"}
     viewer = viewer if interactive else None
     if viewer is not None and (not isinstance(viewer, str) or not 1 <= len(viewer) <= 128
                                or not isinstance(revision, int) or not 0 <= revision < 2**63):

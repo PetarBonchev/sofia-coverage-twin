@@ -82,22 +82,27 @@ def arrival(g: Graph, s: Snap, node_time: np.ndarray, seg_time: np.ndarray, p: d
 def arrivals(g: Graph, snaps: list[Snap | None], node_time: np.ndarray, seg_time: np.ndarray,
              p: dict) -> np.ndarray:
     """Rule 4 + 5 for many snapped points; np.inf for unreachable ones."""
-    out = np.full(len(snaps), np.inf)
-    ok = [i for i, s in enumerate(snaps) if s is not None]
-    if not ok:
-        return out
-    seg = np.array([snaps[i].segment for i in ok])
-    f = np.array([snaps[i].f for i in ok])
+    return prepare_arrivals(g, snaps, seg_time, p)(node_time)
+
+
+def prepare_arrivals(g: Graph, snaps: list[Snap | None], seg_time: np.ndarray, p: dict):
+    """Compile the last partial edges once for all origins on this graph."""
+    ok = np.array([i for i, snap in enumerate(snaps) if snap is not None], dtype=int)
+    seg = np.array([snaps[i].segment for i in ok], dtype=int)
+    f = np.array([snaps[i].f for i in ok], dtype=float)
     walk = np.array([snaps[i].walk_m for i in ok]) / (p["walk_speed"] * 1000 / 3600)
-    t = node_time[g.seg_from[seg]] + np.multiply(f, seg_time[seg], out=np.zeros_like(f), where=f > 0)
+    forward = np.multiply(f, seg_time[seg], out=np.zeros_like(f), where=f > 0)
     rev = g.reverse[seg]
-    has = rev >= 0
-    back = np.full(len(ok), np.inf)
-    share = 1 - f[has]
-    back[has] = node_time[g.seg_to[seg[has]]] + np.multiply(
-        share, seg_time[rev[has]], out=np.zeros_like(share), where=share > 0)
-    out[np.array(ok)] = np.minimum(t, back) + walk
-    return out
+    share = 1 - f
+    back = np.multiply(share, seg_time[rev], out=np.zeros_like(f), where=share > 0)
+    back[rev < 0] = np.inf
+    starts, ends = g.seg_from[seg], g.seg_to[seg]
+
+    def times(node_time):
+        out = np.full(len(snaps), np.inf)
+        out[ok] = np.minimum(node_time[starts] + forward, node_time[ends] + back) + walk
+        return out
+    return times
 
 
 def _part(share: float, t: float) -> float:

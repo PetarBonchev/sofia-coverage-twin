@@ -52,20 +52,27 @@ def grid(conn, state, r, services=("ambulance", "fire"), cell_m: float | None = 
     cell = float(cell_m or p["area_cell_m"])
     g = r.graph
     snapper = r.additions.snapper if r.additions is not None else state.snapper
-    city = boundary(conn, state, g)
-    x0, y0, x1, y1 = city.bounds
-    nx, ny = max(1, int(np.ceil((x1 - x0) / cell))), max(1, int(np.ceil((y1 - y0) / cell)))
-    cx = x0 + (np.arange(nx) + 0.5) * cell
-    cy = y0 + ny * cell - (np.arange(ny) + 0.5) * cell          # north first
-    X, Y = np.meshgrid(cx, cy)
-    X, Y = X.ravel(), Y.ravel()
-    inside = shapely.contains_xy(city, X, Y)
-    lon, lat = _TO_LONLAT.transform(X[inside], Y[inside])
-    snaps = snapper.snap_many(lon, lat, p["max_walk"])
+    key = cell, p["max_walk"]
+    if r.additions is None and state.grid_cache and state.grid_cache[0] == key:
+        _, nx, ny, x0, y0, inside, snaps = state.grid_cache
+    else:
+        city = boundary(conn, state, g)
+        x0, y0, x1, y1 = city.bounds
+        nx, ny = max(1, int(np.ceil((x1 - x0) / cell))), max(1, int(np.ceil((y1 - y0) / cell)))
+        cx = x0 + (np.arange(nx) + 0.5) * cell
+        cy = y0 + ny * cell - (np.arange(ny) + 0.5) * cell          # north first
+        X, Y = np.meshgrid(cx, cy)
+        X, Y = X.ravel(), Y.ravel()
+        inside = shapely.contains_xy(city, X, Y)
+        lon, lat = _TO_LONLAT.transform(X[inside], Y[inside])
+        snaps = snapper.snap_many(lon, lat, p["max_walk"])
+        if r.additions is None:
+            state.grid_cache = key, nx, ny, x0, y0, inside, snaps
     out = {}
+    arrival = sn.prepare_arrivals(g, snaps, r.seg_time, p)
     for svc in services:
-        t = np.full(X.shape, np.inf)
-        t[inside] = sn.arrivals(g, snaps, r.routing[svc].node_time, r.seg_time, p)
+        t = np.full(inside.shape, np.inf)
+        t[inside] = arrival(r.routing[svc].node_time)
         out[svc] = encode(t, inside, p["cutoff"])
     xs, ys = [x0, x0 + nx * cell], [y0, y0 + ny * cell]
     corners = [_TO_LONLAT.transform(x, y) for x, y in ((xs[0], ys[1]), (xs[1], ys[1]), (xs[1], ys[0]), (xs[0], ys[0]))]

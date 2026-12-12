@@ -42,6 +42,8 @@
    Readings (P4-01): Martin serves the functions `streets` and `buildings` at `/{source}/{z}/{x}/{y}` (layer names the same; street features keep the segment id so the client can colour them by id); `?data_version=` picks a version, default the newest. The data collections (`streets`, `buildings`, `stations`, `population`, `districts`, `ideal_points`, `real_spots`, `presets`) are OGC API Features under `/api/v1/collections`, with the same `?data_version=` rule and `bbox`.
 6. **Worker memory**: the worker keeps the road graph of the current data version in memory and reloads it only when the data version changes.
 7. **Result cache**: a result is stored under a hash of the scenario and the data version; the same scenario on the same data returns the stored result without recalculating.
+   - Include resolved weather and crew overrides for dependent calculations. Cache population bands per version. Store the last grid snaps by cell size and walk radius, base population and building snaps by walk radius, and one district graph by ordered additions and gate radius. Reloading a data version releases these in-memory tables.
+   - Interactive requests share matching unfinished jobs. Each tab sends increasing revisions per process. Supersede obsolete jobs when their last viewer leaves. Claim district previews first, publish progress on claim, and keep a final step for storage. Start the worker and scheduler after API migrations.
 8. **Secrets** (the Routes API key) live only in the server's `.env`, which git ignores; the repo has `.env.example` with names and no values.
 9. **Tests**: pytest (server), Vitest (client), Playwright (whole app in a browser).
 

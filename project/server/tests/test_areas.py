@@ -51,3 +51,39 @@ def test_areas_job_end_to_end(town):
     assert st["status"] == "done" and body["data_version"] == v
     assert set(body["time_s"]) == {"ambulance", "fire"}
     assert len(areas.decode(body["time_s"]["fire"])) == body["width"] * body["height"]
+
+
+def test_neighbouring_stations_cover_union_and_reuse_grid(state, monkeypatch):
+    db, st = state
+    original = st.stations
+    g = st.graph
+    a, b = g.seg_from[0], g.seg_to[0]
+    stations = [dict(id=str(i), service="ambulance", crews_total=1,
+                     lon=g.node_lon[i], lat=g.node_lat[i]) for i in (a, b)]
+    def times(sites):
+        st.stations = sites
+        r = compute.run(db, st, S.parse({"weather": "clear"}))
+        grid = areas.grid(db, st, r, cell_m=50)
+        return areas.decode(grid["time_s"]["ambulance"]), compute.street_times_json(st, r, "ambulance")
+    both, streets = times(stations)
+    assert np.any(both <= 480)
+    one, sa = times(stations[:1])
+    two, sb = times(stations[1:])
+    np.testing.assert_array_equal(both, np.minimum(one, two))
+    for k in streets:
+        assert streets[k] == min((t for t in (sa[k], sb[k]) if t is not None), default=None)
+    st.grid_cache = None
+    fresh, _ = times(stations)
+    np.testing.assert_array_equal(fresh, both)
+    st.stations = original
+
+
+def test_compiled_arrivals_match_scalar_for_both_services(state):
+    db, st = state
+    r = compute.run(db, st, S.parse({"weather": "clear"}))
+    snaps = [None] + [sn.Snap(i, f, 13) for i in range(st.graph.n_segments) for f in (0., .5, 1.)]
+    r.seg_time[0] = np.inf
+    get = sn.prepare_arrivals(st.graph, snaps, r.seg_time, r.params)
+    for route in r.routing.values():
+        np.testing.assert_allclose(get(route.node_time), [
+            sn.arrival(st.graph, s, route.node_time, r.seg_time, r.params)[0] if s else np.inf for s in snaps])

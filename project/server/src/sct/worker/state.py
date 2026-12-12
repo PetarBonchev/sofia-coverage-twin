@@ -22,6 +22,16 @@ class State:
     presets: dict | None = None   # future-district presets, loaded when a scenario first needs them
     kpi: dict | None = None       # population points, buildings and districts for KPIs (sct.compute.kpi_base)
 
+    district_cache: tuple | None = None
+    grid_cache: tuple | None = None
+
+    def district(self, conn, additions, params):
+        from sct.logic.additions import apply
+        key = (json.dumps(additions, sort_keys=True), params["gate_radius"])
+        if self.district_cache is None or self.district_cache[0] != key:
+            self.district_cache = key, apply(self.graph, additions, self.presets_of(conn), params)
+        return self.district_cache[1]
+
     def presets_of(self, conn: psycopg.Connection) -> dict:
         if self.presets is None:
             from sct.data import presets
@@ -64,7 +74,7 @@ def cached(conn: psycopg.Connection, process: str, scenario_key: str, data_versi
            compute: Callable[[], dict]) -> tuple[dict, bool]:
     """Rule 7: the same scenario on the same data returns the stored result.
     Returns (result, hit)."""
-    key = cache_key(process, scenario_key)
+    key = cache_key(process, data_version + ":" + scenario_key)
     row = conn.execute("SELECT result FROM result_cache WHERE key = %s", (key,)).fetchone()
     if row is not None:
         return row[0], True

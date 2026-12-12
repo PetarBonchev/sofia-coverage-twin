@@ -32,3 +32,54 @@ progress at claim. P8-03 should reuse district graphs, point and grid snaps,
 and skip unused station assignments. Station-to-city tables would target
 only a small fraction of the delay and change whenever roads change.
 Warm repeat took 7.7 s. Across 36 tile requests the mean was 5.23 ms and maximum 8.31 ms.
+
+## After P8
+
+Repeat on version 2026-12-13 in an isolated database copy, with empty
+result cache and a fresh profiling worker. Times in seconds. The API and
+worker used the copy, tiles used the identical original OSM version.
+The server test suite was running on the same host during this cold run.
+
+| Request | Queue | Graph load / district build | Routing | Job write | Result HTTP | Response to map ready |
+|---|---:|---:|---:|---:|---:|---:|
+| Streets | .117 | 1.429 | .077 | .236 | .178 | .429 |
+| Areas | .150 | warm | .077 | .018 | .051 | .594 |
+| Block quarter preview | .047 | .760 | none | .003 | .117 | .237 |
+| Streets after placement | 1.901 | reused | .066 | .248 | .172 | concurrent |
+
+The last response arrived at 16.185 s versus 18.5 s before. Tile and startup
+costs rose. Initial load was 2.535 s and zoom to 14 took 1.473 s. The mean
+of 36 tile requests was 18.98 ms, maximum 39.58 ms. Grid snapping took .880 s
+cold. These single-run timings include host contention and new map layers.
+
+The preview waited 47 ms versus 2.082 s. District construction ran once
+instead of four times. First KPIs fell from 2.253 to 1.411 s and post-placement
+KPIs from 2.370 to 1.092 s. Initial people and building snaps took .806 s.
+Baseline point evaluation took .036–.037 s versus .34 s. The worker now
+compiles partial-edge and walk costs once per set of points, including
+the targets of the 4,755 candidate sites. The uncached A9 job took 109.23 s
+including the exact optimisation. The worker updates progress every 64
+sites, then shows the solver phase until placement choices are ready.
+
+### Coverage and gates
+
+The previous Areas layer retained its last grid during a new request.
+A late idle callback could paint an old grid after a change. The map now
+hides obsolete grids and ignores superseded draws. Station symbols also
+did not distinguish which service contributed to the active colour.
+Only free crews of the selected service contribute. The test-town comparison
+checks every street and cell against the minimum of the two single-station
+runs. No routing union defect was found.
+
+On imported Sofia at 01:00 on 13 December, clear weather, every station's
+own 100 m cell was within its service limit. Ambulance times were 101–117 s
+at the two ambulance sites, fire times 103–153 s at the eleven fire sites.
+At f03 the ambulance time was 754 s and the fire time was 109 s. Switching
+service legitimately changes sides of the limit at that location. The
+original screenshot's exact scenario was unavailable.
+
+A block quarter at 23.34, 42.676, rotation zero, had 24 connected gates of
+25. A separate PostGIS nearest-distance check in EPSG:32634 measured
+0.6–167.5 m for connected gates and 246.8 m for the remaining one. The
+200 m rule explains the gap. A site with few roads can miss many gates.
+The original 25-miss placement had no coordinates on the board.

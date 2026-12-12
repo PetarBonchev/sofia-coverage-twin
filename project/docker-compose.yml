@@ -45,6 +45,9 @@ services:
 
   worker:
     <<: *server
+    depends_on:
+      api:
+        condition: service_healthy
     command: ["python", "-m", "sct.worker"]
     healthcheck:
       test: ["CMD", "python", "-m", "sct.heartbeat", "worker"]
@@ -54,6 +57,9 @@ services:
 
   sync:
     <<: *server
+    depends_on:
+      api:
+        condition: service_healthy
     command: ["python", "-m", "sct.sync"]
     healthcheck:
       test: ["CMD", "python", "-m", "sct.heartbeat", "sync"]

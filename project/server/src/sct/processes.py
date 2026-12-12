@@ -43,6 +43,11 @@ def _sleep(inputs: dict, ctx: Context) -> dict:
 STATE = None   # set by the worker: sct.worker.state.StateCache
 
 
+def _weather_key(ctx, s):
+    from sct.compute import resolve_weather
+    return s.key(ctx.data_version) + ":" + resolve_weather(ctx.conn, s, s.params())
+
+
 def _coverage(inputs: dict, ctx: Context) -> dict:
     """Times per street for both services (core/stack rule 5), cached per
     scenario and data version (rule 7)."""
@@ -69,7 +74,7 @@ def _coverage(inputs: dict, ctx: Context) -> dict:
             out["notices"] = r.notices
         return out
 
-    key = s.key(ctx.data_version) + (":crews=" + json.dumps(crews, sort_keys=True) if crews else "")
+    key = _weather_key(ctx, s) + (":crews=" + json.dumps(crews, sort_keys=True) if crews else "")
     result, hit = cached(ctx.conn, "coverage", key, ctx.data_version, work)
     return {**result, "cached": hit}
 
@@ -124,7 +129,7 @@ def _cached_run(name: str, inputs: dict, ctx: Context, work, extra_key: str = ""
         except S.ScenarioError as e:
             raise ProcessError(e.code, e.params)
 
-    key = s.key(ctx.data_version) + (":crews=" + json.dumps(crews, sort_keys=True) if crews else "") + extra_key
+    key = _weather_key(ctx, s) + (":crews=" + json.dumps(crews, sort_keys=True) if crews else "") + extra_key
     result, hit = cached(ctx.conn, name, key, ctx.data_version, go)
     return {**result, "cached": hit}
 
@@ -180,18 +185,17 @@ def _dispatch(inputs: dict, ctx: Context) -> dict:
 def _additions(inputs: dict, ctx: Context) -> dict:
     """future-district/data on the map: the placed presets, buildings and roads with the
     access roads made for them (rules 9-10), their gates and the notices (rules 11-12)."""
-    from sct.logic import additions as A
 
     def work(state, s, crews):
         if not s.additions:
             return {"scenario": s.to_json(), "roads": [], "buildings": [], "gates": [], "notices": []}
         p = s.params()
-        ad = A.apply(state.graph, s.additions, state.presets_of(ctx.conn), p)
+        ad = state.district(ctx.conn, s.additions, p)
         ctx.report(0.9)
         return {"scenario": s.to_json(), "roads": ad.roads, "gates": ad.gates, "notices": ad.notices,
-                "buildings": [{"addition": b["addition"], "building_type": b["building_type"], "footprint_m2": b["footprint_m2"],
+                "buildings": [{"addition": b["addition"], "building_type": b["building_type"], "levels": b["levels"], "footprint_m2": b["footprint_m2"],
                                "location": [round(b["lon"], 7), round(b["lat"], 7)]} for b in ad.buildings]}
-    return _cached_run("additions", inputs, ctx, work)
+    return _cached_run("additions", inputs, ctx, work, extra_key=":levels")
 
 
 def _kpis(inputs: dict, ctx: Context) -> dict:
@@ -225,7 +229,7 @@ def _kpis(inputs: dict, ctx: Context) -> dict:
                                                    {"city": kb["city"], "districts": kb["districts"]})}
         return out
 
-    extra = "" if base is None else ":baseline=" + base[1].key(ctx.data_version)
+    extra = "" if base is None else ":baseline=" + _weather_key(ctx, base[1])
     return _cached_run("kpis", inputs, ctx, work, extra_key=extra)
 
 
@@ -315,7 +319,8 @@ def _population(inputs: dict, ctx: Context) -> dict:
     def edges_cache():          # rule 5: fixed per data version, computed once
         return cached(ctx.conn, "population_bands", "edges", ctx.data_version, compute_edges)[0]
 
-    out = PV.view(ctx.conn, state, s, p, edges_cache=edges_cache)
+    out, _ = cached(ctx.conn, "population", s.key(ctx.data_version), ctx.data_version,
+                    lambda: PV.view(ctx.conn, state, s, p, edges_cache=edges_cache))
     return {"scenario": s.to_json(), "month": s.month, "hour": s.hour, "day_type": s.day_type, **out}
 
 
@@ -330,7 +335,7 @@ def _recommend(inputs: dict, ctx: Context) -> dict:
 
     def work(state, s, crews):
         try:
-            out = RC.recommend(ctx.conn, state, s, service, mode, k, new_crews, crews)
+            out = RC.recommend(ctx.conn, state, s, service, mode, k, new_crews, crews, report=ctx.report)
             ctx.report(0.6)
             out = RC.with_spots(ctx.conn, state, s, out, crews)
             ctx.report(0.8)
@@ -435,6 +440,19 @@ def _export(inputs: dict, ctx: Context) -> dict:
 _SCENARIO_IN = {"scenario": {"title": "scenario", "schema": {"type": "object"}, "minOccurs": 0, "maxOccurs": 1},
                 "scenario_id": {"title": "scenario_id", "schema": {"type": "string"}, "minOccurs": 0, "maxOccurs": 1}}
 
+def _inspect(inputs, ctx):
+    from sct.inspect_place import inspect
+    from sct.station_settings import base_crews
+    from sct import scenario as S
+    try:
+        location = S._loc(inputs.get("location"), "location")
+    except S.ScenarioError as exc:
+        raise ProcessError(exc.code, exc.params)
+    return plain(inspect(ctx.conn, _state().get(ctx.conn, ctx.data_version), _scenario(inputs.get("scenario")),
+                         base_crews(ctx.conn),
+                         location, inputs.get("station"), ctx.report))
+
+
 REGISTRY: dict[str, Process] = {
     "dispatch": Process(
         run=_dispatch,
@@ -462,6 +480,7 @@ REGISTRY: dict[str, Process] = {
         inputs=_SCENARIO_IN,
         outputs={"roads": {"title": "roads", "schema": {"type": "array"}}},
     ),
+    "inspect": Process(run=_inspect, description="Service times and population at a point"),
     "areas": Process(
         run=_areas,
         description="The time of every map cell for both services (nearest street time + walking)",

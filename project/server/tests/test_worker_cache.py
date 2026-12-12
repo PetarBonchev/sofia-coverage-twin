@@ -74,3 +74,11 @@ def test_invalid_scenario_fails_the_job_with_its_code(city):
     jobs.run_next(db)
     s = jobs.status(db, out["job_id"])
     assert s["status"] == "failed" and s["error"]["code"] == "invalid_weather"
+
+
+def test_data_version_is_part_of_cache_identity(db):
+    from sct.worker.state import cached
+    for v in ("2026-01-01", "2026-01-02"):
+        db.execute("INSERT INTO data_version(id) VALUES (%s)", (v,))
+        assert cached(db, "population_bands", "edges", v, lambda: {"v": v}) == ({"v": v}, False)
+        assert cached(db, "population_bands", "edges", v, lambda: {}) == ({"v": v}, True)

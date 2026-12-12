@@ -39,7 +39,7 @@ class RecommendError(Exception):
 # ---- coverage ------------------------------------------------------------------
 
 def coverage(g, seg_time: np.ndarray, sources: list[sn.Snap | None], targets: list[sn.Snap | None],
-             turnout_s: float, limit: float, p: dict) -> csr_matrix:
+             turnout_s: float, limit: float, p: dict, progress=lambda fraction: None) -> csr_matrix:
     """Boolean (sources × targets): target reached within `limit` from a
     station at the source (turnout and walking included)."""
     n = g.n_nodes
@@ -56,14 +56,16 @@ def coverage(g, seg_time: np.ndarray, sources: list[sn.Snap | None], targets: li
                               np.concatenate([b, np.array(vb, dtype=np.int64)]),
                               np.concatenate([w, np.array(vw, dtype=float)]))
     m = csr_matrix((ew, (ea, eb)), shape=(size, size))
+    arrival = sn.prepare_arrivals(g, targets, seg_time, p)
     rows, cols = [], []
     for start in range(0, len(sources), CHUNK):
         idx = np.arange(start, min(start + CHUNK, len(sources)))
         dist = dijkstra(m, directed=True, indices=n + idx, limit=limit)
         for r, k in enumerate(idx):
-            t = sn.arrivals(g, targets, dist[r, :n], seg_time, p)
+            t = arrival(dist[r, :n])
             hit = np.flatnonzero(t <= limit)
             rows.append(np.full(len(hit), k)); cols.append(hit)
+        progress(float(idx[-1] + 1) / len(sources))
     rows = np.concatenate(rows) if rows else np.array([], int)
     cols = np.concatenate(cols) if cols else np.array([], int)
     return csr_matrix((np.ones(len(rows), dtype=bool), (rows, cols)), shape=(len(sources), len(targets)))
@@ -160,7 +162,7 @@ def _ideal_points(conn, v: str) -> list[tuple[int, float, float]]:
 
 
 def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: int = 2, new_crews: int = 1,
-              base_crews: dict | None = None) -> dict:
+              base_crews: dict | None = None, report=lambda fraction: None) -> dict:
     """The optimal ideal points for `service` under scenario `s`."""
     if service not in compute.SERVICES:
         raise RecommendError("invalid_service", {"service": service})
@@ -179,7 +181,8 @@ def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: in
     if not ideal:
         raise RecommendError("no_ideal_points")
     isnap = snapper.snap_many(np.array([i[1] for i in ideal]), np.array([i[2] for i in ideal]), p["max_walk"])
-    cover = coverage(g, r.seg_time, isnap, psnap, turnout, limit, p)
+    report(.08)
+    cover = coverage(g, r.seg_time, isnap, psnap, turnout, limit, p, lambda f: report(.08 + .36 * f))
     mine = [st for st in r.stations if st.service == service]
     free = np.array([st.crews_free > 0 for st in mine])
     ssnap = [snapper.snap(st.lon, st.lat, p["max_walk"]) if st.crews_free > 0 else None for st in mine]
@@ -187,6 +190,7 @@ def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: in
     total = float(np.sum(weight))
     if mode == "redesign":
         k = int(free.sum())
+    report(.46)
     sol = solve(cover, weight, k, None if mode == "redesign" else existing, free, mode)
 
     # the changes as a scenario, then KPIs with the full model (rule 2)
