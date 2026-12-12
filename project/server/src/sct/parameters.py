@@ -90,6 +90,7 @@ _PARAMS: list[Parameter] = [
     Parameter("hour_curve", [0, 0, 0, 0, 0, 0, 0, 0.25, 0.6, 0.9, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.6, 0.3, 0.15, 0.05, 0, 0, 0], "day share 0-1 by hour", "core/data/population"),
     # core/data/quality
     Parameter("quality_area_margin", 1000, "m outside Sofia Municipality", "core/data/quality"),
+    Parameter("quality_outside_share", 0.01, "share of features outside the margin, above = fail", "core/data/quality"),
     Parameter("quality_road_length_change", {"fail": 0.10, "warning": 0.02}, "share vs previous version", "core/data/quality"),
     Parameter("quality_largest_component_share", {"fail": 0.95, "warning": 0.99}, "share of nodes, below = fail/warning", "core/data/quality"),
     Parameter("quality_building_count_change", {"fail": 0.10, "warning": 0.02}, "share vs previous version", "core/data/quality"),

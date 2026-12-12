@@ -55,17 +55,22 @@ def boundary_of(conn: psycopg.Connection, data_version: str | None) -> str | Non
     return row[0] if row else None
 
 
-def geometry(conn, source: str, table: str, where: str, args: tuple, boundary, margin_m: float) -> Check:
-    """Rule 3, all: geometry valid and inside Sofia Municipality with a margin."""
-    invalid = conn.execute(f"SELECT count(*) FROM {table} WHERE {where} AND NOT ST_IsValid(geom)", args).fetchone()[0]
+def geometry(conn, source: str, table: str, where: str, args: tuple, boundary, margin_m: float,
+             outside_fail: float) -> Check:
+    """Rule 3, all: geometry valid and inside Sofia Municipality with a margin. Features outside fail only
+    above a share: ways that cross the border are kept whole, so some always reach past the margin."""
+    total, invalid = conn.execute(
+        f"SELECT count(*), count(*) FILTER (WHERE NOT ST_IsValid(geom)) FROM {table} WHERE {where}", args).fetchone()
     outside = None
     if boundary is not None:
         outside = conn.execute(
             f"WITH b AS (SELECT ST_Buffer(ST_Transform(ST_GeomFromEWKB(%s), 32634), %s) g) "
             f"SELECT count(*) FROM {table}, b WHERE {where} AND NOT ST_Covers(b.g, ST_Transform(geom, 32634))",
             (boundary, margin_m, *args)).fetchone()[0]
-    bad = invalid + (outside or 0)
-    return Check(source, "geometry", FAIL if bad else PASS, {"invalid": invalid, "outside": outside})
+    share = round((outside or 0) / total, 6) if total else 0.0
+    bad = invalid or share > outside_fail
+    return Check(source, "geometry", FAIL if bad else PASS,
+                 {"invalid": invalid, "outside": outside, "outside_share": share})
 
 
 def provenance(conn, source: str, table: str, where: str, args: tuple) -> Check:
@@ -87,8 +92,8 @@ def previous_version(conn, data_version: str, table: str) -> str | None:
 def roads(conn, v: str, p: dict) -> list[Check]:
     b = boundary_of(conn, v)
     m = p["quality_area_margin"]
-    out = [geometry(conn, "roads", "data.road_segment", "data_version = %s", (v,), b, m),
-           geometry(conn, "roads", "data.road_node", "data_version = %s", (v,), b, m),
+    out = [geometry(conn, "roads", "data.road_segment", "data_version = %s", (v,), b, m, p["quality_outside_share"]),
+           geometry(conn, "roads", "data.road_node", "data_version = %s", (v,), b, m, p["quality_outside_share"]),
            provenance(conn, "roads", "data.road_segment", "data_version = %s", (v,))]
     length = lambda ver: conn.execute(
         "SELECT sum(length_m) FROM data.road_segment WHERE data_version = %s", (ver,)).fetchone()[0] or 0.0
@@ -114,7 +119,7 @@ def roads(conn, v: str, p: dict) -> list[Check]:
 
 def buildings(conn, v: str, p: dict) -> list[Check]:
     b = boundary_of(conn, v)
-    out = [geometry(conn, "buildings", "data.building", "data_version = %s", (v,), b, p["quality_area_margin"]),
+    out = [geometry(conn, "buildings", "data.building", "data_version = %s", (v,), b, p["quality_area_margin"], p["quality_outside_share"]),
            provenance(conn, "buildings", "data.building", "data_version = %s", (v,))]
     count = lambda ver: conn.execute("SELECT count(*) FROM data.building WHERE data_version = %s", (ver,)).fetchone()[0]
     prev = previous_version(conn, v, "data.building")
@@ -128,7 +133,7 @@ def stations(conn, v: str, p: dict) -> list[Check]:
     unmatched = [r[0] for r in conn.execute(
         "SELECT s.name FROM data.station_check c JOIN data.station s ON s.data_version = c.data_version "
         "AND s.id = c.station_id WHERE c.data_version = %s AND c.kind = 'list_only' ORDER BY s.id", (v,))]
-    return [geometry(conn, "stations", "data.station", "data_version = %s", (v,), b, p["quality_area_margin"]),
+    return [geometry(conn, "stations", "data.station", "data_version = %s", (v,), b, p["quality_area_margin"], p["quality_outside_share"]),
             provenance(conn, "stations", "data.station", "data_version = %s", (v,)),
             Check("stations", "unmatched", WARNING if unmatched else PASS, {"unmatched": unmatched})]
 
@@ -139,7 +144,7 @@ def districts(conn, fetch_id: int, p: dict) -> list[Check]:
         "FROM data.district WHERE fetch_id = %s", (fetch_id,)).fetchone()
     ok = n == p["quality_district_count"] and without == 0
     return [geometry(conn, "districts", "data.district", "fetch_id = %s", (fetch_id,), boundary_of(conn, None),
-                     p["quality_area_margin"]),
+                     p["quality_area_margin"], p["quality_outside_share"]),
             provenance(conn, "districts", "data.district", "fetch_id = %s", (fetch_id,)),
             Check("districts", "count", PASS if ok else FAIL, {"districts": n, "without_count": without})]
 
@@ -153,7 +158,7 @@ def population(conn, fetch_id: int, p: dict) -> list[Check]:
     off = [{"district": r[1], "nsi": r[2], "points": round(float(r[3]), 2)} for r in rows
            if abs(float(r[3]) - r[2]) > p["quality_population_district_diff"]]
     return [geometry(conn, "population", "data.population_point", "fetch_id = %s", (fetch_id,),
-                     boundary_of(conn, None), p["quality_area_margin"]),
+                     boundary_of(conn, None), p["quality_area_margin"], p["quality_outside_share"]),
             provenance(conn, "population", "data.population_point", "fetch_id = %s", (fetch_id,)),
             Check("population", "district_totals", FAIL if off or not rows else PASS,
                   {"districts": len(rows), "off": off})]

@@ -39,7 +39,7 @@ def test_forecast_hours(hours, want):
 def test_rule4_thresholds_are_parameters():
     for name in ("quality_road_length_change", "quality_largest_component_share", "quality_building_count_change",
                  "quality_population_district_diff", "quality_district_count", "quality_forecast_hours",
-                 "quality_area_margin"):
+                 "quality_area_margin", "quality_outside_share"):
         assert name in P
 
 
@@ -82,6 +82,20 @@ def test_geometry_outside_sofia_fails(db):
                "WHERE data_version = %s AND id = 1", (v,))
     g = [c for c in Q.roads(db, v, P) if c.name == "geometry" and c.numbers["outside"]]
     assert g and g[0].result == "fail" and g[0].numbers["outside"] == 1
+
+
+def test_geometry_outside_fails_only_above_the_share(db):
+    """Ways crossing the border are kept whole, so a few features past the margin are normal."""
+    v, _ = store_test_city(db, city())
+    db.execute("INSERT INTO data.osm_extract (data_version, fetch_id, path, bytes, boundary) SELECT %s, fetch_id, 'x', 0, "
+               "ST_Multi(ST_Expand(ST_SetSRID(ST_MakePoint(23.32, 42.65), 4326), 0.03)) FROM data.road_node "
+               "WHERE data_version = %s LIMIT 1", (v, v))
+    db.execute("UPDATE data.road_node SET geom = ST_SetSRID(ST_MakePoint(24.5, 42.1), 4326) "
+               "WHERE data_version = %s AND id = 1", (v,))
+    nodes = lambda p: by_name([c for c in Q.roads(db, v, p) if c.numbers.get("outside")])[("roads", "geometry")]
+    c = nodes(P)                                                    # 1 of 25 nodes: 4% > 1%
+    assert c.result == "fail" and c.numbers["outside"] == 1 and c.numbers["outside_share"] == 0.04
+    assert nodes({**P, "quality_outside_share": 0.05}).result == "pass"
 
 
 def test_example_unmatched_fire_stations_warn_by_name(db):

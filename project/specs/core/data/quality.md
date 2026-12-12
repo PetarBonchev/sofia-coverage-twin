@@ -17,7 +17,7 @@
 
    | source | check | fail | warning |
    |---|---|---|---|
-   | all | geometry valid and inside Sofia Municipality (with a 1 km margin) | any invalid | — |
+   | all | geometry valid and inside Sofia Municipality (with a 1 km margin) | any invalid, or more than 1% of features outside the margin | — |
    | all | every value has source and fetch time | any missing | — |
    | roads | road length compared with the previous version | change > 10% | change > 2% |
    | roads | share of nodes in the largest connected part of the network | < 95% | < 99% |
@@ -26,6 +26,8 @@
    | districts | exactly 24 districts, each with a census count | otherwise | — |
    | stations | every repo station matched in OSM (core/data/stations rule 4) | — | any unmatched |
    | weather | hours in the stored forecast | < 24 | < 7 × 24 |
+
+   Features outside the margin fail only above a share, with no warning below it: the extract keeps whole every way that crosses the border, so some road segments always reach past the margin (December 2026: 16 of 171,860 segments, up to 7.3 km out). A broken cut or a wrong border puts far more outside.
 
 4. All thresholds are parameters.
 5. The quality reports of the data version in use are part of the PDF export's sources section (export/logic).
