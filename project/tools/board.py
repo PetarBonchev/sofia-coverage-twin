@@ -46,7 +46,9 @@ def main():
         if (BOARD / "feedback").exists() else []
 
     def shots_of(m):
-        return [x.strip() for x in m.get("shots", "").split(",") if x.strip()]
+        # paths are relative to board/shots/; tolerate a copied "board/shots/" prefix
+        return [x.strip().removeprefix("board/shots/").removeprefix("shots/")
+                for x in m.get("shots", "").split(",") if x.strip()]
 
     # latest screens: done tasks with shots, newest first
     shown = sorted([(m, b) for m, b in tasks if shots_of(m)], key=lambda t: t[0].get("updated", ""), reverse=True)
