@@ -15,6 +15,8 @@ import { DispatchProvider, IncidentEditor, IncidentLayer, RoutesLayer } from "..
 import { useIncidents } from "../scenario/IncidentsContext";
 import { useDistrict } from "../scenario/DistrictContext";
 import { DistrictEditor, DistrictLayer, DistrictLegend } from "../map/DistrictLayer";
+import { useRecommend } from "../recommend/RecommendContext";
+import { RecommendForm, RecommendLayer } from "../recommend/RecommendViews";
 import { StreetColours } from "../map/StreetColours";
 import { TopStrip } from "../map/TopStrip";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
@@ -28,12 +30,13 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
   const wk = useWorks();
   const inc = useIncidents();
   const dis = useDistrict();
+  const rec = useRecommend();
   // one thing is chosen at a time: choosing a station, an incident or works lets go of the others
   useEffect(() => { if (st.selected) { inc.select(null); wk.select(null); dis.select(null); } }, [st.selected?.id]);          // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (inc.selected !== null) { st.select(null); wk.select(null); dis.select(null); } }, [inc.selected]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (wk.selected !== null) { st.select(null); inc.select(null); dis.select(null); } }, [wk.selected]);    // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (dis.selected !== null) { st.select(null); inc.select(null); wk.select(null); } }, [dis.selected]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const stopAll = () => { st.setMode(null); wk.setPicking(false); inc.setMode(null); dis.setMode(null); };
+  const stopAll = () => { st.setMode(null); wk.setPicking(false); inc.setMode(null); dis.setMode(null); rec.closeForm(); };
   const [map, setMap] = useState<MapLibreMap | null>(null);
   // Tiles always name their data version, so a cached tile of an older version is never shown.
   const [version, setVersion] = useState<string | null | undefined>(undefined);
@@ -57,6 +60,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
     <AreaLayer />
     <PopulationLayer />
     <DistrictLayer />
+    <RecommendLayer />
     <WorksLayer />
     <RoutesLayer />
     <IncidentLayer />
@@ -66,7 +70,8 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
       {version !== undefined ? <BaseMap dataVersion={version} /> : <div className="map-canvas" data-testid="map-canvas" />}
       {!fullScreen && <TopStrip />}
       {!fullScreen && <StationEditor />}
-      {!fullScreen && !st.selected && st.mode === null && <IncidentEditor />}
+      {!fullScreen && <RecommendForm />}
+      {!fullScreen && !rec.formOpen && !st.selected && st.mode === null && <IncidentEditor />}
       {!fullScreen && !st.selected && st.mode === null && inc.selected === null && inc.mode === null && <DistrictEditor />}
       {!fullScreen && !st.selected && st.mode === null && inc.selected === null && inc.mode === null
         && dis.selected === null && dis.mode === null && <WorksEditor />}
@@ -109,7 +114,9 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
             onClick={() => { const was = inc.mode?.kind === "add"; stopAll(); st.select(null); wk.select(null); inc.select(null);
               inc.setMode(was ? null : { kind: "add", ambulance: 1, fire: 0 }); }}>
             <Glyph name="incident" /> <span className="btn-label">{t("actions.incident")}</span></button>
-          <button type="button" className="btn btn-primary">{t("actions.recommend")}</button>
+          <button type="button" className={rec.formOpen ? "btn btn-primary on" : "btn btn-primary"} aria-pressed={rec.formOpen}
+            onClick={() => { if (rec.formOpen) { rec.closeForm(); return; } stopAll(); st.select(null); wk.select(null); inc.select(null); dis.select(null); rec.openForm(); }}>
+            {t("actions.recommend")}</button>
           <ScenarioPicker />
           <GlyphButton name="chevronDown" label={t("actions.hide_bar")} onClick={onToggleActionBar} />
         </div>

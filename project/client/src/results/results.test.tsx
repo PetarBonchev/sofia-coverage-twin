@@ -8,6 +8,7 @@ import type { JobStatus } from "../run/runs";
 import { ScenarioProvider } from "../scenario/ScenarioContext";
 import { FullResults, ResultsPanel } from "../shell/ResultsPanel";
 import { KpiProvider } from "./KpiContext";
+import { RecommendProvider } from "../recommend/RecommendContext";
 import { formatDiff, formatKpi, kpiLabel, lowestDistricts, type KpiResult, type Kpis } from "./kpis";
 
 const area = (amb: number, fire: number, people = 1000) => ({
@@ -78,9 +79,9 @@ const scenarios = { list: async () => [], save: async () => { throw new Error("n
 
 function ui(api: never, full = false) {
   render(
-    <ScenarioProvider api={scenarios}><RunProvider api={api} pollMs={1}><KpiProvider api={api} pollMs={1}><MapViewProvider>
+    <ScenarioProvider api={scenarios}><RunProvider api={api} pollMs={1}><KpiProvider api={api} pollMs={1}><MapViewProvider><RecommendProvider api={api}>
       {full ? <FullResults onClose={() => {}} /> : <ResultsPanel onExpand={() => {}} />}
-    </MapViewProvider></KpiProvider></RunProvider></ScenarioProvider>);
+    </RecommendProvider></MapViewProvider></KpiProvider></RunProvider></ScenarioProvider>);
   return () => act(async () => { await new Promise((r) => setTimeout(r, 20)); });
 }
 

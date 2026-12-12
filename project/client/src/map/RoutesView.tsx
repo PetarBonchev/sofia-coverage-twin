@@ -1,6 +1,7 @@
 // scenarios/view: incidents on the map (rule 4: the ring motif) and the routes view (rules 1-3).
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useMarkers } from "./markers";
 import maplibregl, { type GeoJSONSource } from "maplibre-gl";
 import { useTranslation } from "react-i18next";
 import { runJob, runsApi } from "../run/runs";
@@ -46,31 +47,6 @@ export function DispatchProvider({ children, api = runsApi, pollMs = 400 }: { ch
   }, [view, key, scenario, api, pollMs]);
   const ctx = useMemo(() => ({ result, all, setAll, loading }), [result, all, loading]);
   return <DispatchCtx.Provider value={ctx}>{children}</DispatchCtx.Provider>;
-}
-
-function useMarkers(map: maplibregl.Map | null, items: { key: string; at: [number, number] }[], cls: string) {
-  const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLDivElement }>());
-  const [, rerender] = useState(0);
-  const sig = items.map((x) => `${x.key}@${x.at.join(",")}`).join("|");
-  useEffect(() => {
-    if (!map) return;
-    const have = markers.current;
-    const want = new Set(items.map((x) => x.key));
-    for (const [k, { m }] of have) if (!want.has(k)) { m.remove(); have.delete(k); }
-    for (const x of items) {
-      const got = have.get(x.key);
-      if (got) got.m.setLngLat(x.at);
-      else {
-        const el = document.createElement("div");
-        el.className = cls;
-        have.set(x.key, { m: new maplibregl.Marker({ element: el }).setLngLat(x.at).addTo(map), el });
-      }
-    }
-    rerender((n) => n + 1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, sig, cls]);
-  useEffect(() => () => { for (const { m } of markers.current.values()) m.remove(); markers.current.clear(); }, []);
-  return markers.current;
 }
 
 /** Incidents as the ring motif (rule 4), in every view; placing one is a mode a map click ends. */

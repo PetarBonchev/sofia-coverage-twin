@@ -1,0 +1,76 @@
+// The recommendation being asked for and its answer (recommend/logic). It answers for the scenario as it
+// was when asked; a later edit marks it out of date until it is asked again.
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { ApiError } from "../api/client";
+import { useMapView } from "../map/MapViewContext";
+import { runJob, runsApi } from "../run/runs";
+import { useScenario } from "../scenario/ScenarioContext";
+import { DEFAULT_FORM, recommendInputs, stationsToUse, type RecForm, type RecResult } from "./recommend";
+
+type Status = "idle" | "queued" | "running" | "done" | "failed";
+type Ctx = {
+  formOpen: boolean; openForm: () => void; closeForm: () => void;
+  form: RecForm; setForm: (f: Partial<RecForm>) => void;
+  status: Status; progress: number; result: RecResult | null; error: ApiError | null; outOfDate: boolean;
+  run: () => void; stop: () => void; clear: () => void; use: (at: "ideal" | "spots") => void;
+  selected: number | null; select: (i: number | null) => void;
+};
+const RecCtx = createContext<Ctx | null>(null);
+
+export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { children: ReactNode; api?: typeof runsApi; pollMs?: number }) {
+  const { scenario, edit } = useScenario();
+  const { service } = useMapView();
+  const [formOpen, setFormOpen] = useState(false);
+  const [form, setFormState] = useState<RecForm>({ service, ...DEFAULT_FORM });
+  const [status, setStatus] = useState<Status>("idle");
+  const [progress, setProgress] = useState(0);
+  const [result, setResult] = useState<RecResult | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [asked, setAsked] = useState<string | null>(null);
+  const [selected, select] = useState<number | null>(null);
+  const seq = useRef(0);
+
+  const openForm = useCallback(() => {
+    if (status !== "queued" && status !== "running" && !result) setFormState((f) => ({ ...f, service }));
+    setFormOpen(true);
+  }, [service, status, result]);
+  const setForm = useCallback((f: Partial<RecForm>) => setFormState((x) => ({ ...x, ...f })), []);
+  const run = useCallback(() => {
+    const mine = ++seq.current;
+    setStatus("queued"); setProgress(0); setError(null); select(null);
+    setAsked(JSON.stringify(scenario));
+    runJob<RecResult>(api, "recommend", recommendInputs(form, scenario), (j) => {
+      if (mine !== seq.current) return;
+      setStatus(j.status === "done" ? "running" : j.status === "failed" ? "failed" : j.status);
+      setProgress(j.progress);
+    }, () => mine !== seq.current, pollMs)
+      .then((r) => {
+        if (mine !== seq.current || !r) return;
+        setResult(r); setStatus("done"); setProgress(1); setFormOpen(false);
+      })
+      .catch((e) => {
+        if (mine !== seq.current) return;
+        setStatus("failed");
+        setError(e instanceof ApiError ? e : new ApiError(422, e?.message_key ? e : { code: "server", message_key: "error.server", params: {} }));
+      });
+  }, [api, form, scenario, pollMs]);
+  const stop = useCallback(() => { seq.current++; setStatus(result ? "done" : "idle"); setProgress(0); }, [result]);
+  const clear = useCallback(() => { seq.current++; setResult(null); setStatus("idle"); setError(null); select(null); setAsked(null); }, []);
+  const use = useCallback((at: "ideal" | "spots") => {
+    if (!result) return;
+    edit({ stations: stationsToUse(result, at) });
+    clear();
+  }, [result, edit, clear]);
+  const outOfDate = !!result && asked !== null && asked !== JSON.stringify(scenario);
+  const ctx = useMemo<Ctx>(() => ({
+    formOpen, openForm, closeForm: () => setFormOpen(false), form, setForm, status, progress, result, error, outOfDate,
+    run, stop, clear, use, selected, select,
+  }), [formOpen, openForm, form, setForm, status, progress, result, error, outOfDate, run, stop, clear, use, selected]);
+  return <RecCtx.Provider value={ctx}>{children}</RecCtx.Provider>;
+}
+
+export function useRecommend(): Ctx {
+  const c = useContext(RecCtx);
+  if (!c) throw new Error("useRecommend outside RecommendProvider");
+  return c;
+}

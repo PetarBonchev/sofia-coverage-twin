@@ -8,6 +8,8 @@ import { useKpis } from "../results/KpiContext";
 import { cellOf, districtName, formatDiff, formatKpi, kpiLabel, lowestDistricts, REFERENCES, serviceKeys,
   type Cell, type KpiResult, type Reference } from "../results/kpis";
 import { ErrorLine } from "../ui/parts";
+import { useRecommend } from "../recommend/RecommendContext";
+import { RecommendPanel } from "../recommend/RecommendViews";
 
 const SERVICE_GLYPH = { ambulance: "ambulance", fire: "fire" } as const;
 
@@ -109,6 +111,7 @@ export function ResultsPanel({ onExpand }: { onExpand: () => void }) {
   const r = useRun();
   const { result, loading, failed } = useKpis();
   const { service } = useMapView();
+  const rec = useRecommend();
   return (
     <aside className="results" aria-labelledby="results-title" data-testid="results-panel">
       <header className="results-header">
@@ -119,7 +122,7 @@ export function ResultsPanel({ onExpand }: { onExpand: () => void }) {
         </span>
       </header>
       <div className="results-body">
-        {result ? (
+        {rec.result ? <RecommendPanel /> : result ? (
           <div className="kpis" aria-busy={loading}>
             <ServiceKpis r={result} svc={service} stale={loading} />
             <WhiteSpots r={result} />

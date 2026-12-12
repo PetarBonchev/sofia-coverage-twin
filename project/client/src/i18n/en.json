@@ -232,11 +232,47 @@
     "no_data_version": "No map data yet. Wait for the first sync, then save."
   },
   "recommend": {
+    "title": "Recommendation",
+    "service": "Service",
+    "mode": "Mode",
+    "modes": { "add": "Add stations", "move": "Move stations", "redesign": "Place all anew" },
+    "hints": {
+      "add": "New stations with their crews, at the places that reach the most people.",
+      "move": "Existing stations move, with their crews, to where they reach the most people.",
+      "redesign": "Every station of the service is placed anew; the crews move with them."
+    },
+    "k_add": "Stations to add",
+    "k_move": "Stations to move",
+    "crews": "Crews each",
+    "less": "Fewer: {{what}}",
+    "more": "More: {{what}}",
+    "run": "Recommend",
+    "computing": "Computing… {{percent}}%",
+    "close": "Close recommendation",
+    "out_of_date": "The scenario has changed since this was computed. Recommend again to update it.",
+    "now": "Now",
+    "at_ideal": "Ideal points",
+    "at_spots": "Best real spots",
+    "not_optimal": "The search stopped before it could prove this is the best choice.",
+    "people": "+{{people}} people",
+    "moves": "Moves {{station}}",
+    "away": "{{m}} m away",
+    "no_spot": "No real spot within reach of this point.",
+    "spot_kind": { "parking": "parking lot", "free_land": "free plot", "hospital": "hospital site", "building": "low commercial building", "station": "station site", "user": "chosen site" },
+    "point": "Recommended station {{n}}",
+    "somewhere": "this area",
+    "runner_ups": "Next best places",
+    "runner_up": "+{{people}} people, instead of station {{station}} (+{{instead}})",
+    "all_kpis": "All KPIs",
+    "use_ideal": "Use ideal points",
+    "use_spots": "Use best real spots",
+    "t1_met": "Target T1 met.",
+    "t1_not_met": "Target T1 not met.",
     "text": {
       "station": "A station in {{place}} adds {{people}} people within {{minutes}} min and removes {{white_spot_removed}} from white spots.",
       "station_spot": "A station in {{place}} adds {{people}} people within {{minutes}} min and removes {{white_spot_removed}} from white spots; the best real spot is a {{spot_kind}} {{spot_distance_m}} m away.",
       "station_no_spot": "A station in {{place}} adds {{people}} people within {{minutes}} min and removes {{white_spot_removed}} from white spots; there is no real spot within reach.",
-      "summary": "{{stations}} stations add {{people}} people and remove {{white_spot_removed}} from white spots. Target T1 (cut white spots by one fifth with at most 2 stations): achieved cut {{white_spot_cut_share}}."
+      "summary": "Together the recommended stations add {{people}} people within reach and remove {{white_spot_removed}} from white spots. Target T1 (cut white spots by a fifth with at most 2 stations): achieved cut {{white_spot_cut_share}}."
     }
   },
   "notice": {

@@ -7,6 +7,7 @@ import { RunProvider } from "./run/RunContext";
 import { KpiProvider } from "./results/KpiContext";
 import { useStations } from "./scenario/StationsContext";
 import { EditProviders } from "./scenario/EditProviders";
+import { RecommendProvider, useRecommend } from "./recommend/RecommendContext";
 import { useWorks } from "./scenario/WorksContext";
 import { useIncidents } from "./scenario/IncidentsContext";
 import { useDistrict } from "./scenario/DistrictContext";
@@ -26,7 +27,9 @@ export default function App() {
         <KpiProvider>
           <MapViewProvider>
             <EditProviders>
-              <Shell />
+              <RecommendProvider>
+                <Shell />
+              </RecommendProvider>
             </EditProviders>
           </MapViewProvider>
         </KpiProvider>
@@ -46,8 +49,9 @@ function Shell() {
   const { setPicking } = useWorks();
   const { cancel: cancelIncident } = useIncidents();
   const { cancel: cancelDistrict } = useDistrict();
-  const cancel = useCallback(() => { cancelStation(); setPicking(false); cancelIncident(); cancelDistrict(); },
-    [cancelStation, setPicking, cancelIncident, cancelDistrict]);
+  const { closeForm } = useRecommend();
+  const cancel = useCallback(() => { cancelStation(); setPicking(false); cancelIncident(); cancelDistrict(); closeForm(); },
+    [cancelStation, setPicking, cancelIncident, cancelDistrict, closeForm]);
   useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v), undo, redo, cancel }), [setFullScreen, undo, redo, cancel]));
   return (
     <>

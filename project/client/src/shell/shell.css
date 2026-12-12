@@ -218,3 +218,33 @@
 .district-notices { flex-basis: 100%; margin: 0; font-size: 12px; text-align: center; }
 .district-head { flex-basis: 100%; display: flex; align-items: center; gap: 10px; }
 .district-head .btn-plain { margin-left: auto; }
+
+/* recommend (recommend/logic) */
+.recommend-form .recommend-hint { flex-basis: 100%; margin: 0; font-size: 12px; text-align: center; }
+.recommend-point { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: var(--color-accent); color: #fff;
+  font: 600 13px/1 var(--font-sans); display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.35); padding: 0; }
+.recommend-point.selected { outline: 3px solid var(--color-accent-light); }
+.recommend-point.static { cursor: default; width: 22px; height: 22px; font-size: 12px; box-shadow: none; flex: none; }
+.recommend-spot { display: inline-grid; place-items: center; min-width: 22px; height: 18px; padding: 0 4px; border-radius: 9px; background: #fff;
+  border: 1.5px solid var(--color-accent); color: var(--color-accent); font: 600 11px/1 var(--font-sans); }
+.recommend-spot.best { background: var(--color-accent-light); }
+.recommend-spot.static { flex: none; }
+.recommend { display: flex; flex-direction: column; gap: 10px; font-size: 13px; padding: 12px 16px; }
+.recommend-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.recommend-head .kpi-subtitle { margin: 0; }
+.recommend-summary, .recommend-note { margin: 0; }
+.recommend-before-after { width: 100%; }
+.recommend-before-after th, .recommend-before-after td { text-align: right; padding-left: 8px; }
+.recommend-before-after thead th { font-size: 12px; }
+.recommend-before-after th[scope="row"] { text-align: left; }
+.recommend-stations { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.recommend-card { border: 1px solid var(--color-border); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.recommend-card.selected { border-color: var(--color-accent); }
+.recommend-card p { margin: 0; }
+.recommend-card-head, .recommend-spots button, .recommend-runner-ups button { display: flex; align-items: center; gap: 8px; width: 100%;
+  border: 0; background: none; padding: 2px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.recommend-card-head { justify-content: space-between; }
+.recommend-spots, .recommend-runner-ups { list-style: none; margin: 0; padding: 0; }
+.recommend-spots button > :last-child { margin-left: auto; }
+.recommend-use { display: flex; gap: 8px; justify-content: flex-end; }
+.recommend-all summary { cursor: pointer; color: var(--color-muted); }
