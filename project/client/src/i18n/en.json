@@ -110,7 +110,27 @@
     "expand": "Open full results",
     "close_full": "Back to map",
     "compare": "Compare",
-    "empty": "Run a scenario"
+    "empty": "Run a scenario",
+    "lowest": "Lowest districts",
+    "baseline": "Compared with",
+    "reference": {
+      "now": "Now",
+      "rush_hour": "Rush hour",
+      "empty_roads": "Empty roads",
+      "snow": "Snow"
+    },
+    "district": "District {{id}}",
+    "districts": "Districts",
+    "district_col": "District"
+  },
+  "kpi": {
+    "reached": "Reached within {{min}} min",
+    "buildings": "Buildings within {{min}} min",
+    "avg_time_s": "Average time",
+    "p90_time_s": "90% reached within",
+    "white_spot_people": "People in white spots",
+    "people_present": "People present",
+    "residents": "Residents"
   },
   "ui": {
     "more_info": "More information",

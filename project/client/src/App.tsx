@@ -4,6 +4,7 @@ import { useKeys } from "./ui/keys";
 import { ScenarioProvider, useScenario } from "./scenario/ScenarioContext";
 import { MapViewProvider } from "./map/MapViewContext";
 import { RunProvider } from "./run/RunContext";
+import { KpiProvider } from "./results/KpiContext";
 import { LeftPanel } from "./shell/LeftPanel";
 import { MapArea } from "./shell/MapArea";
 import { FullResults, ResultsPanel } from "./shell/ResultsPanel";
@@ -17,9 +18,11 @@ export default function App() {
   return (
     <ScenarioProvider>
       <RunProvider>
-        <MapViewProvider>
-          <Shell />
-        </MapViewProvider>
+        <KpiProvider>
+          <MapViewProvider>
+            <Shell />
+          </MapViewProvider>
+        </KpiProvider>
       </RunProvider>
     </ScenarioProvider>
   );

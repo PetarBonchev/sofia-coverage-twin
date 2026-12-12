@@ -36,6 +36,7 @@
    - The headline KPI, the other KPIs, and the lowest districts.
    - Compare is one button at the bottom.
    - Expand opens a full Results screen with a layout made for the full width.
+   Readings (P6-04): the panel shows the service chosen in the top strip: its headline KPI large, its other KPIs, people in white spots, then the lowest districts. Each value carries its difference from the baseline (kpis/logic rule 7), in the ok colour when better and the error colour when worse; a "Compared with" picker under the KPIs chooses the reference scenario (default Now). The lowest districts are the `LOWEST_COUNT` (starting value 5: fits the panel at 1366×768) with the lowest headline KPI; on a tie the longer average time comes first; districts with no people are left out. The full screen shows both services side by side and a table of every district. KPIs follow each finished coverage run and are greyed while a new one computes.
 8. **Full-screen map**
    - Hides the left panel, results panel, top strip and action bar.
    - Only the map and its controls stay, plus one button that brings everything back.

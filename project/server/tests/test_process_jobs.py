@@ -85,6 +85,30 @@ def test_kpis_job_of_a_saved_scenario(town):
     assert st["status"] == "done" and r.json()["data_version"] == saved["data_version"]
 
 
+def test_kpis_job_names_districts_and_compares_with_a_baseline(town):
+    """kpis/logic rule 7: KPIs with their difference from a baseline the user picks."""
+    client, db, v, seg_ids = town
+    a = {"time": "2026-12-14T08:00:00+02:00", "weather": "clear",
+         "works": [{"segment": seg_ids["n00-n01"], "state": "full"}]}
+    st, r = run(client, db, "kpis", {"scenario": a, "baseline": "rush_hour"})
+    body = r.json()
+    assert st["status"] == "done", st
+    assert set(body["district_names"]) <= set(body["kpis"]["districts"])     # the test town stores no district names
+    assert all(set(n) == {"bg", "en"} for n in body["district_names"].values())
+    b = body["baseline"]
+    assert b["name"] == "rush_hour" and b["scenario"]["weather"] == "clear"
+    head = b["kpis"]["city"]["ambulance"]["reached_8"]
+    assert head["a"] == body["kpis"]["city"]["ambulance"]["reached_8"]
+    assert head["diff"] == pytest.approx(head["a"] - head["b"], abs=0.11)
+    assert head["better"] in ("better", "worse", "same")
+    # the same scenario as its own baseline: no difference anywhere
+    same = dict(a, works=[])
+    st, r = run(client, db, "kpis", {"scenario": same, "baseline": same})
+    assert r.json()["baseline"]["kpis"]["city"]["fire"]["reached_10"]["better"] == "same"
+    st, r = run(client, db, "kpis", {"scenario": a, "baseline": "yesterday"})
+    assert st["status"] == "failed" and st["error"]["code"] == "invalid_input"
+
+
 def test_compare_job_with_the_twin_and_with_two_saved_scenarios(town):
     client, db, v, seg_ids = town
     a = {"time": "2026-12-14T08:00:00+02:00", "weather": "clear",

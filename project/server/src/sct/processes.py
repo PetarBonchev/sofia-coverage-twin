@@ -157,14 +157,38 @@ def _dispatch(inputs: dict, ctx: Context) -> dict:
 
 
 def _kpis(inputs: dict, ctx: Context) -> dict:
-    """Every KPI for the city and each district (kpis/logic)."""
-    from sct import compute
+    """Every KPI for the city and each district (kpis/logic), with district names.
+    `baseline` (kpis/logic rule 7: a reference scenario name, or a scenario) adds
+    `baseline`: its name, scenario and the KPI table of this scenario against it."""
+    from sct import compare as C, compute
+    from sct.logic import kpis as K
+    base_in = inputs.get("baseline")
+    base = None
+    if base_in is not None:
+        if isinstance(base_in, str):
+            if base_in not in C.REFERENCES:
+                raise ProcessError("invalid_input", {"field": "baseline"})
+            base = (base_in, _scenario(C.reference_scenarios()[base_in]))
+        else:
+            base = ("scenario", _scenario(base_in))
 
     def work(state, s, crews):
         r = compute.run(ctx.conn, state, s, ctx.report, crews)
-        return {"scenario": s.to_json(), "kpis": compute.kpis(ctx.conn, state, r, s),
-                **({"notices": r.notices} if r.notices else {})}
-    return _cached_run("kpis", inputs, ctx, work)
+        k = compute.kpis(ctx.conn, state, r, s, rounded=False)
+        names = {str(i): {"bg": bg, "en": en} for i, bg, en in ctx.conn.execute(
+            "SELECT id, name_bg, name_en FROM version_district WHERE data_version = %s", (state.data_version,))}
+        out = {"scenario": s.to_json(), "kpis": K.rounded(k), "district_names": names,
+               **({"notices": r.notices} if r.notices else {})}
+        if base:
+            rb = compute.run(ctx.conn, state, base[1], lambda *_: None, crews)
+            kb = compute.kpis(ctx.conn, state, rb, base[1], rounded=False)
+            out["baseline"] = {"name": base[0], "scenario": base[1].to_json(),
+                               "kpis": C.kpi_table({"city": k["city"], "districts": k["districts"]},
+                                                   {"city": kb["city"], "districts": kb["districts"]})}
+        return out
+
+    extra = "" if base is None else ":baseline=" + base[1].key(ctx.data_version)
+    return _cached_run("kpis", inputs, ctx, work, extra_key=extra)
 
 
 def _side(conn, raw, default_version: str | None):
@@ -365,8 +389,10 @@ REGISTRY: dict[str, Process] = {
     ),
     "kpis": Process(
         run=_kpis,
-        description="Every KPI for the city and each district under a scenario",
-        inputs=_SCENARIO_IN,
+        description="Every KPI for the city and each district under a scenario, against a baseline",
+        inputs={**_SCENARIO_IN, "baseline": {"title": "baseline", "schema": {"oneOf": [
+            {"type": "string", "enum": ["empty_roads", "now", "rush_hour", "snow"]}, {"type": "object"}]},
+            "minOccurs": 0, "maxOccurs": 1}},
         outputs={"kpis": {"title": "kpis", "schema": {"type": "object"}}},
     ),
     "areas": Process(
