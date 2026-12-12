@@ -276,6 +276,17 @@ def _compare(inputs: dict, ctx: Context) -> dict:
                   **out})
 
 
+def _live(inputs: dict, ctx: Context) -> dict:
+    """live/logic rules 1-3: the hourly run of now and the next 24 hours (submitted by the sync service)."""
+    from datetime import datetime
+    from sct import live, scenario as S
+    from sct.parameters import defaults
+    from sct.station_settings import base_crews
+    now = datetime.fromisoformat(inputs["now"]) if inputs.get("now") else datetime.now(S.SOFIA)
+    state = _state().get(ctx.conn, ctx.data_version)
+    return plain(live.run_hour(ctx.conn, state, now, defaults(), base_crews(ctx.conn), ctx.report))
+
+
 def _areas(inputs: dict, ctx: Context) -> dict:
     """coverage/view rule 2: the time of every map cell, for both services."""
     from sct import areas, compute
@@ -438,6 +449,12 @@ REGISTRY: dict[str, Process] = {
             {"type": "string", "enum": ["empty_roads", "now", "rush_hour", "snow"]}, {"type": "object"}]},
             "minOccurs": 0, "maxOccurs": 1}},
         outputs={"kpis": {"title": "kpis", "schema": {"type": "object"}}},
+    ),
+    "live": Process(
+        run=_live,
+        description="The live twin's hourly run: now and the next 24 hours, history and alerts",
+        inputs={"now": {"title": "now", "schema": {"type": "string", "format": "date-time"}, "minOccurs": 0, "maxOccurs": 1}},
+        outputs={"alerts": {"title": "alerts", "schema": {"type": "array"}}},
     ),
     "additions": Process(
         run=_additions,

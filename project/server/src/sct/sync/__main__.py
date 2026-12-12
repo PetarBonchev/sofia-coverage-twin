@@ -45,6 +45,16 @@ def weather_sync() -> None:
             log.error("weather sync failed: %s", e)
 
 
+def live_run() -> None:
+    """live/logic rule 1: every hour on the hour a job for the worker, which holds the road graph."""
+    from sct import jobs
+    with psycopg.connect(database_url()) as conn:
+        if newest_version(conn) is None:
+            return
+        jobs.submit(conn, "live", {"now": datetime.now(SOFIA).isoformat()})
+        conn.commit()
+
+
 def schedule(scheduler, first_install: bool, now: datetime) -> None:
     """The table of data-sync/data: OSM weekly, Open-Meteo every weather_refresh hours;
     once-only sources load with the first OSM sync (rule 1)."""
@@ -53,6 +63,7 @@ def schedule(scheduler, first_install: bool, now: datetime) -> None:
                       id="osm")
     scheduler.add_job(weather_sync, "interval", hours=defaults()["weather_refresh"], max_instances=1,
                       coalesce=True, next_run_time=now, id="weather")
+    scheduler.add_job(live_run, "cron", minute=0, max_instances=1, coalesce=True, id="live")
     if first_install:
         scheduler.add_job(osm_sync, max_instances=1, id="osm_install", next_run_time=now)
 

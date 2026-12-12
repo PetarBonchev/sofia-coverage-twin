@@ -105,6 +105,17 @@ async def job_result(request: Request):
         return JSONResponse(jobs.result(conn, request.path_params["job_id"]))
 
 
+async def live_route(request: Request):
+    """live/logic: the headline KPI for the past and next 24 hours and the current alerts."""
+    from datetime import datetime
+    from sct import live, scenario as S
+    service = request.query_params.get("service")
+    if service is not None and service not in live.SERVICES:
+        raise ApiError(400, "invalid_service", {"service": service})
+    with _conn() as conn:
+        return JSONResponse(live.view(conn, datetime.now(S.SOFIA), service))
+
+
 async def job_file(request: Request):
     """The file an export job made (export/logic)."""
     job_id = request.path_params["job_id"]
@@ -174,6 +185,7 @@ routes = [
     Route("/api/v1/jobs/{job_id}", job_status),
     Route("/api/v1/jobs/{job_id}/results", job_result),
     Route("/api/v1/jobs/{job_id}/file", job_file),
+    Route("/api/v1/live", live_route),
     Mount("/api/v1", app=_pygeoapi()),
 ]
 
