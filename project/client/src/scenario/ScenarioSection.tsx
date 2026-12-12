@@ -7,13 +7,14 @@ import type { Lang } from "../ui/format";
 import { ErrorLine, Status } from "../ui/parts";
 import { changeCount, dayKind, rows, timeText, WEATHER, type Row, type ScenarioBody, type Weather } from "./model";
 import { useScenario } from "./ScenarioContext";
+import { useStations } from "./StationsContext";
 
 const GLYPH: Record<Row["kind"], GlyphName> = {
   time: "clock", weather: "weather", works: "works", station: "station", incident: "incident",
   addition: "district", parameter: "settings",
 };
 
-function rowText(r: Row, s: ScenarioBody, t: TFunction, lang: Lang): [string, string?] {
+function rowText(r: Row, s: ScenarioBody, t: TFunction, lang: Lang, nameOf: (id: string) => string | null): [string, string?] {
   switch (r.kind) {
     case "time": return [timeText(s, lang), t(`scenario.day.${dayKind(s)}`)];
     case "weather": return [t(`weather.${s.weather}`)];
@@ -23,7 +24,11 @@ function rowText(r: Row, s: ScenarioBody, t: TFunction, lang: Lang): [string, st
     }
     case "station": {
       const c = s.stations[r.index];
-      return [t(`scenario.row.station_${c.kind}`), c.id ?? t(`service.${c.service ?? "ambulance"}`)];
+      const title = t(`scenario.row.station_${c.action}`);
+      if (c.action === "add") return [title, t("stations.add_detail", { service: t(`service.${c.service}`), crews: c.crews })];
+      const name = nameOf(c.id) ?? t("stations.new_name", { id: c.id.replace("new", "") });
+      if (c.action === "set_crews") return [title, t("stations.crews_detail", { name, crews: c.crews, busy: c.busy })];
+      return [title, name];
     }
     case "incident": {
       const i = s.incidents[r.index];
@@ -79,7 +84,16 @@ export function ScenarioSection() {
   const { t, i18n } = useTranslation();
   const lang: Lang = i18n.language === "bg" ? "bg" : "en";
   const s = useScenario();
+  const st = useStations();
   const [open, setOpen] = useState<"time" | "weather" | null>(null);
+  // clicking a station change selects that station and shows it on the map
+  const showStation = (index: number) => {
+    const c = s.scenario.stations[index];
+    const id = c.action === "add" ? `new${s.scenario.stations.slice(0, index + 1).filter((x) => x.action === "add").length}` : c.id;
+    const found = st.stations.find((x) => x.id === id) ?? (c.action === "remove" ? st.base?.find((x) => x.id === id) : undefined);
+    if (found) st.focusOn(found.location);
+    st.select(c.action === "remove" ? null : id);
+  };
   const n = changeCount(s.scenario);
   return (
     <section className="left-section" aria-labelledby="this-scenario">
@@ -91,12 +105,13 @@ export function ScenarioSection() {
         value={s.name} onChange={(e) => s.setName(e.target.value)} />
       <ul className="list scenario-rows" data-testid="scenario-list">
         {rows(s.scenario).map((r, i) => {
-          const [title, detail] = rowText(r, s.scenario, t, lang);
+          const [title, detail] = rowText(r, s.scenario, t, lang, st.nameOf);
           const editable = r.kind === "time" || r.kind === "weather";
           return (
             <li key={i}>
               <button type="button" className="scenario-row" aria-expanded={editable ? open === r.kind : undefined}
-                onClick={() => editable && setOpen(open === r.kind ? null : (r.kind as "time" | "weather"))}>
+                onClick={() => editable ? setOpen(open === r.kind ? null : (r.kind as "time" | "weather"))
+                  : r.kind === "station" && showStation(r.index)}>
                 <Glyph name={GLYPH[r.kind]} />
                 <span>
                   <span className="row-title">{title}</span>

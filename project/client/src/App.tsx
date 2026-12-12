@@ -5,6 +5,7 @@ import { ScenarioProvider, useScenario } from "./scenario/ScenarioContext";
 import { MapViewProvider } from "./map/MapViewContext";
 import { RunProvider } from "./run/RunContext";
 import { KpiProvider } from "./results/KpiContext";
+import { StationsProvider, useStations } from "./scenario/StationsContext";
 import { LeftPanel } from "./shell/LeftPanel";
 import { MapArea } from "./shell/MapArea";
 import { FullResults, ResultsPanel } from "./shell/ResultsPanel";
@@ -20,7 +21,9 @@ export default function App() {
       <RunProvider>
         <KpiProvider>
           <MapViewProvider>
-            <Shell />
+            <StationsProvider>
+              <Shell />
+            </StationsProvider>
           </MapViewProvider>
         </KpiProvider>
       </RunProvider>
@@ -35,7 +38,8 @@ function Shell() {
   const fullScreenScreen = s.screen === "data_sources" || s.screen === "settings";
   const { setFullScreen } = s;
   const { undo, redo } = useScenario();
-  useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v), undo, redo }), [setFullScreen, undo, redo]));
+  const { cancel } = useStations();
+  useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v), undo, redo, cancel }), [setFullScreen, undo, redo, cancel]));
   return (
     <>
       <div className={s.fullScreen ? "app full-screen" : "app"}>

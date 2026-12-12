@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { ApiError } from "../api/client";
 import type { scenariosApi } from "../api/scenarios";
 import { changeCount, dayKind, emptyScenario, fromSaved, rows, sofiaHour, timeText, type SavedScenario } from "./model";
-import { ScenarioProvider } from "./ScenarioContext";
+import { ScenarioProvider, useScenario } from "./ScenarioContext";
+import { StationsProvider, useStations } from "./StationsContext";
 import { ScenarioPicker } from "./ScenarioPicker";
 import { ScenarioSection } from "./ScenarioSection";
 
@@ -49,8 +50,11 @@ function fakeApi(fail = false) {
   return { api, store };
 }
 
+const stationList = async () => ({ stations: [
+  { id: "a1", service: "ambulance" as const, name: "Center", location: [23.32, 42.69] as [number, number], crews_total: 3 }] });
+
 function Ui({ api }: { api: typeof scenariosApi }) {
-  return <ScenarioProvider api={api}><ScenarioSection /><ScenarioPicker api={api} /></ScenarioProvider>;
+  return <ScenarioProvider api={api}><StationsProvider load={stationList}><ScenarioSection /><ScenarioPicker api={api} /></StationsProvider></ScenarioProvider>;
 }
 
 test("edit weather and time, undo and redo, save, open again from the picker", async () => {
@@ -96,4 +100,32 @@ test("a failed save says so where it happened and keeps the edits", async () => 
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Save" })); });
   expect(screen.getByRole("alert")).toHaveTextContent("server cannot be reached");
   expect(screen.getByRole("radio", { name: "Fog" })).toBeChecked();
+});
+
+function StationProbe() {
+  const { edit } = useScenario();
+  const st = useStations();
+  return (
+    <>
+      <button onClick={() => edit({ stations: [{ action: "set_crews", id: "a1", crews: 5, busy: 2 }, { action: "add", service: "fire", location: [23.4, 42.6], crews: 2 }] })}>changes</button>
+      <output data-testid="sel">{`${st.selected?.id ?? "-"}|${st.focus?.at.join(",") ?? "-"}`}</output>
+    </>
+  );
+}
+
+test("station changes are rows; clicking one selects the station and shows it on the map", async () => {
+  const { api } = fakeApi();
+  render(<ScenarioProvider api={api}><StationsProvider load={stationList}><ScenarioSection /><StationProbe /></StationsProvider></ScenarioProvider>);
+  await screen.findByText("changes");
+  await new Promise((r) => setTimeout(r, 10));
+  fireEvent.click(screen.getByText("changes"));
+  const list = screen.getByTestId("scenario-list");
+  expect(within(list).getByText("Crews changed")).toBeInTheDocument();
+  expect(within(list).getByText("Center · 5 crews, 2 busy")).toBeInTheDocument();
+  expect(within(list).getByText("Fire · 2 crews")).toBeInTheDocument();
+  expect(screen.getByTestId("change-count")).toHaveTextContent("2 changes");
+  fireEvent.click(within(list).getByText("New station").closest("button")!);
+  expect(screen.getByTestId("sel")).toHaveTextContent("new1|23.4,42.6");
+  fireEvent.click(within(list).getByText("Crews changed").closest("button")!);
+  expect(screen.getByTestId("sel")).toHaveTextContent("a1|23.32,42.69");
 });

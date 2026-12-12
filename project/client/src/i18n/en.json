@@ -46,7 +46,7 @@
       "station_add": "New station",
       "station_move": "Station moved",
       "station_remove": "Station removed",
-      "station_crews": "Crews changed",
+      "station_set_crews": "Crews changed",
       "incident": "Incident",
       "incident_detail": "{{ambulance}} ambulance · {{fire}} fire",
       "addition": "New district",
@@ -140,6 +140,20 @@
     "delete": "Delete",
     "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
+  },
+  "stations": {
+    "new": "New station",
+    "new_name": "New station {{id}}",
+    "marker": "{{name}}, {{service}}, {{crews}} crews",
+    "crews": "Crews",
+    "busy": "Busy",
+    "less": "Fewer: {{what}}",
+    "more": "More: {{what}}",
+    "move": "Move",
+    "remove": "Remove",
+    "close": "Close station",
+    "crews_detail": "{{name}} · {{crews}} crews, {{busy}} busy",
+    "add_detail": "{{service}} · {{crews}} crews"
   },
   "population": {
     "mode": "Show",

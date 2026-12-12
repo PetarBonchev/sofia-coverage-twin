@@ -5,10 +5,8 @@ export const WEATHER = ["live", "clear", "rain", "heavy_rain", "snow", "ice", "f
 export type Weather = (typeof WEATHER)[number];
 
 export type Works = { segment: number; state: "partial" | "full"; direction: "both" | "one" };
-export type StationChange = {
-  kind: "add" | "move" | "remove" | "crews"; id?: string | null; service?: string | null;
-  location?: [number, number] | null; crews?: number | null; busy?: number;
-};
+export type { StationChange } from "./stations";
+import type { StationChange } from "./stations";
 export type Incident = { location: [number, number]; ambulance: number; fire: number };
 
 export type ScenarioBody = {
