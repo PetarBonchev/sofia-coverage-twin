@@ -40,3 +40,5 @@ A scenario is the full set of inputs for one calculation. It describes one momen
 
 ## Open questions
 - none
+
+Interactive edits use the per-tab queue in core/stack. Older responses cannot replace a newer revision.

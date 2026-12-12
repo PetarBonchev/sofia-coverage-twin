@@ -1,3 +1,4 @@
+import { Activity } from "../run/activity";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import type { Map as MapLibreMap } from "maplibre-gl";
@@ -78,7 +79,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
     <MapFocus />
     <main className="map-area" aria-label={t("map.label")}>
       {version !== undefined ? <BaseMap dataVersion={version} /> : <div className="map-canvas" data-testid="map-canvas" />}
-      {!fullScreen && <TopStrip />}
+      {!fullScreen && <><TopStrip /><Activity /></>}
       {!fullScreen && <StationEditor />}
       {!fullScreen && <RecommendForm />}
       {!fullScreen && !rec.formOpen && !st.selected && st.mode === null && <IncidentEditor />}

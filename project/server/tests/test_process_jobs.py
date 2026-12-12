@@ -148,3 +148,21 @@ def test_rule6_errors_of_the_jobs(town):
     assert st["status"] == "failed" and set(st["error"]) == {"code", "message_key", "params"}
     st, _ = run(client, db, "compare", {"a": {"scenario_id": "nope"}, "b": "twin"})
     assert st["status"] == "failed" and st["error"]["code"] == "scenario_not_found"
+
+
+def test_latest_edit_only_cancels_unshared_work(town):
+    _, db, _, _ = town
+    def submit(tab, seq, weather):
+        return jobs.submit(db, "coverage", {"scenario": {"weather": weather}}, tab, seq)["job_id"]
+    a = submit("a", 1, "clear")
+    assert a == submit("b", 1, "clear")
+    job = jobs.claim(db)
+    assert jobs.status(db, a)["progress"] > 0
+    b = submit("a", 2, "rain")
+    assert jobs.status(db, a)["status"] == "running"
+    assert b == submit("b", 2, "rain")
+    jobs.run(db, job)
+    assert jobs.status(db, a)["error"]["code"] == "superseded"
+    assert submit("a", 1, "snow") == b
+    assert jobs.claim(db)["id"] == b
+    assert jobs.claim(db) is None

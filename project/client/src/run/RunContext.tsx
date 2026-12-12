@@ -1,3 +1,4 @@
+import { begin } from "./activity";
 // The coverage result of the scenario being edited (usability rules 2 and 8).
 // The first run starts from the results panel; after that every scenario change runs again.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -15,7 +16,7 @@ export type RunState = {
 };
 
 const RunCtx = createContext<RunState | null>(null);
-export const POLL_MS = 400;
+export const POLL_MS = 150;
 
 export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { children: ReactNode; api?: typeof runsApi; pollMs?: number }) {
   const { scenario } = useScenario();
@@ -27,6 +28,7 @@ export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { chi
   const seq = useRef(0);
 
   const start = useCallback(async (body: typeof scenario) => {
+    const update = begin("coverage");
     const mine = ++seq.current;                     // a newer run makes an older one stop listening
     setStatus("queued");
     setProgress(0);
@@ -36,6 +38,7 @@ export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { chi
       let job = await api.submit("coverage", coverageInputs(body));
       while (job.status === "queued" || job.status === "running") {
         if (stale()) return;
+        update(job);
         setStatus(job.status);
         setProgress(job.progress);
         await new Promise((r) => setTimeout(r, pollMs));
@@ -47,6 +50,7 @@ export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { chi
         setError(new ApiError(422, job.error ?? { code: "server", message_key: "error.server", params: {} }));
         return;
       }
+      update(job);
       const r = await api.result<CoverageResult>(job.job_id);
       if (stale()) return;
       setResult(r);
@@ -56,7 +60,7 @@ export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { chi
       if (stale()) return;
       setStatus("failed");
       setError(e instanceof ApiError ? e : new ApiError(0, { code: "network", message_key: "error.network", params: {} }));
-    }
+    } finally { update(); }
   }, [api, pollMs]);
 
   // once asked for, the result follows the scenario

@@ -53,3 +53,14 @@
 
 ## Open questions
 - 
+
+## Interactive queue
+
+The browser sends a tab ID and increasing revision alongside inputs. Each
+process follows the newest revision per tab. Concurrent equal inputs on the
+same version share a job. Another tab or an anonymous request keeps shared
+work alive. The last departing viewer supersedes unfinished work (failed
+with code `superseded`), checked on progress and completion. Live runs and
+exports are independent. District previews go first, then FIFO. Claim
+starts at 3%, routing ends at 80%, storage starts at 95%. Queued means
+waiting for a worker. Only completed output reaches 100%.

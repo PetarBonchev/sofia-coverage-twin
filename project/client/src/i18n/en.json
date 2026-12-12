@@ -1,4 +1,21 @@
 {
+  "work": {
+    "waiting": "Waiting for worker",
+    "loading": "Receiving results",
+    "saving": "Saving results",
+    "finishing": "Calculating results",
+    "routing": "Processing",
+    "preparing": "Preparing data",
+    "coverage": "Street times",
+    "areas": "Area times",
+    "population": "Population",
+    "additions": "District roads",
+    "dispatch": "Dispatch",
+    "kpis": "Coverage indicators",
+    "recommend": "Finding stations",
+    "compare": "Comparison",
+    "export": "Export"
+  },
   "app": {
     "name": "Sofia Coverage",
     "tagline": "emergency services twin",

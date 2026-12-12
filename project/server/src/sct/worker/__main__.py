@@ -7,7 +7,7 @@ from sct import jobs
 from sct.heartbeat import beat
 from sct.settings import database_url
 
-POLL_S = 1
+POLL_S = 0.1
 
 
 def main() -> None:

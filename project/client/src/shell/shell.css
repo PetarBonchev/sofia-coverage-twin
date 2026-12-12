@@ -296,3 +296,5 @@
 .live-dot { fill: var(--color-accent); stroke: var(--color-surface, #fff); stroke-width: 2; }
 .live-tip { position: absolute; top: 18px; transform: translateX(-50%); padding: 3px 6px; font-size: 12px; white-space: nowrap; pointer-events: none; }
 .live-table summary { cursor: pointer; color: var(--color-muted); font-size: 12px; }
+.activity { font-size: 12px; font-weight: 500; background: var(--color-accent); color: white; padding: 6px 10px; border-radius: 6px; }
+.map-area > .activity { position: absolute; top: 62px; left: 14px; pointer-events: none; z-index: 2; }

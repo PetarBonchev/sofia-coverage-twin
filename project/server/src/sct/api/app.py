@@ -40,7 +40,8 @@ async def execute(request: Request):
         raise ApiError(400, "invalid_json")
     inputs = body.get("inputs", body)
     with _conn() as conn:
-        out = jobs.submit(conn, request.path_params["process_id"], inputs)
+        out = jobs.submit(conn, request.path_params["process_id"], inputs,
+                          body.get("viewer"), body.get("revision", 0))
     return JSONResponse(out, status_code=201, headers={"Location": f"/api/v1/jobs/{out['job_id']}"})
 
 
