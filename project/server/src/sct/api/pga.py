@@ -46,3 +46,5 @@ def _processor(process_id: str):
 DispatchProcessor = _processor("dispatch")
 KpisProcessor = _processor("kpis")
 CompareProcessor = _processor("compare")
+RecommendProcessor = _processor("recommend")
+ExportProcessor = _processor("export")

@@ -79,11 +79,34 @@ def read_link(url_or_token: str) -> dict:
 
 # ---- CSV (rules 5-7) -------------------------------------------------------------------
 
+def kpi_order(keys) -> list[str]:
+    """The kpis/logic order, whatever order the keys come in (jsonb reorders them):
+    reached_* then buildings_* by minutes, then avg_time_s, p90_time_s, then the rest."""
+    def rank(k: str):
+        for i, pre in enumerate(("reached_", "buildings_")):
+            if k.startswith(pre):
+                try:
+                    return (i, float(k[len(pre):]), k)
+                except ValueError:
+                    return (i, float("inf"), k)
+        return ({"avg_time_s": 2, "p90_time_s": 3}.get(k, 4), 0.0, k)
+    return sorted(keys, key=rank)
+
+
+def _district_order(districts: dict) -> list:
+    def key(d):
+        try:
+            return (0, int(d), str(d))
+        except (TypeError, ValueError):
+            return (1, 0, str(d))
+    return sorted(districts, key=key)
+
+
 def columns(area: dict) -> list[tuple[str, tuple[str, ...]]]:
     """(column id, path into an area's KPIs), in a fixed order."""
     out = []
     for svc in ("ambulance", "fire"):
-        for key in area.get(svc, {}):
+        for key in kpi_order(area.get(svc, {})):
             cid = f"{svc}_{key}" if key in SERVICE_KEYS else key
             out.append((cid, (svc, key)))
     for key in ("white_spot_people", "people_present", "residents"):
@@ -96,6 +119,17 @@ def _at(d, path):
     for k in path:
         d = d.get(k) if isinstance(d, dict) else None
     return d
+
+
+def _name(names: dict, d) -> str:
+    """District name by id, whether the id came as a number or (from JSON) as text."""
+    for k in (d, str(d)):
+        if k in names:
+            return names[k]
+    try:
+        return names.get(int(d), str(d))
+    except (TypeError, ValueError):
+        return str(d)
 
 
 def csv_bytes(kpis: dict, lang: str, district_names: dict | None = None, compare: bool = False) -> bytes:
@@ -112,8 +146,8 @@ def csv_bytes(kpis: dict, lang: str, district_names: dict | None = None, compare
             head += [f"{label}_{t(lang, 'csv.a')}", f"{label}_{t(lang, 'csv.b')}", f"{label}_{t(lang, 'csv.diff')}"]
         else:
             head.append(label)
-    rows = [(t(lang, "csv.city"), city)] + [(names.get(d, names.get(str(d), str(d))), k)
-                                            for d, k in kpis.get("districts", {}).items()]
+    dist = kpis.get("districts", {})
+    rows = [(t(lang, "csv.city"), city)] + [(_name(names, d), dist[d]) for d in _district_order(dist)]
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\r\n")
     w.writerow(head)
@@ -213,8 +247,8 @@ def flat_kpis(area: dict) -> dict:
     """An area's KPIs as GeoPackage fields: `<service>_<kpi>` and the totals."""
     out = {}
     for svc in ("ambulance", "fire"):
-        for k, v in area.get(svc, {}).items():
-            out[f"{svc}_{k}"] = v
+        for k in kpi_order(area.get(svc, {})):
+            out[f"{svc}_{k}"] = area[svc][k]
     for k in ("white_spot_people", "people_present", "residents"):
         if k in area:
             out[k] = area[k]
@@ -401,7 +435,7 @@ def pdf_bytes(kind: str, content: dict, lang: str = "en", map_png: bytes | None 
     drows = [[t(lang, "csv.district")] + [kpi_label(lang, p[-1]) + (f" ({t(lang, f'service.{p[0]}')})" if len(p) == 2 and
                                                                        p[-1] in SERVICE_KEYS else "") for _, p in cols]]
     for d, area in k.get("districts", {}).items():
-        line = [names.get(d, names.get(str(d), str(d)))]
+        line = [_name(names, d)]
         for _, path in cols:
             v = _at(area, path)
             if cmp:

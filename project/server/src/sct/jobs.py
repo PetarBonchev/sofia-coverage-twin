@@ -109,7 +109,7 @@ def run(conn: psycopg.Connection, job: dict) -> None:
                 conn.execute("UPDATE job SET data_version = %s WHERE id = %s", (used, job["id"]))
                 conn.commit()
                 job = {**job, "data_version": used}
-        out = process.run(job["inputs"], Context(conn, job["data_version"], report))
+        out = process.run(job["inputs"], Context(conn, job["data_version"], report, job["id"]))
         if notice and isinstance(out, dict):
             out = {**out, "notice": notice}
         conn.execute("UPDATE job SET status = 'done', progress = 1, result = %s, updated_at = now() WHERE id = %s",

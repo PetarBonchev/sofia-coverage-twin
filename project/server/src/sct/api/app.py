@@ -105,6 +105,19 @@ async def job_result(request: Request):
         return JSONResponse(jobs.result(conn, request.path_params["job_id"]))
 
 
+async def job_file(request: Request):
+    """The file an export job made (export/logic)."""
+    job_id = request.path_params["job_id"]
+    with _conn() as conn:
+        jobs.result(conn, job_id)               # not done or failed: the error format
+        row = conn.execute("SELECT filename, content_type, data FROM export_file WHERE job_id = %s",
+                           (job_id,)).fetchone()
+    if row is None:
+        raise ApiError(404, "file_not_found", {"id": job_id})
+    return Response(bytes(row[2]), media_type=row[1],
+                    headers={"Content-Disposition": f'attachment; filename="{row[0]}"'})
+
+
 def _snake(code: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "_", code).lower().replace("-", "_")
 
@@ -160,6 +173,7 @@ routes = [
     Route("/api/v1/scenarios/{scenario_id}", scenario_item, methods=["GET", "PATCH", "DELETE"]),
     Route("/api/v1/jobs/{job_id}", job_status),
     Route("/api/v1/jobs/{job_id}/results", job_result),
+    Route("/api/v1/jobs/{job_id}/file", job_file),
     Mount("/api/v1", app=_pygeoapi()),
 ]
 

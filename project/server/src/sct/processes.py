@@ -17,6 +17,7 @@ class Context:
     conn: psycopg.Connection
     data_version: str | None
     report: Callable[[float], None]   # progress 0..1
+    job_id: str | None = None
 
 
 @dataclass
@@ -109,7 +110,7 @@ def _scenario(raw):
         raise ProcessError(e.code, e.params)
 
 
-def _cached_run(name: str, inputs: dict, ctx: Context, work) -> dict:
+def _cached_run(name: str, inputs: dict, ctx: Context, work, extra_key: str = "") -> dict:
     """Run `work(state, scenario, crews)` with the result cache (core/stack rule 7)."""
     from sct import scenario as S
     from sct.station_settings import base_crews
@@ -123,7 +124,7 @@ def _cached_run(name: str, inputs: dict, ctx: Context, work) -> dict:
         except S.ScenarioError as e:
             raise ProcessError(e.code, e.params)
 
-    key = s.key(ctx.data_version) + (":crews=" + json.dumps(crews, sort_keys=True) if crews else "")
+    key = s.key(ctx.data_version) + (":crews=" + json.dumps(crews, sort_keys=True) if crews else "") + extra_key
     result, hit = cached(ctx.conn, name, key, ctx.data_version, go)
     return {**result, "cached": hit}
 
@@ -207,6 +208,119 @@ def _compare(inputs: dict, ctx: Context) -> dict:
                   **out})
 
 
+def _recommend(inputs: dict, ctx: Context) -> dict:
+    """recommend/logic: the optimal stations, their real spots and the explanation."""
+    from sct import recommend as RC
+    service, mode = inputs.get("service"), inputs.get("mode", "add")
+    try:
+        k, new_crews = int(inputs.get("k", 2)), int(inputs.get("new_crews", 1))
+    except (TypeError, ValueError):
+        raise ProcessError("invalid_number", {"field": "k"})
+
+    def work(state, s, crews):
+        try:
+            out = RC.recommend(ctx.conn, state, s, service, mode, k, new_crews, crews)
+            ctx.report(0.6)
+            out = RC.with_spots(ctx.conn, state, s, out, crews)
+            ctx.report(0.8)
+            return {"scenario": s.to_json(), **RC.explain(ctx.conn, state, s, out, crews)}
+        except RC.RecommendError as e:
+            raise ProcessError(e.code, e.params)
+    return _cached_run("recommend", inputs, ctx, work,
+                       f":recommend={service}/{mode}/{k}/{new_crews}")
+
+
+EXPORT_FORMATS = {"pdf": ("application/pdf", "pdf"), "csv": ("text/csv; charset=utf-8", "csv"),
+                  "gpkg": ("application/geopackage+sqlite3", "gpkg"), "link": (None, None)}
+EXPORT_CONTENT = ("scenario", "compare", "recommend")
+
+
+def _from_job(conn, job_id: str, process: str) -> dict:
+    from sct.errors import ApiError
+    try:
+        row = jobs_get(conn, job_id)
+    except ApiError as e:
+        raise ProcessError(e.code, e.params)
+    if row["process"] != process or row["status"] != "done":
+        raise ProcessError("invalid_from_job", {"id": job_id, "process": process})
+    return {"data_version": row["data_version"], **row["result"]}
+
+
+def jobs_get(conn, job_id):
+    from sct import jobs
+    return jobs.get(conn, job_id)
+
+
+def _export(inputs: dict, ctx: Context) -> dict:
+    """export/logic: a PDF report, a link, a CSV or a GeoPackage of what is on screen."""
+    import base64
+    from sct import compute, export as X, scenario as S
+    from sct.data import quality
+    from sct.data_status import sources
+    from sct.station_settings import base_crews
+    fmt, content, lang = inputs.get("format"), inputs.get("content", "scenario"), inputs.get("lang", "en")
+    if fmt not in EXPORT_FORMATS:
+        raise ProcessError("invalid_export_format", {"format": fmt, "allowed": sorted(EXPORT_FORMATS)})
+    if content not in EXPORT_CONTENT:
+        raise ProcessError("invalid_export_content", {"content": content, "allowed": list(EXPORT_CONTENT)})
+    conn, v, crews = ctx.conn, ctx.data_version, base_crews(ctx.conn)
+
+    # what is on screen
+    if content == "compare":
+        cmp = _from_job(conn, inputs["from_job"], "compare") if inputs.get("from_job") else _compare(inputs, ctx)
+        sc, v = cmp["scenario_a"], cmp["data_version_a"]
+    elif content == "recommend":
+        if not inputs.get("from_job"):
+            raise ProcessError("invalid_from_job", {"id": None, "process": "recommend"})
+        rec = _from_job(conn, inputs["from_job"], "recommend")
+        sc, v = rec["scenario"], rec["data_version"]
+    else:
+        sc = _scenario(inputs.get("scenario")).to_json()
+    ctx.report(0.2)
+
+    if fmt == "link":                                               # rules 3-4
+        view = inputs.get("view") or {}
+        return {"format": "link", "url": X.make_link(inputs.get("app_url", "http://localhost:5173/"), sc, v, view)}
+
+    state = _state().get(conn, v)
+    col = "name_bg" if lang == "bg" else "name_en"
+    names = {r[0]: r[1] for r in conn.execute(f"SELECT id, {col} FROM version_district WHERE data_version = %s", (v,))}
+
+    def run_of(scen: dict):
+        s = _scenario(scen)
+        try:
+            r = compute.run(conn, state, s, base_crews=crews)
+        except S.ScenarioError as e:
+            raise ProcessError(e.code, e.params)
+        return s, r, compute.kpis(conn, state, r, s)
+
+    if fmt == "csv":                                                # rules 5-7
+        data = X.csv_bytes(cmp["kpis"], lang, names, compare=True) if content == "compare" \
+            else X.csv_bytes(rec["kpis"] if content == "recommend" else run_of(sc)[2], lang, names,
+                             compare=content == "recommend")
+    elif fmt == "gpkg":                                             # rules 8-9
+        after = (rec.get("scenario_after_spots") or rec["scenario_after"]) if content == "recommend" else sc
+        s, r, k = run_of(after)
+        data = X.gpkg_bytes(X.run_layers(conn, state, r, s, k, rec if content == "recommend" else None))
+    else:                                                           # rules 1-2
+        png = base64.b64decode(inputs["map_png"]) if inputs.get("map_png") else None
+        if content == "compare":
+            body = {"scenario_a": cmp["scenario_a"], "scenario_b": cmp["scenario_b"], "data_version": v, "compare": cmp}
+        elif content == "recommend":
+            body = {"scenario": sc, "data_version": v, "kpis": run_of(rec["scenario_after"])[2], "recommendation": rec}
+        else:
+            body = {"scenario": sc, "data_version": v, "kpis": run_of(sc)[2]}
+        data = X.pdf_bytes(content, body, lang, png, names, sources(conn).get("sources", []), quality.reports(conn, v))
+    ctx.report(0.9)
+    ctype, ext = EXPORT_FORMATS[fmt]
+    filename = f"sct-{content}-{v}.{ext}"
+    conn.execute("INSERT INTO export_file (job_id, filename, content_type, data) VALUES (%s, %s, %s, %s) "
+                 "ON CONFLICT (job_id) DO UPDATE SET filename = EXCLUDED.filename, "
+                 "content_type = EXCLUDED.content_type, data = EXCLUDED.data", (ctx.job_id, filename, ctype, data))
+    return {"format": fmt, "content": content, "filename": filename, "content_type": ctype,
+            "size_bytes": len(data), "file": f"/api/v1/jobs/{ctx.job_id}/file", "export_data_version": v}
+
+
 _SCENARIO_IN = {"scenario": {"title": "scenario", "schema": {"type": "object"}, "minOccurs": 0, "maxOccurs": 1},
                 "scenario_id": {"title": "scenario_id", "schema": {"type": "string"}, "minOccurs": 0, "maxOccurs": 1}}
 
@@ -222,6 +336,30 @@ REGISTRY: dict[str, Process] = {
         description="Every KPI for the city and each district under a scenario",
         inputs=_SCENARIO_IN,
         outputs={"kpis": {"title": "kpis", "schema": {"type": "object"}}},
+    ),
+    "recommend": Process(
+        run=_recommend,
+        description="The optimal places for new or moved stations of one service, with real spots and explanation",
+        inputs={**_SCENARIO_IN,
+                "service": {"title": "service", "schema": {"enum": ["ambulance", "fire"]}, "minOccurs": 1, "maxOccurs": 1},
+                "mode": {"title": "mode", "schema": {"enum": ["add", "move", "redesign"]}, "minOccurs": 0, "maxOccurs": 1},
+                "k": {"title": "k", "schema": {"type": "integer"}, "minOccurs": 0, "maxOccurs": 1},
+                "new_crews": {"title": "new_crews", "schema": {"type": "integer"}, "minOccurs": 0, "maxOccurs": 1}},
+        outputs={"stations": {"title": "stations", "schema": {"type": "array"}}},
+    ),
+    "export": Process(
+        run=_export,
+        description="PDF report, link, CSV or GeoPackage of a scenario, a comparison or a recommendation",
+        inputs={**_SCENARIO_IN,
+                "format": {"title": "format", "schema": {"enum": sorted(EXPORT_FORMATS)}, "minOccurs": 1, "maxOccurs": 1},
+                "content": {"title": "content", "schema": {"enum": list(EXPORT_CONTENT)}, "minOccurs": 0, "maxOccurs": 1},
+                "from_job": {"title": "from_job", "schema": {"type": "string"}, "minOccurs": 0, "maxOccurs": 1},
+                "lang": {"title": "lang", "schema": {"enum": ["en", "bg"]}, "minOccurs": 0, "maxOccurs": 1},
+                "map_png": {"title": "map_png", "schema": {"type": "string", "contentEncoding": "base64"},
+                            "minOccurs": 0, "maxOccurs": 1},
+                "view": {"title": "view", "schema": {"type": "object"}, "minOccurs": 0, "maxOccurs": 1},
+                "app_url": {"title": "app_url", "schema": {"type": "string"}, "minOccurs": 0, "maxOccurs": 1}},
+        outputs={"file": {"title": "file", "schema": {"type": "string"}}},
     ),
     "compare": Process(
         run=_compare,
