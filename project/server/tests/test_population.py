@@ -88,12 +88,13 @@ def test_load_rules_1_2_4_and_drop_outside(db, tmp_path):
     first = NAMES[0]                        # square 0: residents 1000
     cells = [(23.002, 42.700, 30), (23.008, 42.700, 10),      # both in square 0 → 750 and 250
              (23.5, 42.7, 99)]                                # outside all districts (rule 5 of districts)
+    cells += [(23.005 + i * .01, 42.705, 1) for i in range(1, 24)]    # one cell in every other district
     g, e = _write_sources(tmp_path, cells, [(23.002, 42.700, 60, 120)])
     P.load(db, T, g, e)
     pts = P.points(db, v)
-    assert len(pts["id"]) == 2
-    assert set(pts["district"]) == {ids[first]}
-    assert sorted(pts["residents"].round(3)) == [250, 750]
+    assert len(pts["id"]) == 25
+    mine = pts["district"] == ids[first]
+    assert sorted(pts["residents"][mine].round(3)) == [250, 750]
     # rules 3-4: the ENACT cell's day population (60) over the residents of the points in it
     keys = P.cells_of(pts["lon"], pts["lat"])
     enact_key = P.cells_of(np.array([23.002]), np.array([42.700]))[0]

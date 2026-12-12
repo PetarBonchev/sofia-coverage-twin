@@ -141,6 +141,15 @@ def load(conn: psycopg.Connection, fetched_at: datetime, ghs: Path = GHS, enact:
             arr = "{" + ",".join(f"{v:.5g}" for v in ratios[n]) + "}"
             cp.write_row((fetch_id, n + 1, int(dist[n]), dfetch, float(val[i]), float(res[n]), arr,
                           f"SRID=4326;POINT({lon[i]:.7f} {lat[i]:.7f})"))
+    from sct.data import quality
+    from sct.parameters import defaults
+    checks = quality.population(conn, fetch_id, defaults())
+    quality.record(conn, fetch_id, None, checks)
+    if quality.failed(checks):
+        conn.execute("DELETE FROM data.population_point WHERE fetch_id = %s", (fetch_id,))
+        conn.execute("UPDATE source_fetch SET status = 'failed', error = 'quality' WHERE id = %s", (fetch_id,))
+        conn.commit()
+        raise quality.QualityError(checks)
     conn.execute(
         "INSERT INTO data_version_fetch (data_version, source, fetch_id) "
         "SELECT id, %s, %s FROM data_version v WHERE NOT EXISTS "

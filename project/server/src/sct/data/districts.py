@@ -106,6 +106,15 @@ def load(conn: psycopg.Connection, borders: Path, census: Path, fetched_at: date
             "INSERT INTO data.district (fetch_id, id, name_bg, name_en, residents_2021, geom) "
             "VALUES (%s, %s, %s, %s, %s, ST_SetSRID(ST_GeomFromText(%s), 4326))",
             (fetch_id, d["id"], d["name_bg"], d["name_en"], d["residents_2021"], d["geom"].wkt))
+    from sct.data import quality
+    from sct.parameters import defaults
+    checks = quality.districts(conn, fetch_id, defaults())
+    quality.record(conn, fetch_id, None, checks)
+    if quality.failed(checks):
+        conn.execute("DELETE FROM data.district WHERE fetch_id = %s", (fetch_id,))
+        conn.execute("UPDATE source_fetch SET status = 'failed', error = 'quality' WHERE id = %s", (fetch_id,))
+        conn.commit()
+        raise quality.QualityError(checks)
     conn.execute(
         "INSERT INTO data_version_fetch (data_version, source, fetch_id) "
         "SELECT id, %s, %s FROM data_version v WHERE NOT EXISTS "

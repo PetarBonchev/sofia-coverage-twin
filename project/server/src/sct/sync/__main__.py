@@ -7,6 +7,7 @@ import psycopg
 from apscheduler.schedulers.blocking import BlockingScheduler
 
 from sct.data import weather
+from sct.data.quality import QualityError
 from sct.db.versions import newest_version, prune_versions, record_fetch
 from sct.heartbeat import beat
 from sct.parameters import defaults
@@ -22,7 +23,7 @@ def osm_sync() -> None:
     with psycopg.connect(database_url()) as conn:
         try:
             osm_version(conn, datetime.now(SOFIA).date())
-        except osm.SyncError as e:
+        except (osm.SyncError, QualityError) as e:
             log.error("osm sync failed, last good data stays: %s", e)    # rule 6
             return
         gone = prune_versions(conn, defaults()["keep_weeks"])
@@ -35,6 +36,8 @@ def weather_sync() -> None:
         try:
             weather.refresh(conn, defaults(), datetime.now(SOFIA))
             log.info("weather sync done")
+        except QualityError as e:   # recorded as a failed fetch by refresh
+            log.error("weather sync failed its quality check: %s", e)
         except OSError as e:   # network errors: the stored forecast stays
             conn.rollback()
             record_fetch(conn, weather.SOURCE, datetime.now(SOFIA), status="failed", error=str(e)[:1000])

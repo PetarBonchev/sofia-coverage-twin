@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 import psycopg
 
-from sct.data import buildings, candidate_sites, districts, population, road_network, stations
+from sct.data import buildings, candidate_sites, districts, population, quality, road_network, stations
 from sct.db.versions import newest_version
 from sct.parameters import defaults
 from sct.settings import data_dir
@@ -36,11 +36,25 @@ def osm_version(conn: psycopg.Connection, on: date, source: str | Path = osm.GEO
     ex = osm.sync(conn, osm_dir or data_dir() / "osm", on, source)
     log.info("osm sync: data version %s", ex.data_version)
     p = defaults()
-    road_network.load(conn, ex.data_version)
-    buildings.load(conn, ex.data_version)
-    stations.load(conn, ex.data_version, now, p["match_radius"])
-    candidate_sites.load(conn, ex.data_version, p)
-    return ex.data_version
+    v = ex.data_version
+    road_network.load(conn, v)
+    buildings.load(conn, v)
+    stations.load(conn, v, now, p["match_radius"])
+    # core/data/quality rules 1-2: checked before the version is used; a fail drops it
+    checks = quality.roads(conn, v, p) + quality.buildings(conn, v, p) + quality.stations(conn, v, p)
+    quality.record(conn, ex.fetch_id, v, checks)
+    conn.commit()
+    if quality.failed(checks):
+        err = quality.QualityError(checks)
+        conn.execute("DELETE FROM data_version WHERE id = %s", (v,))
+        conn.execute("UPDATE source_fetch SET status = 'failed', error = %s WHERE id = %s",
+                     (("quality: " + str(err))[:1000], ex.fetch_id))
+        conn.commit()
+        osm.remove_files(ex.path.parent.parent, [v])
+        log.error("osm load failed its quality checks, last good data stays: %s", err)
+        raise osm.SyncError(f"quality: {err}")
+    candidate_sites.load(conn, v, p)
+    return v
 
 
 def resolve(conn: psycopg.Connection, wanted: str,

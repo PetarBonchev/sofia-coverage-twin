@@ -77,8 +77,18 @@ def store(conn: psycopg.Connection, kind: str, hours: list[Hour], fetched_at: da
 def refresh(conn: psycopg.Connection, params: dict, now: datetime, get=fetch) -> None:
     """Every `weather_refresh`: the 7-day forecast, plus the archive for past
     hours that still hold forecast values."""
+    from sct.data import quality
     u = url("forecast", params)
-    store(conn, "forecast", parse(get(u)), now, u)
+    hours = parse(get(u))
+    checks = quality.weather(sum(1 for h in hours if h.hour >= now), params)
+    if quality.failed(checks):      # core/data/quality rule 2: the stored forecast stays
+        fid = record_fetch(conn, SOURCE, now, ref=u, status="failed", error="quality: forecast_hours")
+        quality.record(conn, fid, None, checks)
+        conn.commit()
+        raise quality.QualityError(checks)
+    fid = store(conn, "forecast", hours, now, u)
+    quality.record(conn, fid, None, checks)
+    conn.commit()
     first = conn.execute("SELECT min(hour) FROM data.weather_hour WHERE kind = 'forecast' AND hour < %s",
                          (now - timedelta(days=2),)).fetchone()[0]
     if first is not None:                # the archive lags about two days
