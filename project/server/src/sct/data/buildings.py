@@ -21,6 +21,8 @@ class Building:
     footprint_m2: float
     lon: float
     lat: float
+    outline: str | None = None          # WKT footprint, for the map only
+    height_m: float | None = None       # OSM `height`, for the 3D view
 
 
 def _levels(v: str | None) -> float | None:
@@ -28,6 +30,18 @@ def _levels(v: str | None) -> float | None:
         return float(v) if v else None
     except ValueError:
         return None
+
+
+def _height(v: str | None) -> float | None:
+    """OSM `height` in metres: "12", "12 m", "12.5m"; feet and junk are ignored."""
+    if not v:
+        return None
+    v = v.strip().lower().removesuffix("m").strip()
+    try:
+        h = float(v)
+    except ValueError:
+        return None
+    return h if 0 < h < 1000 else None
 
 
 def read(path: Path) -> list[Building]:
@@ -49,18 +63,21 @@ def read(path: Path) -> list[Building]:
         area = abs(GEOD.geometry_area_perimeter(shape)[0])
         oid = f"w{obj.orig_id()}" if obj.from_way() else f"r{obj.orig_id()}"
         out.append(Building(oid, btype, _levels(obj.tags.get("building:levels")), obj.tags.get("start_date"),
-                            round(area, 1), c.x, c.y))
+                            round(area, 1), c.x, c.y, shape.wkt, _height(obj.tags.get("height"))))
     return out
 
 
 def store(conn: psycopg.Connection, data_version: str, fetch_id: int, buildings: list[Building]) -> None:
     conn.execute("DELETE FROM data.building WHERE data_version = %s", (data_version,))
     with conn.cursor() as cur, cur.copy(
-            "COPY data.building (data_version, id, building_type, levels, start_date, footprint_m2, geom, fetch_id) "
-            "FROM STDIN") as cp:
+            "COPY data.building (data_version, id, building_type, levels, start_date, footprint_m2, geom, fetch_id, "
+            "outline, height_m) FROM STDIN") as cp:
         for b in buildings:
+            outline = None
+            if b.outline:
+                outline = f"SRID=4326;{b.outline}" if b.outline.startswith("MULTI") else f"SRID=4326;MULTIPOLYGON({b.outline[len('POLYGON'):].strip()})"
             cp.write_row((data_version, b.id, b.building_type, b.levels, b.start_date, b.footprint_m2,
-                          f"SRID=4326;POINT({b.lon} {b.lat})", fetch_id))
+                          f"SRID=4326;POINT({b.lon} {b.lat})", fetch_id, outline, b.height_m))
     assign_districts(conn, data_version)
     conn.commit()
 

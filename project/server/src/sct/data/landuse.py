@@ -1,7 +1,9 @@
-"""Residential land use from the OSM extract (future-district/data rule 3, Q7).
+"""Land use from the OSM extract.
 
-Many Sofia buildings are `building=yes`; inside `landuse=residential` the
-preset criteria treat them as residential.
+- `residential` (future-district/data rule 3, Q7): many Sofia buildings are
+  `building=yes`; inside `landuse=residential` the preset criteria treat them
+  as residential.
+- `green`: parks and grass, drawn on the base map (core/view/map rule 1).
 """
 from __future__ import annotations
 
@@ -12,28 +14,46 @@ import psycopg
 from shapely import wkb
 
 
-def read(path: Path) -> list[tuple[str, str]]:
-    """(osm id, WKT) of every `landuse=residential` area."""
+GREEN = {"leisure": {"park", "garden", "playground"},
+         "landuse": {"grass", "meadow", "forest", "recreation_ground", "village_green"},
+         "natural": {"wood", "grassland", "scrub"}}
+
+
+def kind_of(tags) -> str | None:
+    if tags.get("landuse") == "residential":
+        return "residential"
+    if any(tags.get(k) in v for k, v in GREEN.items()):
+        return "green"
+    return None
+
+
+def read(path: Path) -> list[tuple[str, str, str]]:
+    """(osm id, kind, WKT) of every residential and green area."""
     factory = osmium.geom.WKBFactory()
     out = []
-    fp = osmium.FileProcessor(str(path)).with_areas().with_filter(osmium.filter.TagFilter(("landuse", "residential")))
+    pairs = [("landuse", "residential")] + [(k, v) for k, vs in GREEN.items() for v in sorted(vs)]
+    fp = osmium.FileProcessor(str(path)).with_areas().with_filter(osmium.filter.TagFilter(*pairs))
     for o in fp:
         if not o.is_area():
+            continue
+        kind = kind_of(o.tags)
+        if kind is None:
             continue
         try:
             shape = wkb.loads(factory.create_multipolygon(o), hex=True)
         except RuntimeError:
             continue
-        out.append((f"w{o.orig_id()}" if o.from_way() else f"r{o.orig_id()}", shape.wkt))
+        out.append((f"w{o.orig_id()}" if o.from_way() else f"r{o.orig_id()}", kind, shape.wkt))
     return out
 
 
-def store(conn: psycopg.Connection, data_version: str, fetch_id: int, areas: list[tuple[str, str]]) -> None:
+def store(conn: psycopg.Connection, data_version: str, fetch_id: int, areas: list[tuple]) -> None:
     conn.execute("DELETE FROM data.landuse WHERE data_version = %s", (data_version,))
-    for oid, wkt in areas:
+    for a in areas:
+        oid, kind, wkt = a if len(a) == 3 else (a[0], "residential", a[1])
         conn.execute("INSERT INTO data.landuse (data_version, osm_id, kind, geom, fetch_id) "
-                     "VALUES (%s, %s, 'residential', ST_Multi(ST_SetSRID(ST_GeomFromText(%s), 4326)), %s)",
-                     (data_version, oid, wkt, fetch_id))
+                     "VALUES (%s, %s, %s, ST_Multi(ST_SetSRID(ST_GeomFromText(%s), 4326)), %s)",
+                     (data_version, oid, kind, wkt, fetch_id))
 
 
 def load(conn: psycopg.Connection, data_version: str) -> int:

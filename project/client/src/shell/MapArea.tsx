@@ -1,4 +1,9 @@
+import { useEffect, useMemo, useState } from "react";
+import { api } from "../api/client";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import { useTranslation } from "react-i18next";
+import { BaseMap } from "../map/BaseMap";
+import { MapContext } from "../map/MapContext";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
 import { Glyph, GlyphButton } from "../style/glyphs";
 
@@ -6,9 +11,25 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
   fullScreen: boolean; onFullScreen: (v: boolean) => void; actionBarHidden: boolean; onToggleActionBar: () => void;
 }) {
   const { t } = useTranslation();
+  const [map, setMap] = useState<MapLibreMap | null>(null);
+  // Tiles always name their data version, so a cached tile of an older version is never shown.
+  const [version, setVersion] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let gone = false;
+    api<{ versions: { id: string }[] }>("GET", "/data-sources")
+      .then((d) => !gone && setVersion(d.versions[0]?.id ?? null))
+      .catch(() => !gone && setVersion(null));
+    return () => { gone = true; };
+  }, []);
+  const ctx = useMemo(() => ({ map, setMap }), [map]);
+  const locate = () => navigator.geolocation?.getCurrentPosition(
+    (p) => map?.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 15 }),
+    () => {},
+  );
   return (
+    <MapContext.Provider value={ctx}>
     <main className="map-area" aria-label={t("map.label")}>
-      <div className="map-canvas" data-testid="map-canvas" />
+      {version !== undefined ? <BaseMap dataVersion={version} /> : <div className="map-canvas" data-testid="map-canvas" />}
       {!fullScreen && (
         <div className="top-strip" data-testid="top-strip">
           <div className="top-left" data-testid="top-strip-left" />
@@ -16,10 +37,10 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
         </div>
       )}
       <div className="map-controls box" role="group" aria-label={t("map.label")} data-testid="map-controls">
-        <GlyphButton name="plus" label={t("map.zoom_in")} />
-        <GlyphButton name="minus" label={t("map.zoom_out")} />
-        <GlyphButton name="compass" label={t("map.north")} />
-        <GlyphButton name="locate" label={t("map.locate")} />
+        <GlyphButton name="plus" label={t("map.zoom_in")} onClick={() => map?.zoomIn()} />
+        <GlyphButton name="minus" label={t("map.zoom_out")} onClick={() => map?.zoomOut()} />
+        <GlyphButton name="compass" label={t("map.north")} onClick={() => map?.resetNorthPitch()} />
+        <GlyphButton name="locate" label={t("map.locate")} onClick={locate} />
         {!fullScreen && <GlyphButton name="expand" label={t("map.full_screen")} onClick={() => onFullScreen(true)} />}
       </div>
       {fullScreen && (
@@ -47,5 +68,6 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
         </div>
       )}
     </main>
+    </MapContext.Provider>
   );
 }

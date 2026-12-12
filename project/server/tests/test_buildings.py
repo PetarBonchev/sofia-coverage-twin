@@ -60,3 +60,18 @@ def test_real_sample(db, tmp_path):
     small, typed = db.execute("SELECT count(*) FILTER (WHERE footprint_m2 < 1), count(DISTINCT building_type) "
                               "FROM data.building").fetchone()
     assert small == 0 and typed > 5
+
+
+def test_outline_and_height_for_the_map(tmp_path, db):
+    """core/view/map rules 1-2: the footprint and the OSM `height` are kept next to the centre point."""
+    p = write_osm(tmp_path / "b.osm", {**square(1, 0, 0), **square(20, 100, 0)},
+                  [(10, ring(1), {"building": "apartments", "height": "24 m"}),
+                   (11, ring(20), {"building": "house", "height": "tall"})])
+    a, b = sorted(buildings.read(p), key=lambda x: x.id)
+    assert a.outline.startswith(("POLYGON", "MULTIPOLYGON")) and a.height_m == 24 and b.height_m is None
+    v = create_version(db, record_fetch(db, "osm", T), date(2026, 12, 7))
+    buildings.store(db, v, record_fetch(db, "osm", T), [a, b])
+    rows = db.execute("SELECT id, GeometryType(outline), GeometryType(geom), round(ST_Area(outline::geography)), height_m "
+                      "FROM data.building WHERE data_version = %s ORDER BY id", (v,)).fetchall()
+    assert [r[:3] for r in rows] == [("w10", "MULTIPOLYGON", "POINT"), ("w11", "MULTIPOLYGON", "POINT")]
+    assert rows[0][3] == pytest.approx(400, rel=0.02) and rows[0][4] == 24

@@ -18,6 +18,7 @@
    - Background `#E3E0D9`. Parks and grass `#D6DCC8`.
    - Every coloured street has a thin dark edge: `#24211D` at 38% opacity, slightly wider than the street, drawn under it.
    - Street width grows with road class (main roads widest).
+   Readings (P5-03): before a result arrives, streets are `#F6F2EA` (the 3D top tone), because white means a white spot (core/view/time-scale rule 4). Flat building footprints show from zoom 13 in `#D4CDC1` with `#968E82` edges; `#E2DCD1` is too close to the background to be seen. Parks and grass are OSM `leisure=park|garden|playground`, `landuse=grass|meadow|forest|recreation_ground|village_green` and `natural=wood|grassland|scrub`. Tiles always name their data version, so a cached tile of an older version is never shown.
 2. **3D view** (street zoom)
    - Past a set zoom, the map tilts and buildings rise as plain blocks.
    - Building height: the OSM `height` tag, else `building:levels` × a level height.

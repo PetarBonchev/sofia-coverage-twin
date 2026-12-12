@@ -14,6 +14,8 @@
 2. Each building gets the district its centre falls in.
 3. Buildings are snapped to streets like any other point (core/logic/travel-time/snapping).
 
+Reading (P5-03): next to the centre point, each building keeps its footprint (`outline`) and the OSM `height` tag in metres (`height_m`). These are used only by the map (core/view/map rules 1–2); every computation still uses the point.
+
 ## Examples
 - An OSM polygon with `building=apartments` → one point at its centre, `building_type = apartments`.
 
