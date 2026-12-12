@@ -10,6 +10,8 @@ import { cellOf, districtName, formatDiff, formatKpi, kpiLabel, lowestDistricts,
 import { ErrorLine } from "../ui/parts";
 import { useRecommend } from "../recommend/RecommendContext";
 import { RecommendPanel } from "../recommend/RecommendViews";
+import { useCompare } from "../compare/CompareContext";
+import { ComparePanel } from "../compare/CompareViews";
 
 const SERVICE_GLYPH = { ambulance: "ambulance", fire: "fire" } as const;
 
@@ -106,12 +108,13 @@ function WhiteSpots({ r }: { r: KpiResult }) {
   );
 }
 
-export function ResultsPanel({ onExpand }: { onExpand: () => void }) {
+export function ResultsPanel({ onExpand, onCompare }: { onExpand: () => void; onCompare?: () => void }) {
   const { t } = useTranslation();
   const r = useRun();
   const { result, loading, failed } = useKpis();
   const { service } = useMapView();
   const rec = useRecommend();
+  const cmp = useCompare();
   return (
     <aside className="results" aria-labelledby="results-title" data-testid="results-panel">
       <header className="results-header">
@@ -122,7 +125,7 @@ export function ResultsPanel({ onExpand }: { onExpand: () => void }) {
         </span>
       </header>
       <div className="results-body">
-        {rec.result ? <RecommendPanel /> : result ? (
+        {cmp.active ? <ComparePanel onExpand={onCompare ?? onExpand} /> : rec.result ? <RecommendPanel /> : result ? (
           <div className="kpis" aria-busy={loading}>
             <ServiceKpis r={result} svc={service} stale={loading} />
             <WhiteSpots r={result} />
@@ -142,7 +145,8 @@ export function ResultsPanel({ onExpand }: { onExpand: () => void }) {
         )}
       </div>
       <footer className="results-footer">
-        <button type="button" className="btn btn-plain"><Glyph name="collapse" /> {t("results.compare")}</button>
+        <button type="button" className={cmp.active ? "btn btn-plain on" : "btn btn-plain"} aria-pressed={cmp.active}
+          onClick={() => (cmp.active ? cmp.close() : cmp.open())}><Glyph name="collapse" /> {t("results.compare")}</button>
       </footer>
     </aside>
   );

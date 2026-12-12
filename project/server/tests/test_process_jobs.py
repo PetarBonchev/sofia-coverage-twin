@@ -132,6 +132,11 @@ def test_compare_job_with_the_twin_and_with_two_saved_scenarios(town):
     sb = scenarios_store.save(db, {"name": "B", "scenario": {**a, "works": []}})
     _, r2 = run(client, db, "compare", {"a": {"scenario_id": sa["id"]}, "b": {"scenario_id": sb["id"]}})
     assert r2.json()["kpis"] == body["kpis"]
+    st3, r3 = run(client, db, "compare", {"a": {"scenario": a}, "b": {"reference": "snow"}})   # compare rule 5
+    assert st3["status"] == "done", st3
+    assert r3.json()["scenario_b"]["weather"] == "snow" and r3.json()["scenario_b"]["time"].endswith("08:00:00+02:00")
+    st4, _ = run(client, db, "compare", {"a": {"scenario": a}, "b": {"reference": "lava"}})
+    assert st4["status"] == "failed" and st4["error"]["code"] == "invalid_compare_side"
 
 
 def test_rule6_errors_of_the_jobs(town):

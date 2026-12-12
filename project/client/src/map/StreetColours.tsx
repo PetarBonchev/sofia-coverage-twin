@@ -8,6 +8,8 @@ import { useScenario } from "../scenario/ScenarioContext";
 import { useMap, whenReady } from "./MapContext";
 import { useMapView } from "./MapViewContext";
 import { colourFor, limitsOf } from "./timeScale";
+import { useCompare } from "../compare/CompareContext";
+import { diffColours } from "../compare/compare";
 
 /** Reading (P6-01): while a new result computes, the old colours fade to this opacity (usability rule 2). */
 export const COMPUTING_OPACITY = 0.35;
@@ -29,9 +31,23 @@ export function StreetColours() {
   const { scenario } = useScenario();
   const { limit, max } = limitsOf(scenario.parameters, service);
   const painted = useRef<string>("");
+  const cmp = useCompare();
+  const diff = cmp.active && cmp.result ? cmp.result.street_diff_s[service] : null;
+
+  // compare/logic: while compare is on, every street shows A − B on the difference scale (core/view/style rule 8)
+  useEffect(() => {
+    if (!map || !diff) return;
+    const key = `compare|${cmp.result?.data_version_b}|${service}|${Object.keys(diff).length}`;
+    whenReady(map, () => {
+      if (!map.getSource("streets")) return;
+      paintStreets(map, diffColours(diff));
+      painted.current = key;
+      (window as unknown as { __sctPainted?: string }).__sctPainted = key;
+    });
+  }, [map, diff, service, cmp.result]);
 
   useEffect(() => {
-    if (!map || !result) return;
+    if (!map || !result || diff) return;
     const key = `${result.data_version}|${service}|${limit}|${max}|${Object.keys(result.street_time_s[service]).length}`;
     const apply = () => {
       if (!map.getSource("streets")) return;
@@ -40,7 +56,7 @@ export function StreetColours() {
       (window as unknown as { __sctPainted?: string }).__sctPainted = key;
     };
     whenReady(map, apply);
-  }, [map, result, service, limit, max]);
+  }, [map, result, service, limit, max, diff]);
 
   useEffect(() => {
     if (!map) return;

@@ -141,6 +141,27 @@
     "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
   },
+  "compare": {
+    "title": "Compare",
+    "with": "Compared with",
+    "twin": "Unchanged twin",
+    "references": "Reference scenarios",
+    "saved": "Saved scenarios",
+    "unnamed": "Saved {{at}}",
+    "reference_mark": "reference",
+    "nothing": "This scenario has no changes, so its unchanged twin would be the same. There is nothing to compare; choose another scenario.",
+    "a": "This",
+    "b": "Other",
+    "diff": "Difference",
+    "entered_one": "{{people}} people in {{count}} place entered white spots",
+    "entered_other": "{{people}} people in {{count}} places entered white spots",
+    "left_one": "{{people}} people in {{count}} place left white spots",
+    "left_other": "{{people}} people in {{count}} places left white spots",
+    "expand": "Open full comparison",
+    "close": "Close comparison",
+    "faster": "Faster",
+    "slower": "Slower"
+  },
   "district": {
     "choose": "District type",
     "types": {

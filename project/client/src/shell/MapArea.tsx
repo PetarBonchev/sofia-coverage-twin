@@ -17,6 +17,7 @@ import { useDistrict } from "../scenario/DistrictContext";
 import { DistrictEditor, DistrictLayer, DistrictLegend } from "../map/DistrictLayer";
 import { useRecommend } from "../recommend/RecommendContext";
 import { RecommendForm, RecommendLayer } from "../recommend/RecommendViews";
+import { CompareLayer, CompareLegend } from "../compare/CompareViews";
 import { StreetColours } from "../map/StreetColours";
 import { TopStrip } from "../map/TopStrip";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
@@ -61,6 +62,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
     <PopulationLayer />
     <DistrictLayer />
     <RecommendLayer />
+    <CompareLayer />
     <WorksLayer />
     <RoutesLayer />
     <IncidentLayer />
@@ -75,7 +77,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
       {!fullScreen && !st.selected && st.mode === null && inc.selected === null && inc.mode === null && <DistrictEditor />}
       {!fullScreen && !st.selected && st.mode === null && inc.selected === null && inc.mode === null
         && dis.selected === null && dis.mode === null && <WorksEditor />}
-      {!fullScreen && <div className="map-legends"><WorksLegend /><DistrictLegend /></div>}
+      {!fullScreen && <div className="map-legends"><CompareLegend /><WorksLegend /><DistrictLegend /></div>}
       <div className="map-controls box" role="group" aria-label={t("map.label")} data-testid="map-controls">
         <GlyphButton name="plus" label={t("map.zoom_in")} onClick={() => map?.zoomIn()} />
         <GlyphButton name="minus" label={t("map.zoom_out")} onClick={() => map?.zoomOut()} />

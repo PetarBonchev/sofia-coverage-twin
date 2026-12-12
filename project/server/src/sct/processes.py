@@ -230,11 +230,17 @@ def _kpis(inputs: dict, ctx: Context) -> dict:
 
 
 def _side(conn, raw, default_version: str | None):
-    """One compare side: {scenario_id} or {scenario, data_version?} → (data_version, Scenario)."""
+    """One compare side: {scenario_id}, {reference} or {scenario, data_version?} → (data_version, Scenario)."""
     from sct import scenarios_store
     from sct.errors import ApiError
     if not isinstance(raw, dict):
         raise ProcessError("invalid_compare_side", {"side": raw})
+    if "reference" in raw:                                      # rule 5: a ready-made reference scenario
+        from sct.compare import reference_scenarios
+        refs = reference_scenarios()
+        if raw["reference"] not in refs:
+            raise ProcessError("invalid_compare_side", {"side": raw["reference"]})
+        return raw.get("data_version", default_version), _scenario(refs[raw["reference"]])
     if "scenario_id" in raw:
         try:
             saved = scenarios_store.get(conn, raw["scenario_id"])

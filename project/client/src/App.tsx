@@ -8,6 +8,8 @@ import { KpiProvider } from "./results/KpiContext";
 import { useStations } from "./scenario/StationsContext";
 import { EditProviders } from "./scenario/EditProviders";
 import { RecommendProvider, useRecommend } from "./recommend/RecommendContext";
+import { CompareProvider } from "./compare/CompareContext";
+import { FullCompare } from "./compare/CompareViews";
 import { useWorks } from "./scenario/WorksContext";
 import { useIncidents } from "./scenario/IncidentsContext";
 import { useDistrict } from "./scenario/DistrictContext";
@@ -28,7 +30,9 @@ export default function App() {
           <MapViewProvider>
             <EditProviders>
               <RecommendProvider>
-                <Shell />
+                <CompareProvider>
+                  <Shell />
+                </CompareProvider>
               </RecommendProvider>
             </EditProviders>
           </MapViewProvider>
@@ -41,7 +45,7 @@ export default function App() {
 function Shell() {
   const { t } = useTranslation();
   const s = useShell();
-  const fullResults = s.screen === "results";
+  const fullResults = s.screen === "results" || s.screen === "compare";
   const fullScreenScreen = s.screen === "data_sources" || s.screen === "settings";
   const { setFullScreen } = s;
   const { undo, redo } = useScenario();
@@ -64,12 +68,12 @@ function Shell() {
         ) : !s.fullScreen && s.screen === "settings" ? (
           <SettingsScreen />
         ) : fullResults && !s.fullScreen ? (
-          <FullResults onClose={() => s.setScreen("map")} />
+          s.screen === "compare" ? <FullCompare onClose={() => s.setScreen("map")} /> : <FullResults onClose={() => s.setScreen("map")} />
         ) : (
           <MapArea fullScreen={s.fullScreen} onFullScreen={s.setFullScreen} actionBarHidden={s.actionBarHidden}
             onToggleActionBar={s.toggleActionBar} />
         )}
-        {!s.fullScreen && !fullResults && !fullScreenScreen && <ResultsPanel onExpand={() => s.setScreen("results")} />}
+        {!s.fullScreen && !fullResults && !fullScreenScreen && <ResultsPanel onExpand={() => s.setScreen("results")} onCompare={() => s.setScreen("compare")} />}
       </div>
       <div className="small-screen" role="alert">
         <Rings size={48} />

@@ -44,6 +44,7 @@
    - Population: 10 steps, the linear sRGB mix from `#FBEEDD` (cream) through `#F0A060` (orange, middle) to `#8A4A1C` (brown); step `k` (0–9) takes the mix at `k/9`.
    - Routes: ambulance `#4A55A2`, fire `#C4502A`.
    - Compare (difference between two scenarios): a diverging scale from `#5E3C99` (faster) through light grey `#F2F2F2` (no change) to `#E66101` (slower).
+     Reading (P6-11): streets show A − B; within ±10 s counts as no change (starting value: below what a driver notices), and the scale is full at ±5 min (starting value: one closed street rarely moves a time more), mixed in sRGB from a quarter of the way at the edge of "no change". A street in only one of the two keeps the neutral street colour. Points that entered the white spots are orange, points that left them purple, sized by people.
 9. **Motif: isochrone rings**. Thin concentric outlines, used sparingly: the logo, empty states, section headers and incidents on the map.
 
 ## Examples
