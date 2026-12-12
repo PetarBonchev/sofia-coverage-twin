@@ -3,8 +3,8 @@ id: P8-02
 title: Jobs: newest change wins, no stacking, real progress
 specs: core/stack, scenarios/data
 needs: P8-01
-status: todo
-owner:
+status: building
+owner: codex
 updated: 2026-12-13
 ---
 Owner: jobs stack on each other; runs sit at 0%.
