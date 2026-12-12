@@ -275,3 +275,21 @@
 .export-link { display: flex; gap: 6px; padding: 6px 8px; }
 .export-link input { flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 4px 6px; border: 1px solid var(--color-border); border-radius: var(--radius); }
 .link-error { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px; }
+
+/* live twin (live/logic rule 5) */
+.live { display: flex; flex-direction: column; gap: 8px; }
+.live-alert { margin: 0; font-size: 13px; }
+.live-alert-action { padding: 0; font-weight: 600; color: var(--color-accent); text-decoration: underline; }
+.live-chart { position: relative; margin: 0; }
+.live-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.live-grid { stroke: var(--color-border); stroke-width: 1; }
+.live-axis { font-size: 10px; fill: var(--color-muted); font-variant-numeric: tabular-nums; }
+.live-now-label { fill: var(--color-text); }
+.live-now { stroke: var(--color-text); stroke-width: 1; stroke-dasharray: 2 2; }
+.live-line { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.live-forecast { stroke-dasharray: 4 3; }
+.live-alert-mark { fill: var(--color-surface, #fff); stroke: var(--color-warning); stroke-width: 2; }
+.live-cross { stroke: var(--color-muted); stroke-width: 1; }
+.live-dot { fill: var(--color-accent); stroke: var(--color-surface, #fff); stroke-width: 2; }
+.live-tip { position: absolute; top: 18px; transform: translateX(-50%); padding: 3px 6px; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.live-table summary { cursor: pointer; color: var(--color-muted); font-size: 12px; }

@@ -5,6 +5,7 @@ import { ApiError } from "../api/client";
 import { useMapView } from "../map/MapViewContext";
 import { runJob, runsApi } from "../run/runs";
 import { useScenario } from "../scenario/ScenarioContext";
+import type { ScenarioBody } from "../scenario/model";
 import { DEFAULT_FORM, recommendInputs, stationsToUse, type RecForm, type RecResult } from "./recommend";
 
 type Status = "idle" | "queued" | "running" | "done" | "failed";
@@ -12,7 +13,7 @@ type Ctx = {
   formOpen: boolean; openForm: () => void; closeForm: () => void;
   form: RecForm; setForm: (f: Partial<RecForm>) => void;
   status: Status; progress: number; result: RecResult | null; jobId: string | null; error: ApiError | null; outOfDate: boolean;
-  run: () => void; stop: () => void; clear: () => void; use: (at: "ideal" | "spots") => void;
+  run: () => void; runWith: (f: RecForm, patch: Partial<ScenarioBody>) => void; stop: () => void; clear: () => void; use: (at: "ideal" | "spots") => void;
   selected: number | null; select: (i: number | null) => void;
 };
 const RecCtx = createContext<Ctx | null>(null);
@@ -37,7 +38,7 @@ export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { c
     setFormOpen(true);
   }, [service, status, result]);
   const setForm = useCallback((f: Partial<RecForm>) => setFormState((x) => ({ ...x, ...f })), []);
-  const run = useCallback(() => {
+  const start = useCallback((form: RecForm, scenario: ScenarioBody) => {
     const mine = ++seq.current;
     setStatus("queued"); setProgress(0); setError(null); select(null);
     setAsked(JSON.stringify(scenario));
@@ -56,7 +57,13 @@ export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { c
         setStatus("failed");
         setError(e instanceof ApiError ? e : new ApiError(422, e?.message_key ? e : { code: "server", message_key: "error.server", params: {} }));
       });
-  }, [api, form, scenario, pollMs]);
+  }, [api, pollMs]);
+  const run = useCallback(() => start(form, scenario), [start, form, scenario]);
+  /** Straight from an alert (live/logic rule 4): this request, on the scenario with these fields changed. */
+  const runWith = useCallback((f: RecForm, patch: Partial<ScenarioBody>) => {
+    setFormState(f); setFormOpen(true);
+    start(f, { ...scenario, ...patch });
+  }, [start, scenario]);
   const stop = useCallback(() => { seq.current++; setStatus(result ? "done" : "idle"); setProgress(0); }, [result]);
   const clear = useCallback(() => { seq.current++; setResult(null); setStatus("idle"); setError(null); select(null); setAsked(null); }, []);
   const use = useCallback((at: "ideal" | "spots") => {
@@ -67,8 +74,8 @@ export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { c
   const outOfDate = !!result && asked !== null && asked !== JSON.stringify(scenario);
   const ctx = useMemo<Ctx>(() => ({
     formOpen, openForm, closeForm: () => setFormOpen(false), form, setForm, status, progress, result, jobId, error, outOfDate,
-    run, stop, clear, use, selected, select,
-  }), [formOpen, openForm, form, setForm, status, progress, result, jobId, error, outOfDate, run, stop, clear, use, selected]);
+    run, runWith, stop, clear, use, selected, select,
+  }), [formOpen, openForm, form, setForm, status, progress, result, jobId, error, outOfDate, run, runWith, stop, clear, use, selected]);
   return <RecCtx.Provider value={ctx}>{children}</RecCtx.Provider>;
 }
 

@@ -25,6 +25,8 @@
    - the results panel shows a line chart of the headline KPI for the past 24 hours and the next 24 hours, with the limit hour marked;
    - an alert shows as one sentence at the top of the results panel in the warning colour (core/view/usability rule 4), with the recommend action.
 
+   Readings (P6-14): the scenario is `now` when it is the current hour with live weather, no holiday and no changes. The chart shows the service chosen in the top strip: measured hours as a solid line, the forecast dashed from now on, "now" (the hour the live run is for) as a vertical line in the middle, alert hours ringed in the warning colour, a crosshair and tooltip on hover, and the values as a table on request. The soonest alert of that service is the sentence; its action sets the scenario to that hour and runs recommend in move mode at once. The panel asks for the live view again every 5 minutes (starting value: well inside the hourly run).
+
 ## Examples
 - Snow forecast for tomorrow 07:00 → ambulance `reached_8` at 08:00 is 9 points below last week → alert: "Ambulance coverage at 08:00 tomorrow drops to 18.4% (snow). Recommend moves?"
 

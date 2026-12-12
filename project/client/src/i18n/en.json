@@ -142,6 +142,18 @@
     "delete_scenario_one": "Delete scenario '{{name}}' and its {{count}} change?",
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
   },
+  "live": {
+    "alert": "{{service}} coverage at {{hour}} {{day}} drops to {{value}} ({{cause}}).",
+    "alert_no_cause": "{{service}} coverage at {{hour}} {{day}} drops to {{value}}.",
+    "day": { "today": "today", "tomorrow": "tomorrow" },
+    "cause": { "works": "works", "busy_crews": "busy crews" },
+    "recommend": "Recommend moves",
+    "window": "past 24 h and next 24 h",
+    "chart_label": "{{kpi}} for the past 24 hours and the next 24 hours",
+    "now": "Now",
+    "kind": { "past": "measured", "now": "now", "forecast": "forecast" },
+    "table": "Show as table"
+  },
   "export": {
     "title": "Export",
     "content": { "scenario": "This scenario", "compare": "This comparison", "recommend": "This recommendation" },

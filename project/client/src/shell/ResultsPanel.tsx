@@ -13,6 +13,7 @@ import { RecommendPanel } from "../recommend/RecommendViews";
 import { useCompare } from "../compare/CompareContext";
 import { ComparePanel } from "../compare/CompareViews";
 import { ExportMenu } from "../export/ExportMenu";
+import { LiveBlock } from "../live/LiveBlock";
 
 const SERVICE_GLYPH = { ambulance: "ambulance", fire: "fire" } as const;
 
@@ -126,6 +127,7 @@ export function ResultsPanel({ onExpand, onCompare }: { onExpand: () => void; on
         </span>
       </header>
       <div className="results-body">
+        {!cmp.active && !rec.result && <LiveBlock />}
         {cmp.active ? <ComparePanel onExpand={onCompare ?? onExpand} /> : rec.result ? <RecommendPanel /> : result ? (
           <div className="kpis" aria-busy={loading}>
             <ServiceKpis r={result} svc={service} stale={loading} />
