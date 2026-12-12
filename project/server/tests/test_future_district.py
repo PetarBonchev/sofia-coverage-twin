@@ -307,10 +307,59 @@ def test_presets_stored_per_data_version_and_used_by_coverage(db):
                (v, *lonlat(690100, 4723100), f))
     got = PR.load(db, v, P)
     assert "single_block" in got                      # one 10-level block with streets around it
-    assert {"type": "single_block", "residents": 0.0, "buildings": 1, "area_m2": 40000.0} in PR.summary(db, v)
+    assert {"type": "single_block", "residents": 0.0, "buildings": 1, "area_m2": 40000.0,
+            "approximate": False} in PR.summary(db, v)
+    assert len(got) > 1                               # Q7: more types by the fallback, where they fit
+    assert [t for t, c in got.items() if not c["approximate"]] == ["single_block"]
     state = load_state(db, v)
     s = S.parse({"weather": "clear", "additions": [place(690900, 4723400, t="single_block")]})
     r = compute.run(db, state, s)
     times = compute.street_times_json(state, r, "ambulance")
     assert len(times) > state.graph.n_segments
     assert any(int(k) < 0 and t is not None for k, t in times.items())
+
+
+# ---- Q7: sparse OSM tags --------------------------------------------------------------
+
+def test_q7_yes_in_residential_land_use_is_residential_by_size():
+    inp = _dense_square(["yes"] * 10)
+    inp.b_foot[:5] = 100.0                              # 5 small, 5 large
+    inp.b_resland = np.array([True] * 8 + [False] * 2)
+    t = PR.effective_types(inp, P)
+    assert t.tolist() == ["house"] * 5 + ["apartments"] * 3 + ["yes"] * 2
+
+
+def test_q7_height_from_buildings_that_have_levels():
+    types = ["apartments"] * 10
+    inp = _dense_square(types, levels=np.nan)
+    inp.b_levels[:3] = 12.0                             # only 3 tagged, all tall
+    c = P["preset_criteria"]["block_quarter"]
+    g = PR.grid_for(inp, c["size_m"])
+    st = PR.stats(inp, g, P, PR.degurba(inp.p_x, inp.p_y, inp.p_res, P))
+    assert np.nanmax(st["median_levels"]) == 12          # not the default 6 of the untagged ones
+    inp.b_levels[2] = np.nan                            # 2 tagged: too few, the defaults decide
+    st = PR.stats(inp, g, P, PR.degurba(inp.p_x, inp.p_y, inp.p_res, P))
+    assert np.nanmax(st["median_levels"]) == 6
+
+
+def test_q7_fallback_takes_the_square_meeting_most_criteria_and_marks_it():
+    # 5-level blocks at 16,000/km²: no type matches fully. new_complex meets 4 of 5 (all but density),
+    # block_quarter 2 of 3 (not the height): the square goes to new_complex, marked approximate
+    inp = _dense_square(["apartments"] * 10, levels=5)
+    got = PR.build_all(inp, P)
+    assert got["new_complex"]["approximate"] is True and got["new_complex"]["buildings"] == 10
+    assert "block_quarter" not in got                   # the one square is taken: presets are unique
+
+
+def test_q7_presets_never_share_a_square():
+    from shapely.geometry import box as bx
+    inp = city_inputs()
+    got = PR.build_all(inp, P)
+    squares = []
+    for c in got.values():
+        x, y = TO_METRIC.transform(*c["source_centre"])
+        h = c["size_m"] / 2 - 0.1                    # centres come back from lon/lat with float noise
+        squares.append(bx(x - h, y - h, x + h, y + h))
+    for i, a in enumerate(squares):
+        for b in squares[i + 1:]:
+            assert a.intersection(b).area < 1

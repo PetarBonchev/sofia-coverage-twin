@@ -70,7 +70,9 @@
    - Squares are a grid aligned to multiples of the size in EPSG:32634; a square is scanned when its centre is inside Sofia Municipality.
    - Missing levels for "other" types: 1.5, the middle of 1–2 (starting value).
    - "Mostly house types" (`house_district`): house types ≥ 50% of the tagged floor area (starting value).
-   - Floor-area shares are taken over the tagged floor area; the square must have ≥ `tagged_floor_area_min` of its floor area tagged. Residential land use is not loaded, so the other choice is not used.
+   - Floor-area shares are taken over the tagged floor area; the square must have ≥ `tagged_floor_area_min` of its floor area tagged.
+   - Q7: `building=yes` inside OSM `landuse=residential` counts as residential: an apartment building when its footprint is ≥ `apartment_footprint_min` = 300 m² (starting value: Sofia houses are about 80–150 m², panel blocks over 600 m²), else a house.
+   - Q7: a square's height is the median `building:levels` of its buildings that have the tag, when at least `levels_tagged_min` = 3 have it (starting value); otherwise the median with type defaults.
    - Apartment buildings: `building` = `apartments` or `residential`.
    - Urban centre / cluster: DEGURBA on a 1 km grid of the population points. Centre: 4-connected cells ≥ 1,500 inh/km² with ≥ 50,000 in all; cluster: 8-connected cells ≥ 300 inh/km² with ≥ 5,000 (starting values from the DEGURBA definition, research §8). A square takes the class of the 1 km cell its centre is in.
    - `day_ratio` of a square: day people ÷ residents, with the year's mean ratio of each point.
@@ -79,6 +81,8 @@
    - `single_block`: ≥ 1 access street = some street inside or on the edge of the square.
    - `road_grid`: a square that meets the `block_district` criteria without geometry and has ≥ 15 km/km² of streets (each two-way street counted once); its buildings and population points are dropped.
    - `park`: green = the parks, forests, wood, water and protected areas of candidate-sites/data; "roads only on edges" = streets inside the square, none deeper than `park_edge_band` = 50 m from its edge (starting value: one street width plus a pavement).
+   - Q7, **unique presets**: the presets serve different purposes, so no two share any part of a square. First each type, in table order, takes its best square that meets all its criteria and is still free.
+   - Q7, **fallback**: a type with no such square takes the free square that meets the most of its criteria (ties by rule 3.3, among the 400 squares meeting the most criteria without geometry); among such types, the one whose square meets the largest share of its criteria chooses first. Such a preset is marked `approximate`, and that is shown with it (rule 4).
    - Closest to the median: smallest sum of |residents − median| ÷ median and |buildings − median| ÷ median, over the matching squares.
 4. Each preset records its residents, number of buildings and area in m², shown to the user.
 5. Population points of a preset keep their residents and the `day_ratio` of their original location.
@@ -106,4 +110,4 @@
 - Removing real buildings or roads.
 
 ## Open questions
-- Q7: on the real Sofia data the criteria find only 6 of the 12 types (OSM levels and `building=yes`).
+- none

@@ -53,8 +53,11 @@ class Inputs:
     green: object = None                 # shapely geometry or None
     boundary: object = None              # Sofia Municipality, or None = the data's extent
     streets: list = field(default_factory=list)
+    b_resland: np.ndarray | None = None  # bool: the building is inside residential land use (Q7)
 
     def __post_init__(self):
+        if self.b_resland is None:
+            self.b_resland = np.zeros(len(self.b_type), bool)
         if not self.streets:
             seen, out = set(), []
             for s in self.segments:
@@ -147,6 +150,29 @@ def grid_for(inp: Inputs, size: float) -> Grid:
     return Grid(size, x0, y0, int(np.ceil((x2 - x0) / size)) or 1, int(np.ceil((y2 - y0) / size)) or 1)
 
 
+def effective_types(inp: Inputs, p: dict) -> np.ndarray:
+    """Q7: `building=yes` inside residential land use is residential: an
+    apartment building from `apartment_footprint_min`, else a house."""
+    t = inp.b_type.copy()
+    yes = (t == "yes") & inp.b_resland
+    big = inp.b_foot >= p["apartment_footprint_min"]
+    t[yes & big] = "apartments"
+    t[yes & ~big] = "house"
+    return t
+
+
+def _group_median(keys: np.ndarray, vals: np.ndarray, n: int, min_count: int = 1) -> np.ndarray:
+    med = np.full(n, np.nan)
+    if len(keys):
+        order = np.lexsort((vals, keys))
+        k, v = keys[order], vals[order]
+        uk, start, count = np.unique(k, return_index=True, return_counts=True)
+        m = (v[start + (count - 1) // 2] + v[start + count // 2]) / 2
+        ok = count >= min_count
+        med[uk[ok]] = m[ok]
+    return med
+
+
 def stats(inp: Inputs, g: Grid, p: dict, urban) -> dict[str, np.ndarray]:
     """Rule 3.1: the numbers of every square of the grid."""
     n = g.nx * g.ny
@@ -159,17 +185,16 @@ def stats(inp: Inputs, g: Grid, p: dict, urban) -> dict[str, np.ndarray]:
     res = np.bincount(pk[pok], weights=inp.p_res[pok], minlength=n)
     day = np.bincount(pk[pok], weights=(inp.p_res * inp.p_day.mean(axis=1))[pok] if len(inp.p_res) else None,
                       minlength=n)
-    lev = levels(inp.b_type, inp.b_levels, p)
+    types = effective_types(inp, p)
+    lev = levels(types, inp.b_levels, p)
     fa = inp.b_foot * lev
-    is_ = lambda kinds: np.array([t in kinds for t in inp.b_type], dtype=float)
+    is_ = lambda kinds: np.array([t in kinds for t in types], dtype=float)
     tagged = 1 - is_(UNTAGGED)
     year = np.array([float(s[:4]) if s and s[:4].isdigit() else np.nan for s in inp.b_start])
-    med = np.full(n, np.nan)
-    if bok.any():
-        order = np.lexsort((lev[bok], bk[bok]))
-        keys, vals = bk[bok][order], lev[bok][order]
-        uk, start, count = np.unique(keys, return_index=True, return_counts=True)
-        med[uk] = (vals[start + (count - 1) // 2] + vals[start + count // 2]) / 2
+    # Q7: the median height of the buildings that have `building:levels`, when enough have it
+    has = bok & ~np.isnan(inp.b_levels)
+    med = _group_median(bk[has], inp.b_levels[has], n, p["levels_tagged_min"])
+    med = np.where(np.isnan(med), _group_median(bk[bok], lev[bok], n), med)
     cx, cy = g.centres()
     inside = (shapely.contains_xy(inp.boundary, cx, cy) if inp.boundary is not None else np.ones(n, bool))
     return {
@@ -193,48 +218,64 @@ def _between(v: np.ndarray, r) -> np.ndarray:
     return ok
 
 
-def match(st: dict, c: dict, size: float, p: dict, all_criteria: dict) -> np.ndarray:
-    """Rule 3.2, the criteria that need no geometry."""
-    m = st["inside"].copy()
-    if "like" in c:                                    # road_grid: taken from a type-1-like square
-        like = {k: v for k, v in all_criteria[c["like"]].items() if k not in GEOMETRIC}
-        m &= match(st, like, size, p, all_criteria)
+def effective_criteria(c: dict, all_criteria: dict) -> dict:
+    """road_grid is taken from a type-1-like square: that type's criteria without geometry, plus its own."""
+    if "like" not in c:
+        return c
+    like = {k: v for k, v in all_criteria[c["like"]].items() if k not in GEOMETRIC and k != "size_m"}
+    return {**like, **{k: v for k, v in c.items() if k != "like"}}
+
+
+def criteria_masks(st: dict, c: dict, size: float, p: dict) -> dict[str, np.ndarray]:
+    """Rule 3.2: one mask per criterion that needs no geometry."""
+    out = {}
     km2 = size * size / 1e6
     if "residents_per_km2" in c:
-        m &= _between(st["residents"] / km2, c["residents_per_km2"])
+        out["residents_per_km2"] = _between(st["residents"] / km2, c["residents_per_km2"])
     if any(k in c for k in SHARES):
-        # many buildings are `building=yes`: tagged ones must cover enough of the floor area
-        m &= (st["floor"] > 0) & (st["tagged"] >= p["tagged_floor_area_min"] * st["floor"])
+        # tagged buildings must cover enough of the floor area for the shares to mean anything
+        enough = (st["floor"] > 0) & (st["tagged"] >= p["tagged_floor_area_min"] * st["floor"])
         share = lambda k: np.divide(st[k], st["tagged"], out=np.zeros_like(st[k]), where=st["tagged"] > 0)
         for name, kind in (("residential_share_min", "residential"), ("house_share_min", "house"),
                            ("office_share_min", "office"), ("industrial_share_min", "industrial")):
             if name in c:
-                m &= share(kind) >= c[name]
+                out[name] = enough & (share(kind) >= c[name])
         if "residential_share" in c:
-            m &= _between(share("residential"), c["residential_share"])
+            out["residential_share"] = enough & _between(share("residential"), c["residential_share"])
         if "retail_office_share_min" in c:
-            m &= share("retail") + share("office") >= c["retail_office_share_min"]
+            out["retail_office_share_min"] = enough & (share("retail") + share("office") >= c["retail_office_share_min"])
     if "median_levels" in c:
-        m &= _between(st["median_levels"], c["median_levels"])
+        out["median_levels"] = _between(st["median_levels"], c["median_levels"])
     if "apartment_buildings_min" in c:
-        m &= st["apartments"] >= c["apartment_buildings_min"]
+        out["apartment_buildings_min"] = st["apartments"] >= c["apartment_buildings_min"]
     if "apartment_buildings" in c:
-        m &= _between(st["apartments"], c["apartment_buildings"])
+        out["apartment_buildings"] = _between(st["apartments"], c["apartment_buildings"])
     if "buildings" in c:
-        m &= _between(st["buildings"], c["buildings"])
+        out["buildings"] = _between(st["buildings"], c["buildings"])
     if "day_ratio_min" in c:
-        m &= np.nan_to_num(st["day_ratio"]) >= c["day_ratio_min"]
+        out["day_ratio_min"] = np.nan_to_num(st["day_ratio"]) >= c["day_ratio_min"]
     if "footprint_share_max" in c:
-        m &= st["footprint"] / (size * size) <= c["footprint_share_max"]
+        out["footprint_share_max"] = st["footprint"] / (size * size) <= c["footprint_share_max"]
     if c.get("outside_urban_centre"):
-        m &= st["urban"] == 1
+        out["outside_urban_centre"] = st["urban"] == 1
     if c.get("inside_urban_centre"):
-        m &= st["urban"] == 2
-    if "built_after_year" in c and st["after"] is not None:
-        bk = st["_bk"]
-        late = np.bincount(bk[bk >= 0], weights=(st["after"] > c["built_after_year"])[bk >= 0],
-                           minlength=len(m))
-        m &= (st["dated"] == 0) | (late > 0.5 * st["dated"])
+        out["inside_urban_centre"] = st["urban"] == 2
+    if "built_after_year" in c:
+        if st["after"] is None:
+            out["built_after_year"] = np.ones(len(st["inside"]), bool)
+        else:
+            bk = st["_bk"]
+            late = np.bincount(bk[bk >= 0], weights=(st["after"] > c["built_after_year"])[bk >= 0],
+                               minlength=len(st["inside"]))
+            out["built_after_year"] = (st["dated"] == 0) | (late > 0.5 * st["dated"])
+    return out
+
+
+def match(st: dict, c: dict, size: float, p: dict, all_criteria: dict) -> np.ndarray:
+    """Squares inside Sofia that meet every criterion without geometry."""
+    m = st["inside"].copy()
+    for mask in criteria_masks(st, effective_criteria(c, all_criteria), size, p).values():
+        m &= mask
     return m
 
 
@@ -245,23 +286,27 @@ def street_length(inp: Inputs, sq) -> float:
     return float(sum(inp.streets[i].intersection(sq).length for i in idx))
 
 
-def geometric_ok(inp: Inputs, sq, c: dict, p: dict) -> bool:
-    """Rule 3.2, the criteria that need the roads or green areas."""
-    if "gates_max" in c and len(copy_square(inp, sq, "x", p)["gates"]) > c["gates_max"]:
-        return False
-    if "access_streets_min" in c and street_length(inp, sq) <= 0:
-        return False
+def geometric_met(inp: Inputs, sq, c: dict, p: dict) -> tuple[int, int]:
+    """Rule 3.2, the criteria that need the roads or green areas: (met, of)."""
+    checks = []
+    if "gates_max" in c:
+        checks.append(lambda: len(copy_square(inp, sq, "x", p)["gates"]) <= c["gates_max"])
+    if "access_streets_min" in c:
+        checks.append(lambda: street_length(inp, sq) > 0)
     if "road_density_km_per_km2_min" in c:
-        if street_length(inp, sq) / 1000 / (sq.area / 1e6) < c["road_density_km_per_km2_min"]:
-            return False
+        checks.append(lambda: street_length(inp, sq) / 1000 / (sq.area / 1e6) >= c["road_density_km_per_km2_min"])
     if "green_share_min" in c:
-        if inp.green is None or inp.green.intersection(sq).area < c["green_share_min"] * sq.area:
-            return False
+        checks.append(lambda: inp.green is not None
+                      and inp.green.intersection(sq).area >= c["green_share_min"] * sq.area)
     if c.get("roads_only_on_edges"):
-        inner = sq.buffer(-p["park_edge_band"])
-        if street_length(inp, sq) <= 0 or street_length(inp, inner) > 0:
-            return False
-    return True
+        checks.append(lambda: street_length(inp, sq) > 0
+                      and street_length(inp, sq.buffer(-p["park_edge_band"])) <= 0)
+    return sum(bool(f()) for f in checks), len(checks)
+
+
+def geometric_ok(inp: Inputs, sq, c: dict, p: dict) -> bool:
+    met, of = geometric_met(inp, sq, c, p)
+    return met == of
 
 
 def choose(st: dict, candidates: np.ndarray) -> list[int]:
@@ -354,23 +399,72 @@ def copy_square(inp: Inputs, sq, preset_type: str, p: dict, drop_buildings: bool
             "nodes": nodes, "gates": gates, "segments": segs, "building_list": blist, "population": plist}
 
 
+FALLBACK_POOL = 400          # squares with the most criteria met, checked for geometry in the fallback
+
+
 def build_all(inp: Inputs, p: dict) -> dict[str, dict]:
-    """Rules 2-3: the preset of every type that has a matching square."""
+    """Rules 2-3 and Q7: one preset per type, all on different (non-overlapping)
+    squares. First every type takes its best square that meets all its
+    criteria; then each type still without one takes the square that meets the
+    most criteria (ties by rule 3.3), marked `approximate`."""
     crit = p["preset_criteria"]
     urban = degurba(inp.p_x, inp.p_y, inp.p_res, p)
     cache: dict[float, tuple[Grid, dict]] = {}
-    out = {}
-    for t, c in crit.items():
+    taken: list = []
+    out: dict[str, dict] = {}
+
+    def grid(c):
         size = float(c["size_m"])
         if size not in cache:
             g = grid_for(inp, size)
             cache[size] = (g, stats(inp, g, p, urban))
-        g, st = cache[size]
-        for k in choose(st, np.flatnonzero(match(st, c, size, p, crit))):
+        return cache[size]
+
+    def free(sq) -> bool:
+        return all(sq.intersection(t).area <= 0 for t in taken)
+
+    def take(t, c, sq, approximate):
+        out[t] = copy_square(inp, sq, t, p, drop_buildings=c.get("drop_buildings", False))
+        out[t]["approximate"] = approximate
+        taken.append(sq)
+
+    for t, c in crit.items():                               # exact matches
+        g, st = grid(c)
+        for k in choose(st, np.flatnonzero(match(st, c, c["size_m"], p, crit))):
             sq = g.square(k)
-            if geometric_ok(inp, sq, c, p):
-                out[t] = copy_square(inp, sq, t, p, drop_buildings=c.get("drop_buildings", False))
+            if free(sq) and geometric_ok(inp, sq, c, p):
+                take(t, c, sq, False)
                 break
+
+    # the fallback: the type whose best square meets the largest share of its criteria chooses first
+    ranked = {}
+    for t, c in crit.items():
+        if t in out:
+            continue
+        g, st = grid(c)
+        ce = effective_criteria(c, crit)
+        masks = criteria_masks(st, ce, c["size_m"], p)
+        score = sum((m.astype(int) for m in masks.values()), np.zeros(len(st["inside"]), int))
+        cand = np.flatnonzero(st["inside"])
+        if not len(cand):
+            continue
+        pool = cand[np.lexsort((cand, -score[cand]))][:FALLBACK_POOL]
+        of = len(masks) + geometric_met(inp, g.square(int(pool[0])), ce, p)[1]
+        total = {int(k): int(score[k]) + geometric_met(inp, g.square(int(k)), ce, p)[0] for k in pool}
+        order = [k for level in sorted(set(total.values()), reverse=True)
+                 for k in choose(st, np.array([k for k, v in total.items() if v == level]))]
+        ranked[t] = (c, g, order, {k: total[k] / max(of, 1) for k in order})
+    while ranked:
+        best = None
+        for t, (c, g, order, share) in ranked.items():
+            k = next((k for k in order if free(g.square(k))), None)
+            if k is not None and (best is None or share[k] > best[2]):
+                best = (t, k, share[k])
+        if best is None:
+            break
+        t, k, _ = best
+        c, g, _, _ = ranked.pop(t)
+        take(t, c, g.square(k), True)
     return out
 
 
@@ -380,7 +474,9 @@ def inputs(conn: psycopg.Connection, v: str) -> Inputs:
     from shapely import from_wkb
     b = conn.execute(
         "SELECT building_type, levels, start_date, footprint_m2, ST_X(ST_Transform(geom, 32634)), "
-        "ST_Y(ST_Transform(geom, 32634)) FROM data.building WHERE data_version = %s ORDER BY id", (v,)).fetchall()
+        "ST_Y(ST_Transform(geom, 32634)), building_type = 'yes' AND EXISTS (SELECT 1 FROM data.landuse l "
+        "WHERE l.data_version = b.data_version AND l.kind = 'residential' AND ST_Intersects(l.geom, b.geom)) "
+        "FROM data.building b WHERE data_version = %s ORDER BY id", (v,)).fetchall()
     pp = conn.execute(
         "SELECT residents, day_ratio, ST_X(ST_Transform(geom, 32634)), ST_Y(ST_Transform(geom, 32634)) "
         "FROM version_population_point WHERE data_version = %s ORDER BY id", (v,)).fetchall()
@@ -399,7 +495,7 @@ def inputs(conn: psycopg.Connection, v: str) -> Inputs:
     return Inputs(
         b_type=np.array([r[0] for r in b], dtype=object),
         b_levels=np.array([np.nan if r[1] is None else r[1] for r in b], dtype=float),
-        b_start=[r[2] for r in b], b_foot=arr(b, 3), b_x=arr(b, 4), b_y=arr(b, 5),
+        b_start=[r[2] for r in b], b_foot=arr(b, 3), b_x=arr(b, 4), b_y=arr(b, 5), b_resland=arr(b, 6, bool),
         p_res=arr(pp, 0), p_day=np.array([r[1] for r in pp], dtype=float).reshape(len(pp), 12),
         p_x=arr(pp, 2), p_y=arr(pp, 3), nodes=nodes, segments=segs,
         green=from_wkb(bytes(green)) if green else None,
@@ -412,8 +508,9 @@ def store(conn: psycopg.Connection, v: str, presets: dict[str, dict]) -> None:
                          (v,)).fetchone()[0]
     for t, c in presets.items():
         conn.execute("INSERT INTO data.preset (data_version, type, residents, buildings, area_m2, source_centre, "
-                     "content, fetch_id) VALUES (%s, %s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s, %s)",
-                     (v, t, c["residents"], c["buildings"], c["area_m2"], *c["source_centre"], json.dumps(c), fetch))
+                     "content, fetch_id, approximate) VALUES (%s, %s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s, %s, %s)",
+                     (v, t, c["residents"], c["buildings"], c["area_m2"], *c["source_centre"], json.dumps(c), fetch,
+                      bool(c.get("approximate", False))))
 
 
 def load(conn: psycopg.Connection, v: str, p: dict) -> dict[str, dict]:
@@ -430,5 +527,6 @@ def of_version(conn: psycopg.Connection, v: str) -> dict[str, dict]:
 
 def summary(conn: psycopg.Connection, v: str) -> list[dict]:
     """Rule 4: what the user is shown per preset."""
-    return [{"type": r[0], "residents": r[1], "buildings": r[2], "area_m2": r[3]} for r in conn.execute(
-        "SELECT type, residents, buildings, area_m2 FROM data.preset WHERE data_version = %s ORDER BY type", (v,))]
+    return [{"type": r[0], "residents": r[1], "buildings": r[2], "area_m2": r[3], "approximate": r[4]}
+            for r in conn.execute(
+        "SELECT type, residents, buildings, area_m2, approximate FROM data.preset WHERE data_version = %s ORDER BY type", (v,))]

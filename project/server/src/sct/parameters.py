@@ -129,6 +129,8 @@ _PARAMS: list[Parameter] = [
     Parameter("preset_criteria", _PRESET_CRITERIA, "per preset type", "future-district/data"),
     # DEGURBA: urban centre / cluster cells on a 1 km grid (density inh/km², total of the connected cells)
     Parameter("degurba", {"centre_density": 1500, "centre_total": 50000, "cluster_density": 300, "cluster_total": 5000}, "inh/km², inh", "future-district/data"),
+    Parameter("apartment_footprint_min", 300, "m2: building=yes in residential land use from this size is an apartment building, else a house", "future-district/data"),
+    Parameter("levels_tagged_min", 3, "buildings with building:levels in a square for their median to be its height", "future-district/data"),
     Parameter("park_edge_band", 50, "m inside the square's edge where a park's roads may run", "future-district/data"),
     # validation/logic
     Parameter("validation_pairs", 100, "start-end pairs", "validation/logic"),
