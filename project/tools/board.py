@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BOARD = ROOT / "board"
 STATUSES = ["blocked", "building", "next", "todo", "done"]
 PARTS = {"P0": "Skeleton", "P1": "Data", "P2": "Travel time and routing", "P3": "Results",
-         "P4": "API", "P5": "Client shell", "P6": "Views and actions", "P7": "Operations"}
+         "P4": "API", "P5": "Client shell", "P6": "Views and actions", "P7": "Operations", "P8": "Speed and usability"}
 
 
 def read(path):
