@@ -30,8 +30,17 @@ test("settings: base crews are stored on the server; the language is kept", asyn
 
   await page.getByRole("radio", { name: "Български" }).check();
   await page.reload();
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Настройки" }).click();                 // the app is now in Bulgarian
   await expect(page.getByRole("radio", { name: "Български" })).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("lang", "bg");
+  await expect(page.getByRole("heading", { name: "Език" })).toBeVisible();
+  await page.screenshot({ path: "../board/shots/P7-05/settings-bg.png" });
+  await page.getByRole("button", { name: "Карта" }).click();
+  await page.waitForFunction(() => {
+    const m = (window as unknown as { __sctMap?: import("maplibre-gl").Map }).__sctMap;
+    try { return !!m && m.loaded() && !m.isMoving(); } catch { return false; }
+  }, undefined, { timeout: 60_000 });
+  await page.screenshot({ path: "../board/shots/P7-05/map-bg.png" });
+  await page.getByRole("button", { name: "Настройки" }).click();
   await page.getByRole("radio", { name: "English" }).check();
 });

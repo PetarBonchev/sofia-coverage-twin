@@ -1,7 +1,10 @@
 .app { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: minmax(0, 1fr); height: 100vh; overflow: hidden; }
 .app.full-screen { grid-template-columns: 1fr; }
 .muted { color: var(--color-muted); }
-.row-between { display: flex; justify-content: space-between; align-items: baseline; }
+.row-between { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.row-between > :last-child { text-align: right; }
+.scenario-actions { flex-wrap: wrap; row-gap: 4px; }
+.scenario-actions > span { display: flex; gap: 10px; white-space: nowrap; }
 .box { background: var(--color-surface); border: 1px solid var(--color-map-box-border); border-radius: var(--radius); }
 .link { background: none; border: 0; padding: 0 12px 0 0; color: var(--color-muted); cursor: pointer; }
 .link:hover { color: var(--color-text); }

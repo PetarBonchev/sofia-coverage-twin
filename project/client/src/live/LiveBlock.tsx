@@ -39,7 +39,7 @@ function AlertLine({ a }: { a: LiveAlert }) {
   const cause = a.params.cause === "weather" ? t(`weather.${a.params.weather}`).toLowerCase()
     : a.params.cause ? t(`live.cause.${a.params.cause}`) : null;
   const text = t(cause ? "live.alert" : "live.alert_no_cause", {
-    service: t(`service.${a.service}`), hour: a.params.hour, day: t(`live.day.${a.params.day}`),
+    service: t(`live.service.${a.service}`), hour: a.params.hour, day: t(`live.day.${a.params.day}`),
     value: formatKpi(a.kpi, a.value, i18n.language), cause });
   return (
     <p className="live-alert status-warning" role="alert" data-testid="live-alert">
@@ -88,8 +88,8 @@ function Chart({ points, nowIso, alertAts, kpi }: { points: LivePoint[]; nowIso:
         ))}
         <line x1={nowX} x2={nowX} y1={PAD.t - 4} y2={H - PAD.b} className="live-now" data-testid="live-now" />
         <text x={nowX} y={H - 6} className="live-axis live-now-label" textAnchor="middle">{t("live.now")}</text>
-        <text x={PAD.l} y={H - 6} className="live-axis" textAnchor="start">−24 h</text>
-        <text x={W - PAD.r} y={H - 6} className="live-axis" textAnchor="end">+24 h</text>
+        <text x={PAD.l} y={H - 6} className="live-axis" textAnchor="start">{t("live.hours", { n: "−24" })}</text>
+        <text x={W - PAD.r} y={H - 6} className="live-axis" textAnchor="end">{t("live.hours", { n: "+24" })}</text>
         {past.length > 1 && <path d={path(past)} className="live-line" data-testid="live-past" />}
         {ahead.length > 1 && <path d={path(ahead)} className="live-line live-forecast" data-testid="live-forecast" />}
         {usable.filter((p) => alertAts.includes(p.at)).map((p) => (

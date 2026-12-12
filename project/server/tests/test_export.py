@@ -61,8 +61,28 @@ def test_example_comparison_csv_columns():
     assert rows[1][1:4] == ["60.0", "62.5", "-2.5"]
 
 
-def test_rule7_headers_in_the_ui_language_fall_back_to_english():
-    assert read_csv(X.csv_bytes(kpis_two_districts(), "bg", NAMES))[0][0] == "district"
+def test_rule7_headers_in_the_ui_language():
+    assert read_csv(X.csv_bytes(kpis_two_districts(), "bg", NAMES))[0][0] == "район"
+
+
+def test_rule7_a_language_without_texts_falls_back_to_english():
+    assert read_csv(X.csv_bytes(kpis_two_districts(), "de", NAMES))[0][0] == "district"
+
+
+def test_bulgarian_export_texts_have_the_english_keys_and_params():
+    import json
+    import re
+    from pathlib import Path
+    folder = Path(X.__file__).parent / "i18n"
+    def leaves(o, p=""):
+        for k, v in o.items():
+            yield from (leaves(v, f"{p}{k}.") if isinstance(v, dict) else [(p + k, v)])
+    en = dict(leaves(json.loads((folder / "en.json").read_text(encoding="utf-8"))))
+    bg = dict(leaves(json.loads((folder / "bg.json").read_text(encoding="utf-8"))))
+    assert set(bg) == set(en)
+    for k, v in en.items():
+        assert bg[k].strip(), k
+        assert sorted(re.findall(r"\{\{(\w+)\}\}", bg[k])) == sorted(re.findall(r"\{\{(\w+)\}\}", v)), k
 
 
 # ---- the test town: GeoPackage and PDF -----------------------------------------------------------

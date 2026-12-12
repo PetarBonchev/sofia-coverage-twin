@@ -1,8 +1,8 @@
 // All UI text goes through translation keys. English is the source;
-// Bulgarian (bg.json) is added in a separate pass (P7-05). Until then a
-// missing Bulgarian key falls back to English.
+// bg.json carries the same keys in Bulgarian (P7-05; i18n.test.ts keeps them in step).
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import bg from "./bg.json";
 import en from "./en.json";
 
 export const LANGS = ["en", "bg"] as const;
@@ -25,7 +25,7 @@ export function setLanguage(lang: AppLang): Promise<unknown> {
 }
 
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, bg: { translation: {} } },
+  resources: { en: { translation: en }, bg: { translation: bg } },
   lng: stored(),
   fallbackLng: "en",
   interpolation: { escapeValue: false },

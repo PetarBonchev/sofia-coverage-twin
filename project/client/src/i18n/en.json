@@ -143,6 +143,8 @@
     "delete_scenario_other": "Delete scenario '{{name}}' and its {{count}} changes?"
   },
   "live": {
+    "hours": "{{n}} h",
+    "service": { "ambulance": "Ambulance", "fire": "Fire" },
     "alert": "{{service}} coverage at {{hour}} {{day}} drops to {{value}} ({{cause}}).",
     "alert_no_cause": "{{service}} coverage at {{hour}} {{day}} drops to {{value}}.",
     "day": { "today": "today", "tomorrow": "tomorrow" },

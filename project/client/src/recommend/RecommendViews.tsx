@@ -112,7 +112,7 @@ export function RecommendLayer() {
         const el = markers.get(`s${i}-${j}`)?.el;
         return el ? createPortal(
           <span className={j === 0 ? "recommend-spot best" : "recommend-spot"} data-spot={spotLabel(i, j)}
-            title={`${t(`recommend.spot_kind.${q.kind}`)} · ${largeNumber(q.distance_m, lang === "bg" ? "bg" : "en")} m`}>{spotLabel(i, j)}</span>, el, `s${i}-${j}`) : null;
+            title={`${t(`recommend.spot_kind.${q.kind}`)} · ${t("recommend.away", { m: largeNumber(q.distance_m, lang === "bg" ? "bg" : "en") })}`}>{spotLabel(i, j)}</span>, el, `s${i}-${j}`) : null;
       }))}
     </>
   );

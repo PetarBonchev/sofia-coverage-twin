@@ -83,7 +83,7 @@ def test_export_csv_and_pdf_of_a_scenario(town):
     res = r.json()
     assert res["content_type"].startswith("text/csv") and res["filename"] == f"sct-scenario-{v}.csv"
     rows = read_csv(file_of(client, res).content)
-    assert [x[0] for x in rows[1:]] == ["city", "Люлин", "Младост"]
+    assert [x[0] for x in rows[1:]] == ["град", "Люлин", "Младост"]
     png = base64.b64encode(tiny_png()).decode()
     _, r = run(client, db, "export", {"format": "pdf", "scenario": SC, "map_png": png, "lang": "bg"})
     f = file_of(client, r.json())
