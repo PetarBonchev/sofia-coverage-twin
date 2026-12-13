@@ -50,8 +50,8 @@ test("place an incident; the routes view draws who goes, labelled; all stations 
   // place it: crews needed, then a click on the map
   await page.getByTestId("task-incident").click();
   const draft = page.getByTestId("incident-draft");                                  // the needs sit in the action bar
-  await draft.getByRole("button", { name: "Fewer: Ambulance crews needed" }).click();
   for (let k = 0; k < 3; k++) await draft.getByRole("button", { name: "More: Fire crews needed" }).click();
+  await draft.getByRole("button", { name: "Fewer: Ambulance crews needed" }).click();   // at least one crew: fire first
   const at = await px(page, INC);
   await page.mouse.click(at.x, at.y);
   const ring = page.locator('[data-incident="0"]');

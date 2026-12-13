@@ -84,12 +84,13 @@ export function IncidentLayer() {
   );
 }
 
-function Need({ label, glyph, value, onChange }: { label: string; glyph: "ambulance" | "fire"; value: number; onChange: (n: number) => void }) {
+/** `min` keeps an incident needing at least one crew (the server refuses one that needs none). */
+function Need({ label, glyph, value, onChange, min = 0 }: { label: string; glyph: "ambulance" | "fire"; value: number; onChange: (n: number) => void; min?: number }) {
   const { t } = useTranslation();
   return (
     <div className="stepper" role="group" aria-label={label}>
       <Glyph name={glyph} size={12} />
-      <button type="button" className="btn" aria-label={t("stations.less", { what: label })} disabled={value <= 0}
+      <button type="button" className="btn" aria-label={t("stations.less", { what: label })} disabled={value <= min}
         onClick={() => onChange(value - 1)}><Glyph name="minus" size={12} /></button>
       <output className="num" aria-label={label}>{value}</output>
       <button type="button" className="btn" aria-label={t("stations.more", { what: label })} disabled={value >= MAX_NEED}
@@ -105,8 +106,8 @@ export function IncidentDraft() {
   const d = inc.draft;
   return (
     <div className="btn station-crews" data-testid="incident-draft">
-      <Need label={t("incidents.ambulance")} glyph="ambulance" value={d.ambulance} onChange={(n) => inc.setDraft({ ...d, ambulance: n })} />
-      <Need label={t("incidents.fire")} glyph="fire" value={d.fire} onChange={(n) => inc.setDraft({ ...d, fire: n })} />
+      <Need label={t("incidents.ambulance")} glyph="ambulance" value={d.ambulance} min={d.fire ? 0 : 1} onChange={(n) => inc.setDraft({ ...d, ambulance: n })} />
+      <Need label={t("incidents.fire")} glyph="fire" value={d.fire} min={d.ambulance ? 0 : 1} onChange={(n) => inc.setDraft({ ...d, fire: n })} />
     </div>
   );
 }
@@ -123,8 +124,8 @@ export function IncidentEditor() {
   return (
     <div className="station-editor box" role="dialog" aria-label={t("incidents.title", { n: i + 1 })} data-testid="incident-editor">
       <strong>{t("incidents.title", { n: i + 1 })}</strong>
-      <Need label={amb} glyph="ambulance" value={x.ambulance} onChange={(n) => inc.setNeeds(i, n, x.fire)} />
-      <Need label={fire} glyph="fire" value={x.fire} onChange={(n) => inc.setNeeds(i, x.ambulance, n)} />
+      <Need label={amb} glyph="ambulance" value={x.ambulance} min={x.fire ? 0 : 1} onChange={(n) => inc.setNeeds(i, n, x.fire)} />
+      <Need label={fire} glyph="fire" value={x.fire} min={x.ambulance ? 0 : 1} onChange={(n) => inc.setNeeds(i, x.ambulance, n)} />
       <button type="button" className={moving ? "btn on" : "btn"} aria-pressed={moving}
         onClick={() => inc.setMode(moving ? null : { kind: "move", index: i })}>{t("stations.move")}</button>
       <button type="button" className="btn" onClick={() => inc.remove(i)}>{t("stations.remove")}</button>
