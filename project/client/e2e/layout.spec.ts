@@ -39,13 +39,6 @@ test("results expand opens the full results screen", async ({ page }) => {
   await expect(page.getByTestId("map-canvas")).toBeVisible();
 });
 
-test("the action bar hides and comes back", async ({ page }) => {
-  await page.getByRole("button", { name: "Hide action bar" }).click();
-  await expect(page.getByTestId("action-bar")).toHaveCount(0);
-  await page.getByRole("button", { name: "Show action bar" }).click();
-  await expect(page.getByTestId("action-bar")).toBeVisible();
-});
-
 test("a phone gets the larger-screen notice", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(page.getByRole("alert")).toContainText("larger screen");

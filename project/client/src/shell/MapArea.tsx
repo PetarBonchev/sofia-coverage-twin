@@ -29,9 +29,7 @@ import { TopStrip } from "../map/TopStrip";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
 import { Glyph, GlyphButton } from "../style/glyphs";
 
-export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleActionBar }: {
-  fullScreen: boolean; onFullScreen: (v: boolean) => void; actionBarHidden: boolean; onToggleActionBar: () => void;
-}) {
+export function MapArea({ fullScreen, onFullScreen }: { fullScreen: boolean; onFullScreen: (v: boolean) => void }) {
   const { t } = useTranslation();
   const st = useStations();
   const wk = useWorks();
@@ -116,7 +114,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
           </button>
         </div>
       )}
-      {!fullScreen && !actionBarHidden && (
+      {!fullScreen && (
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">
           {task === "stations" && <button type="button" className={st.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.station")}
             title={t("actions.station")} aria-pressed={st.mode?.kind === "add"} disabled={!st.base}
@@ -144,12 +142,6 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
             onClick={() => { if (rec.formOpen) { rec.closeForm(); return; } stopAll(); st.select(null); wk.select(null); inc.select(null); dis.select(null); rec.openForm(); }}>
             {t("actions.recommend")}</button>}
           {task === "explore" && <ScenarioPicker />}
-          <GlyphButton name="chevronDown" label={t("actions.hide_bar")} onClick={onToggleActionBar} />
-        </div>
-      )}
-      {!fullScreen && actionBarHidden && (
-        <div className="action-bar">
-          <GlyphButton name="chevronRight" label={t("actions.show_bar")} onClick={onToggleActionBar} />
         </div>
       )}
     </main>

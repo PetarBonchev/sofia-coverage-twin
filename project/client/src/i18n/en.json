@@ -155,9 +155,7 @@
     "district": "District",
     "incident": "Incident",
     "recommend": "Recommend",
-    "scenario": "Scenario",
-    "hide_bar": "Hide action bar",
-    "show_bar": "Show action bar"
+    "scenario": "Scenario"
   },
   "results": {
     "title": "Results",
