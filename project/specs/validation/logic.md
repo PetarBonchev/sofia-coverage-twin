@@ -46,3 +46,9 @@
 - Starting search uses 18 joint proposals with decreasing step sizes, bounded to 70–130% of each research default. This limits cost and drift with only 240 fitting trips. One multiplier scales the entire congestion table. A run starts at the research defaults and competes against the last accepted settings for this sample and road version.
 - History includes rejected proposals at the run level. The accepted settings apply to subsequent validation reports. They can be used as scenario overrides. Published model defaults stay reproducible.
 - The collector uses [Google computeRoutes](https://developers.google.com/maps/documentation/routes/reference/rest/v2/TopLevel/computeRoutes) with traffic-aware driving. A local monthly ceiling of 330 attempts allows one 300-call batch and 10% retry headroom. It cannot track use of the same key elsewhere. Use a dedicated project quota within the available allowance.
+
+## Ambulance model checks (core/logic/ambulance-availability)
+- Travel only from the central base and substations, all crews free: share of residents within 8 min, against 22.6 % (Todorov, Sofia University; research/ambulance-model.md).
+- Transports per hospital from the model against the 2023 counts.
+- Kilometres driven per year (calls × mean drive to the call, to the hospital and back) against 2.5 million (ЦСМП София 2024).
+- Each check reports the model's number, the real one and the gap; the ambulance parameters (`hospital_share`, `scene_time_s`, `handover_s`, `ambulance_crews_on_duty`, the hour curve) are tuned as calibration runs, like the travel-time parameters.

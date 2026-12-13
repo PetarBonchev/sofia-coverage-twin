@@ -12,7 +12,8 @@ Fire crews wait at their stations; ambulances mostly do not. A crew is often on 
 
 ## Input
 - Ambulance stations and their crews on duty.
-- `ambulance_calls_per_year` (starting value 136 000: mean of ЦСМП София 2023 and 2024), spread equally over the hours of the year.
+- `ambulance_calls_per_year` (starting value 136 000: mean of ЦСМП София 2023 and 2024).
+- `ambulance_call_hour_curve`: each hour's share of a day's calls (starting value: equal in every hour; no Sofia data by hour). Editable in Settings; EMS demand is usually lowest at night, so a curve would send more crews back to their stations then.
 - `ambulance_crews_on_duty` (starting value 30: owner's estimate of crews available in a given hour; press gives 19–40 per shift) (core/data/stations).
 - `hospital_share` (starting value 0.28: Sofia 2023, 37 178 of 134 337; national 32 %): the share of calls that end with a transport.
 - `scene_time_s` (starting value 1320: 22 min, EMS studies abroad), `handover_s` (starting value 1200: 20 min, estimate).
@@ -26,9 +27,11 @@ Fire crews wait at their stations; ambulances mostly do not. A crew is often on 
 ## Rules
 1. **Busy share.** p = calls per hour × mean time a crew is tied to one call ÷ crews on duty, capped at 0.95. The mean time is travel to the call (city mean from routing) + `scene_time_s` + `hospital_share` × (travel to the hospital + `handover_s`).
 2. **Step 1 (busy crews).** Each crew is free with chance 1 − p, independently; free crews start at their station. A node's arrival is the fastest free crew.
-3. **Step 2 (where free crews are).** A free crew is at its station, at a hospital, or at a recent patient's address, in shares that follow from rule 1's times: after a transport it is free at the hospital; otherwise at the patient's address, drawn from population cells at that hour (a few hundred cells, not every building).
+3. **Step 2 (where free crews are).** A free crew is where its last call left it: at the hospital after a transport, otherwise at the patient's address, drawn from population cells at that hour (a few hundred cells, not every building). It then drives back to its home station; if no new call reaches it during the drive back, it is at the station. So the share of free crews at stations follows from the calls in that hour and the drive back: few calls (a quiet night, with an hour curve) leave most crews at their stations, many calls leave them spread over the city. Stations stay on the map as the crews' homes.
 4. The patient goes to a receiving hospital by core/data/hospitals shares (2023 counts), the nearer one more likely; hospitals without a share take the nearest-hospital rule.
-5. The result is computed from sampled snapshots of the fleet (each crew's state drawn by rules 2–3) over travel tables precomputed from every possible start point; the number of snapshots is a parameter (starting value 500).
+5. The result is computed from sampled snapshots of the fleet (each crew's state drawn by rules 2–3) over travel tables precomputed from every possible start point; the number of snapshots is a parameter (starting value 500). The draws use a fixed seed, the same in every run, so a run repeats exactly (undo gives back the same numbers) and two scenarios differ only by what was changed.
+5a. **Scenario changes.** Crews set at a station in a scenario are that station's crews on duty. Crews marked busy (`busy-crews`) are out for certain, on top of the busy share of rule 1. A new station adds its crews to those on duty.
+5b. **Speed.** Aim for the full model within research/performance.md limits; if it cannot be met, the owner chooses what to coarsen (fewer snapshots, coarser address cells, fewer start points).
 6. Fire keeps core/logic/routing unchanged.
 7. **Nobody chooses where crews start.** Every ambulance result (coverage, KPIs, incidents, recommend) uses the likely positions of rules 2–5; there is no station-only or best-case variant to pick or compare.
 8. **Map.** Each area shows the chance that an ambulance arrives within the limit chosen in the View (8 or 15 min), on the existing coverage colour scale read as a share.
