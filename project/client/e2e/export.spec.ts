@@ -115,6 +115,11 @@ async function makeToken(page: Page, payload: unknown): Promise<string> {
 
 test("rule 4: opening a link shows its scenario with its data version and view", async ({ page }) => {
   const submitted: Record<string, unknown>[] = [];
+  // Every job of this test stays in the browser: a real job for the link's version (not in the test
+  // database) would make the worker download that day's OSM data and block it for minutes.
+  await page.route("**/api/v1/processes/*/execution", (r) =>
+    r.fulfill({ status: 201, json: { job_id: "other", status: "queued", progress: 0, data_version: "2026-12-01" } }));
+  await page.route("**/api/v1/jobs/other", (r) => r.fulfill({ json: { job_id: "other", status: "running", progress: 0, data_version: "2026-12-01" } }));
   await page.route("**/api/v1/processes/coverage/execution", async (r) => {
     submitted.push((r.request().postDataJSON() as { inputs: Record<string, unknown> }).inputs);
     await r.fulfill({ status: 201, json: { job_id: "cov", status: "queued", progress: 0, data_version: "2026-12-01" } });
