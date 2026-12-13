@@ -61,13 +61,13 @@
 .results-title { margin: 0 auto 0 0; font-size: 14px; font-weight: 600; }
 .results-header > .btn-glyph { margin: -4px 6px -4px -8px; color: var(--color-muted); }
 .results.results-collapsed { width: 0; border: 0; overflow: visible; position: relative; z-index: 4; }
-/* a collapsed side panel: an L-shaped key on the screen edge, its head level with the panel's collapse button */
+/* a collapsed side panel: an L-shaped key on the screen edge in the style of the other boxes, its head level with the panel's collapse button */
 .edge-tab { position: absolute; width: 35px; height: 66px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--color-text);
-  filter: drop-shadow(0 2px 4px rgb(23 43 66 / 22%)); }
+  filter: drop-shadow(0 1px 3px rgb(23 43 66 / 14%)); }
 .edge-tab-shape { position: absolute; inset: 0; overflow: visible; }
-.edge-tab-shape path { fill: var(--color-surface); stroke: var(--color-text); stroke-width: 2; stroke-linejoin: round; }
+.edge-tab-shape path { fill: var(--color-surface); stroke: var(--color-border); stroke-width: 1; stroke-linejoin: round; }
 .edge-tab-arrow { position: absolute; top: 0; width: 34px; height: 40px; display: grid; place-items: center; }
-.edge-tab-arrow svg path, .edge-tab-arrow svg polyline { stroke-width: 2.6; }
+.edge-tab-arrow svg path { stroke-width: 1.5; }
 .edge-tab:hover .edge-tab-shape path { fill: var(--color-accent-light); stroke: var(--color-accent); }
 .edge-tab:hover { color: var(--color-accent); }
 .edge-tab-left { left: 0; top: 17px; }                      /* the left collapse button's centre is 37 px down */
