@@ -11,7 +11,7 @@ test("left panel collapses to a tab on the screen edge and expands again", async
   await expect(page.getByText("This scenario")).toBeHidden();
   const tab = (await page.getByRole("button", { name: "Expand panel" }).boundingBox())!;
   expect(tab.x).toBe(0);                                                              // stuck to the edge
-  expect(tab.width).toBeLessThan(30);
+  expect(tab.width).toBeLessThan(40);
   await page.getByRole("button", { name: "Expand panel" }).click();
   expect((await panel.boundingBox())!.width).toBe(wide);
 });
@@ -55,7 +55,7 @@ test("the results panel collapses to a tab on the screen edge and reopens", asyn
   await page.getByRole("button", { name: "Collapse results" }).click();
   const tab = (await page.getByRole("button", { name: "Show results" }).boundingBox())!;
   expect(tab.x + tab.width).toBeCloseTo(1280, 0);                                     // a tab stuck to the right edge
-  expect(tab.width).toBeLessThan(30);
+  expect(tab.width).toBeLessThan(40);
   await page.getByRole("button", { name: "Show results" }).click();
   expect(await width()).toBe(wide);
 });

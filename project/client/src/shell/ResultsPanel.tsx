@@ -3,6 +3,7 @@ import { Activity } from "../run/activity";
 // core/view/layout rule 7: the results panel and the full Results screen (kpis/logic).
 import { useTranslation } from "react-i18next";
 import { Glyph, GlyphButton } from "../style/glyphs";
+import { EdgeTab } from "./EdgeTab";
 import { Rings } from "../style/Rings";
 import { useRun } from "../run/RunContext";
 import { useMapView, SERVICES, type Service } from "../map/MapViewContext";
@@ -123,9 +124,7 @@ export function ResultsPanel({ onExpand, onCompare, collapsed, onToggle }: {
   const cmp = useCompare();
   if (collapsed) return (   // layout rule 7: like the left panel, it leaves only a small tab on the screen edge
     <aside className="results results-collapsed" aria-label={t("results.title")} data-testid="results-panel">
-      <button type="button" className="edge-tab edge-tab-right" aria-label={t("results.show")} title={t("results.show")} onClick={onToggle}>
-        <Glyph name="chevronLeft" size={14} />
-      </button>
+      <EdgeTab side="right" label={t("results.show")} onClick={onToggle} />
     </aside>
   );
   return (

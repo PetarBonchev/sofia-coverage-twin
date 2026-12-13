@@ -3,6 +3,7 @@ import { Glyph, GlyphButton, type GlyphName } from "../style/glyphs";
 import { Rings } from "../style/Rings";
 import { DataSection } from "./DataSection";
 import { ScenarioSection } from "../scenario/ScenarioSection";
+import { EdgeTab } from "./EdgeTab";
 import { tasks, useMapView, type Task } from "../map/MapViewContext";
 import type { Screen } from "./useShell";
 
@@ -28,9 +29,7 @@ export function LeftPanel({ collapsed, onToggle, screen, onNavigate }: {
   // collapsed, the panel leaves only a small tab on the screen edge (layout rule 2)
   if (collapsed) return (
     <aside className="left left-collapsed" data-testid="left-panel">
-      <button type="button" className="edge-tab edge-tab-left" aria-label={t("nav.expand")} title={t("nav.expand")} onClick={onToggle}>
-        <Glyph name="chevronRight" size={14} />
-      </button>
+      <EdgeTab side="left" label={t("nav.expand")} onClick={onToggle} />
     </aside>
   );
   return (

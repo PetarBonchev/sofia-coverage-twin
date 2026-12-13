@@ -73,7 +73,7 @@ export function StationLayer() {
           s.selected?.id === st.id ? "selected" : ""].join(" ");
         return createPortal(
           <button type="button" className={cls} data-muted={task === "explore" && (view === "areas" || view === "streets") && st.service !== service}
-            data-station={st.id} data-service={st.service} data-size={s.selected?.id === st.id ? "full" : size}
+            data-station={st.id} data-service={st.service} data-size={s.selected?.id === st.id || task === "stations" ? "full" : size}
             title={t("stations.marker", { name, service: t(`service.${st.service}`), crews: st.crews })}
             aria-label={t("stations.marker", { name, service: t(`service.${st.service}`), crews: st.crews })}
             aria-pressed={s.selected?.id === st.id}
