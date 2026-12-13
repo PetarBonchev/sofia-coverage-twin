@@ -1,5 +1,7 @@
 {
  "about": "Repo station list (core/data/stations). It decides which stations exist and where; OSM only checks it. Ids are fixed and never reused. Sources: project/research/parameters.md section 9; locations from the OSM extract of 2026-12-11 at the listed address. crews_total is the default 2 (no per-station numbers are public).",
+ "ambulance_sources": ["https://www.is-bg.net/upload/3554/Договор%20СИ%20МЗ.pdf#page=83", "https://old.mh.government.bg/media/filer_public/2018/03/21/prilozhenie_5.pdf", "research/parameters.md §9"],
+ "check": "Rows 87–90 in the 2024 Ministry contract list the central base and Bankya, Novi Iskar and Botunets. Retained the local address variants in research §9. These are crew homes, staffing per branch is unknown.",
  "stations": [
   {"id": "f01", "service": "fire", "name": "01 РСПБЗН", "address": "ул. „Екзарх Йосиф“ 46А, 1000", "location": [23.328607, 42.700444], "crews_total": 2},
   {"id": "f02", "service": "fire", "name": "02 РСПБЗН", "address": "ул. „Петър Панайотов“ 10, 1231", "location": [23.310931, 42.740637], "crews_total": 2},

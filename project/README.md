@@ -63,3 +63,26 @@ docker compose exec -T api python -m sct.validation history
 ```
 
 Re-running collection resumes the same sample. Supply a new date for expired pending trips. Each successful duration is saved immediately. The local limit is 330 attempts per database month including failures. Use `--version` to target a specific imported version. Reports include trip errors as fractions, unreachable counts, road and hour breakdowns, held-out scores and calibration history. See [validation rules](specs/validation/logic.md).
+
+## Ambulance coverage and shared settings
+
+From `project/`, `docker compose up -d --build` applies migrations and fills in missing station and hospital records using existing local OSM extracts. A first installation still needs the initial data sync. For a deliberate refresh after editing a site list, run `docker compose exec -T api python -m sct.data.hospitals` and restart the worker with `docker compose restart worker`. The refresh replaces site checks and invalidates derived results for those versions. It preserves saved scenarios, individual crew settings and imported roads.
+
+Run the client with `cd client && npm run dev -- --host 127.0.0.1` and open [the map](http://127.0.0.1:5173/). Select **Run a scenario**. Ambulance colours show the estimated chance of arrival by the selected limit. The second time beside the limit toggles between the two ambulance targets. Fire colours continue to represent response time. Click the colour scale to edit shared limits and cutoff in minutes. Click the current limit to make an undoable override for this scenario. The main ambulance KPI and recommendations use the primary limit.
+
+In **Settings → Model**, expand a group, edit a row and press Apply. Model values are shared across users. Scenario overrides win. Existing calculations refresh after edits and old recommendations are marked stale. Data import checks take effect on the next import. Restart the sync service to pick up a changed weather polling interval. The theme, panel widths and outline visibility are local to the browser. Drag either inner panel edge or use arrow keys to resize. Double-click or press Home on a handle to reset it.
+
+- `GET /api/v1/settings/model` returns the revision, effective base values and parameter schema. `PUT` accepts a partial object, for example `{"limit_s":{"fire":720},"cutoff":2400}`. Units on the wire are seconds. A null value restores a parameter's default. Hour weights are normalized on save. Invalid updates leave the revision unchanged.
+- `GET /api/v1/hospitals` returns receiver locations, source, transport counts, shares, emergency flags and OSM differences. A missing count means unreported.
+- Coverage jobs return `busy_share` and two `street_chance` dictionaries keyed by segment ID. Area jobs return the same two metrics as `chance_bps` in the existing little-endian uint16 grid, with 0–10,000 representing probabilities of 0–1. The outside marker stays unchanged. Inspection includes on-time probabilities and the 90th percentile. Dispatch includes the most frequent first route, arrival medians, shortage probability, perimeter and likely positions.
+
+### Offline ambulance validation
+
+Run from `project/` after the import. These checks use the Sofia data already in PostGIS.
+
+```sh
+docker compose exec -T api python -m sct.validation ambulance-report
+docker compose exec -T api python -m sct.validation ambulance-calibrate
+```
+
+Calibration keeps a separate versioned history. The report uses the last improved trial for that version when present. Applying trial parameters to shared settings is a separate choice. See the [model assumptions, comparisons and limitations](research/ambulance-model.md#implementation-and-independent-checks-13-december-2026).

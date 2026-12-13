@@ -1,3 +1,4 @@
+import { useModel } from "../screens/model";
 // Stations on the map and their changes in the scenario (scenarios/data `stations`).
 // In the Stations task adding is always on: a map click adds a station with the chosen service and crews.
 // Moving is a mode that a map click ends and Esc cancels (usability rule 12).
@@ -32,10 +33,13 @@ export function StationsProvider({ children, load = loadStations }: { children: 
   const [selectedId, select] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>(null);
   const [draft, setDraft] = useState<Draft>({ service: "ambulance", crews: 2 });
+  const model = useModel();
+  const revision = model?.revision;
+  useEffect(() => { if (model) setDraft(d => ({ ...d, crews: Number(model.values.crews_total_default) })); }, [model?.values.crews_total_default]);
   useEffect(() => {
     load().then((r) => setBase(r.stations.map((s) => ({ id: s.id, service: s.service, name: s.name, location: s.location,
       crews_total: s.crews_total })))).catch(() => setFailed(true));
-  }, [load]);
+  }, [load, revision]);
   const changes = scenario.stations;
   const stations = useMemo(() => St.effectiveStations(base ?? [], changes), [base, changes]);
   const selected = stations.find((s) => s.id === selectedId) ?? null;

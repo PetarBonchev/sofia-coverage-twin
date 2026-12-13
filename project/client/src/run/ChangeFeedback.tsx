@@ -1,3 +1,4 @@
+import { useDistrict } from "../scenario/DistrictContext";
 // Announce an edit on the map and in Results before the network answers.
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +9,7 @@ export function ChangeFeedback() {
   const { t } = useTranslation();
   const { scenario: s } = useScenario();
   const { view, service } = useMapView();
+  const { checking } = useDistrict();
   const last = useRef({ s, view, service });
   const [message, show] = useState("");
   useLayoutEffect(() => {
@@ -29,6 +31,9 @@ export function ChangeFeedback() {
     const timer = window.setTimeout(() => show(""), 1800);
     return () => window.clearTimeout(timer);
   }, [s, view, service, t]);
+  if (checking) return <div data-testid="change-feedback" className="change-feedback" role="status">
+    {t("guide.district")} · {t("work.space")}
+  </div>;
   return message ? <div data-testid="change-feedback" className="change-feedback" role="status">
     {t("guide.updated")} · {message}
   </div> : null;

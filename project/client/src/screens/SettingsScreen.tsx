@@ -1,3 +1,6 @@
+import { themes, readTheme, setTheme, type Theme } from "../style/tokens";
+import { useModel, refreshModel } from "./model";
+import { ModelSettings } from "./ModelSettings";
 // Settings: language (core/view/layout rule 2) and base crews per station
 // (core/data/stations rule 3).
 import { useEffect, useState } from "react";
@@ -30,6 +33,7 @@ function CrewsInput({ row, save }: { row: StationRow; save: typeof saveCrews }) 
     try {
       const r = await save(row.id, n === row.crews_list ? null : n);
       setValue(r.crews_total);
+      void refreshModel();
     } catch {
       setValue(before);
       setError(true);
@@ -49,9 +53,10 @@ export function SettingsScreen({ load = loadStations, save = saveCrews }: {
   load?: () => Promise<StationsInfo>; save?: typeof saveCrews;
 }) {
   const { t, i18n } = useTranslation();
+  const revision = useModel()?.revision;
   const [info, setInfo] = useState<StationsInfo | null>(null);
   const [failed, setFailed] = useState<ApiError | null>(null);
-  useEffect(() => { load().then(setInfo, (e) => setFailed(e)); }, [load]);
+  useEffect(() => { load().then(setInfo, (e) => setFailed(e)); }, [load, revision]);
 
   return (
     <section className="screen" aria-labelledby="settings-title" data-testid="settings">
@@ -68,6 +73,12 @@ export function SettingsScreen({ load = loadStations, save = saveCrews }: {
           ))}
         </div>
 
+        <label className="theme-picker">{t("model.theme")}
+          <select defaultValue={readTheme()} onChange={e => setTheme(e.target.value as Theme)}>
+            {Object.keys(themes).map(key => <option key={key} value={key}>{t("model." + key)}</option>)}
+          </select>
+        </label>
+        <ModelSettings />
         <h3 className="section-title">{t("settings.base_crews")}</h3>
         {failed && <ErrorLine>{t("settings.stations_failed")}</ErrorLine>}
         {info && (["ambulance", "fire"] as const).map((svc) => (
@@ -77,7 +88,7 @@ export function SettingsScreen({ load = loadStations, save = saveCrews }: {
               {info.stations.filter((s) => s.service === svc).map((s) => (
                 <tr key={s.id}>
                   <td><span className="mono muted">{s.id}</span> {s.name}</td>
-                  <td><CrewsInput row={s} save={save} /></td>
+                  <td><CrewsInput key={s.crews_total} row={s} save={save} /></td>
                 </tr>
               ))}
             </tbody>

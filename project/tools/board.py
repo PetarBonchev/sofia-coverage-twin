@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 BOARD = ROOT / "board"
 STATUSES = ["blocked", "building", "next", "todo", "done"]
 PARTS = {"P0": "Skeleton", "P1": "Data", "P2": "Travel time and routing", "P3": "Results",
-         "P4": "API", "P5": "Client shell", "P6": "Views and actions", "P7": "Operations", "P8": "Speed and usability"}
+         "P4": "API", "P5": "Client shell", "P6": "Views and actions", "P7": "Operations", "P8": "Speed and usability",
+         "P9": "Ambulance availability and settings", "P10": "Map controls and layout"}
 
 
 def read(path):
@@ -35,7 +36,8 @@ def esc(s):
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD / "_site"
-    tasks = [read(p) for p in sorted((BOARD / "tasks").glob("*.md"))]
+    tasks = [read(p) for p in sorted((BOARD / "tasks").glob("*.md"),
+              key=lambda path: (int(path.stem.split("-")[0][1:]), path.stem))]
     questions = [read(p) + (p.name,) for p in sorted((BOARD / "questions").glob("*.md"),
                                          key=lambda p: int(re.sub(r"\D", "", p.stem.split("-")[0]) or 0))]
     edit = "https://github.com/PetarBonchev/sofia-coverage-twin/edit/main/project/board/questions/"
@@ -51,7 +53,7 @@ def main():
                 for x in m.get("shots", "").split(",") if x.strip()]
 
     # latest screens: done tasks with shots, newest first
-    shown = sorted([(m, b) for m, b in tasks if shots_of(m)], key=lambda t: t[0].get("updated", ""), reverse=True)
+    shown = sorted([(m, b) for m, b in tasks if shots_of(m)], key=lambda t: (t[0].get("updated", ""), int(t[0]["id"].split("-")[0][1:]), t[0]["id"]), reverse=True)
     gallery = "".join(
         f'<a class="shot" href="shots/{esc(sh)}"><img src="shots/{esc(sh)}" loading="lazy" alt="">'
         f'<span><span class="mono">{esc(m.get("id"))}</span> {esc(m.get("title"))}</span></a>'
@@ -79,7 +81,7 @@ def main():
     # progress per part
     feats = {}
     for m, _ in tasks:
-        f = m.get("id", "P?")[:2]
+        f = m.get("id", "P?").split("-", 1)[0]
         feats.setdefault(f, [0, 0])
         feats[f][1] += 1
         if m.get("status") == "done":
@@ -87,7 +89,7 @@ def main():
 
     def qblock(m, body):
         return (f'<div class="q"><div class="qh"><span class="mono">{esc(m.get("id"))}</span>'
-                f'<span class="sub">blocks {esc(m.get("blocks"))} · asked {esc(m.get("asked"))}</span></div>'
+                f'<span class="sub">{"blocks " + esc(m.get("blocks")) if m.get("blocks") else "non-blocking"} · asked {esc(m.get("asked"))}</span></div>'
                 f'<pre>{esc(body)}</pre>'
                 + (f'<div class="ans"><span class="cap">Answer</span> {esc(m.get("answer"))}</div>' if m.get("answer")
                    else f'<a class="edit" href="{esc(m["_edit"])}">Answer on GitHub</a>')
@@ -124,7 +126,7 @@ def main():
 
     feat_rows = "".join(
         f'<div class="fr"><span><span class="mono">{esc(f)}</span> {esc(PARTS.get(f, ""))}</span><span class="bar"><i style="width:{100 * d / n:.0f}%"></i></span>'
-        f'<span class="num">{d}/{n}</span></div>' for f, (d, n) in sorted(feats.items()))
+        f'<span class="num">{d}/{n}</span></div>' for f, (d, n) in feats.items())
 
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Board</title><style>

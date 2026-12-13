@@ -1,6 +1,6 @@
 # Research: what is known about Sofia's ambulances
 
-Researched 2026-12-13 for a rethink of how ambulances are modelled (today: every crew waits at its station, always free). Confidence: **high**, **medium**, **low**. Nothing here is in a spec yet.
+The earlier model assumed every crew was free and waiting at its station. The research below informed the new simulation. The [implementation and independent checks](#implementation-and-independent-checks-13-december-2026) describe the assumptions in use. Evidence is rated **high**, **medium** or **low** confidence.
 
 ## Demand
 
@@ -81,3 +81,25 @@ Estimate: average time a crew is tied to one call ≈ 60 min (≈ 12 min to get 
 - [PIR] https://bntnews.bg/news/bez-narusheniya-v-pirogov-no-s-propuski-v-deistviyata-na-speshnata-pomosht-po-sluchaya-s-rosen-1425691news.html
 - [SCENE] https://pmc.ncbi.nlm.nih.gov/articles/PMC4169798/table/Tab3
 - [NHS] https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/08/Ambulance-Collection-Electronic-Submissions-NHSE-v1.9.pdf
+
+## Implementation and independent checks, 13 December 2026
+
+The [Ministry contract directory, p. 83, entries 87–90](https://www.is-bg.net/upload/3554/Договор%20СИ%20МЗ.pdf#page=83) supports the four homes in the [station list](../server/data/stations.json). We allocate 30 crews in proportion to listed staffing weights, breaking ties by ID. With equal weights this is 8, 8, 7 and 7. These are assumptions about staffing. A per-station edit replaces its allocation. A scenario can then set a different count or mark particular crews busy.
+
+The [receiver list](../server/data/hospitals.json) records 17 sites, using the [2023 transport counts](https://skener.news/2024/05/08/най-много-линейки-в-софия-хвърчат-към/) and centroids from the Sofia OSM extract. City Clinic is assigned to the Vitosha campus. A positive emergency flag requires an explicit OSM tag or department documentation, including [Lozenets](https://new.lozenetz-hospital.bg/bg/departments/18) and the [Interior Ministry hospital](https://www.mvr.bg/upload/17439/osm.pdf#page=1). A negative flag includes unconfirmed departments. This list is for simulation and cannot tell patients which facility can receive them now.
+
+For each of 200 stratified population draws, the nine published shares are weighted by inverse travel seconds with a two-minute offset, preserving their combined mass. The nearest unreported receiver gets the remainder. The simulation treats the trip back to base as completed if no call arrives before the return time. A fixed per-home seed keeps crew draws paired between edits. Incident medians condition on a first or full arrival respectively. Shortage probability counts every snapshot. The dashed perimeter approximates directed reach by the edges of occupied 100 m road-node cells. The probabilities use network times directly.
+
+### Aggregate checks
+
+[Initial report](ambulance-report.json) and [calibration trial](ambulance-calibration.json) include every hospital, parameters, references and signed gaps. Unreported counts have null references and gaps. The [annual distance reference](https://www.bta.bg/bg/news/bulgaria/regional-news/sofia-grad/1025332-v-tsentara-za-speshna-meditsinska-pomosht-v-sofiya-otbelyazvat-90-godini-ot-sazd) is approximate.
+
+| Measure | Reference | Initial | Trial |
+| --- | ---: | ---: | ---: |
+| Residents within 8 minutes of driving | 22.6% | 21.848% | 21.848% |
+| Annual kilometres | 2,500,000 | 2,771,023 | 2,468,626 |
+| Combined error | 0 | 0.06887 | 0.03307 |
+
+The residents check uses drive time alone from all homes. It excludes turnout, walking and availability, so changing the shift cannot improve it. Coverage on the map includes all three. Annual distance uses the fastest outbound, transfer and completed return legs on the clear Monday 08:00 network of 14 December, weighted by hourly demand and the probability of completing a return. Partial returns, dispatch from the field, seasonality and daily variation in traffic are sources of uncertainty.
+
+The score averages relative error in resident reach, total absolute transport error divided by reported transports, and relative distance error. The search tries 32 seeded joint proposals. A lower total can hide a worse individual hospital fit. The same aggregates guide and score the trial, so it provides no independent test of predictive accuracy. No trial parameters have been applied to shared Settings.

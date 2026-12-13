@@ -2,7 +2,7 @@ import { MapDetails, Outlines, DistrictLabels } from "../map/MapDetails";
 import { useMapView } from "../map/MapViewContext";
 import { ChangeFeedback } from "../run/ChangeFeedback";
 import { Activity } from "../run/activity";
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useTranslation } from "react-i18next";
@@ -49,19 +49,19 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
   useEffect(() => { if (dis.selected !== null) { st.select(null); inc.select(null); wk.select(null); } }, [dis.selected]);   // eslint-disable-line react-hooks/exhaustive-deps
   const stopAll = () => { st.setMode(null); wk.setPicking(false); inc.setMode(null); dis.setMode(null); rec.closeForm(); };
   const { task, setView, view } = useMapView();
-  useEffect(() => {
+  useLayoutEffect(() => {
     stopAll();
     st.select(null); inc.select(null); wk.select(null); dis.select(null);
     if (task === "works" || task === "incident" || task === "recommend" || (task !== "explore" && view === "routes")) setView("streets");
   }, [task]);
   // the Stations task is always adding (a moved station hands back to adding); the Works task always picks
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (task === "stations" && st.mode === null && st.base) st.setMode({ kind: "add", ...st.draft });
   }, [task, st.mode, st.base]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (task === "works" && !wk.picking) wk.setPicking(true); }, [task, wk.picking]);
-  useEffect(() => { if (task === "incident" && inc.mode === null) inc.setMode({ kind: "add" }); }, [task, inc.mode]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (task === "works" && !wk.picking) wk.setPicking(true); }, [task, wk.picking]);
+  useLayoutEffect(() => { if (task === "incident" && inc.mode === null) inc.setMode({ kind: "add" }); }, [task, inc.mode]);   // eslint-disable-line react-hooks/exhaustive-deps
   // once a layout is chosen, the District task keeps placing it
-  useEffect(() => { if (task === "district" && dis.mode === null && dis.last) dis.choose(dis.last); }, [task, dis.mode, dis.last]);   // eslint-disable-line react-hooks/exhaustive-deps   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (task === "district" && dis.mode === null && dis.last) dis.choose(dis.last); }, [task, dis.mode, dis.last]);   // eslint-disable-line react-hooks/exhaustive-deps   // eslint-disable-line react-hooks/exhaustive-deps
   const [map, setMap] = useState<MapLibreMap | null>(null);
   // without the top strip, the notes, legends and map buttons move up into its place
   const strip = shown && (task === "explore" || task === "incident");

@@ -147,6 +147,7 @@ test("A4: close a street: times behind it get worse; the unchanged twin shows th
   await jump(page, STREET, 16);
   const s = (await aStreet(page, STREET))!;
   await page.getByTestId("task-works").click();
+  await expect(page.locator("canvas.maplibregl-canvas")).toHaveCSS("cursor", "crosshair");
   await page.mouse.click(s.x, s.y);
   await expect(page.getByTestId("scenario-list")).toContainText(/Segment \d+, closed/);
   await page.keyboard.press("Escape");

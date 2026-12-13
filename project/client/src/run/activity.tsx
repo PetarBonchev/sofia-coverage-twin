@@ -62,7 +62,13 @@ export function Activity() {
   const { t } = useTranslation();
   const work = useSyncExternalStore(subscribe, () => latest);
   if (!work.length) return null;
+  const known = work.filter(w => w.progress >= 0);
+  const progress = known.reduce((sum, w) => sum + w.progress, 0) / (known.length || 1);
   return <div className="activity" role="status" data-testid="activity">
+    <div className="progress-line" role="progressbar" aria-label={t("ui.computing")} data-testid="progress-line"
+      aria-valuenow={known.length ? Math.round(100 * progress) : undefined}>
+      <div style={{ width: known.length ? Math.max(2, 100 * progress) + "%" : "100%" }} />
+    </div>
     {work.map(({ process, progress: p, status }) => {
       if (p < 0) return <div key={process}>{t("work." + process)}…</div>;   // no progress: just its name
       const stage = status === "queued" ? "waiting" : status === "done" ? "loading" :

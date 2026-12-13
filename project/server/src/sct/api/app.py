@@ -83,6 +83,19 @@ async def data_sources_route(request: Request):
         return JSONResponse(data_status.sources(conn))
 
 
+async def model_route(request: Request):
+    from sct.model_settings import update
+    patch = await _json(request) if request.method == "PUT" else None
+    with _conn() as conn:
+        return JSONResponse(update(conn, patch))
+
+
+async def hospitals_route(request: Request):
+    from sct.data.hospitals import collection
+    with _conn() as conn:
+        return JSONResponse(collection(conn))
+
+
 async def stations_route(request: Request):
     with _conn() as conn:
         return JSONResponse(station_settings.stations(conn))
@@ -185,6 +198,8 @@ routes = [
     Route("/api/v1/processes/{process_id}/execution", execute, methods=["POST"]),
     Route("/api/v1/data-status", data_status_route),
     Route("/api/v1/data-sources", data_sources_route),
+    Route("/api/v1/settings/model", model_route, methods=["GET", "PUT"]),
+    Route("/api/v1/hospitals", hospitals_route),
     Route("/api/v1/stations", stations_route),
     Route("/api/v1/district-space", district_space_route, methods=["POST"]),
     Route("/api/v1/settings/crews/{station_id}", station_crews_route, methods=["PUT"]),

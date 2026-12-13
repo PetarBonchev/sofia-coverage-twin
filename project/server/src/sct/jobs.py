@@ -145,7 +145,9 @@ def run(conn: psycopg.Connection, job: dict) -> None:
                 job = {**job, "data_version": used}
         # Leave room for grid generation, KPI evaluation and storage after routing.
         progress = (lambda p: report(0.08 + 0.72 * p)) if process.needs_data else report
-        out = process.run(job["inputs"], Context(conn, job["data_version"], progress, job["id"]))
+        from sct.model_settings import scope
+        with scope(conn):
+            out = process.run(job["inputs"], Context(conn, job["data_version"], progress, job["id"]))
         if process.needs_data:
             report(0.95)
         if notice and isinstance(out, dict):

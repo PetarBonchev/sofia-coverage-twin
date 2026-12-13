@@ -1,5 +1,5 @@
 import { mix, steps } from "./color";
-import { applyTokens, colors, fonts, map, populationSteps } from "./tokens";
+import { applyTokens, colors, fonts, map, populationSteps, themes } from "./tokens";
 
 test("colours match core/view/style rule 7", () => {
   expect(colors).toEqual({
@@ -55,5 +55,20 @@ test("foreground contrast and the time boundary survive red/green deficiencies",
   // Full-severity Machado protanopia and deuteranopia, linear blue channel.
   for (const row of [[-.004, -.048, 1.052], [-.012, .043, .969]]) {
     expect(dot(linear(map.timeScale.under[1]), row) - dot(linear(map.timeScale.over[0]), row)).toBeGreaterThan(.4);
+  }
+});
+
+
+test.each(Object.entries(themes))("%s has readable labels on all panel surfaces", (_, theme) => {
+  function luminance(hex: string) {
+    return [.2126, .7152, .0722].reduce((sum, weight, i) => {
+      const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+      return sum + weight * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    }, 0);
+  }
+  for (const bg of [theme.bg, theme.surface, theme.light]) {
+    for (const fg of [theme.text, theme.muted, theme.accent, colors.error, colors.warning, colors.ok]) {
+      expect((luminance(bg) + .05) / (luminance(fg) + .05), fg + " on " + bg).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });

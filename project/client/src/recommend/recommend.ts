@@ -15,6 +15,7 @@ export type RecSpot = { id: string; kind: string; location: [number, number]; di
 export type RecStation = { ideal_point: number | string; location: [number, number]; moves: string | null; gain: number | null;
   spots?: RecSpot[]; no_spot?: boolean };
 export type RecResult = {
+  objective?: string; shortlist_size?: number;
   service: Service; mode: Mode; k: number; optimal: boolean; headline: string;
   stations: RecStation[];
   before: Record<string, number | null>; after: Record<string, number | null>; after_spots?: Record<string, number | null>;

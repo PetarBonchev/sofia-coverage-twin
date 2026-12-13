@@ -63,3 +63,18 @@ const cssVars: Record<string, string> = {
 export function applyTokens(root: HTMLElement = document.documentElement): void {
   for (const [k, v] of Object.entries(cssVars)) root.style.setProperty(k, v);
 }
+
+export const themes = {
+  mist: { bg: "#DFE9F3", surface: "#EFF5FB", border: "#BBCDDD", accent: colors.accent, muted: "#42556C",
+    light: "#D2E4FA", text: colors.text },
+  sage: { bg: "#DFEAE3", surface: "#F1F6EF", border: "#B9CCC2", accent: "#17594E", muted: "#425A53",
+    light: "#CEEADE", text: "#19372F" },
+};
+export type Theme = keyof typeof themes;
+export const readTheme = (): Theme => localStorage.getItem("sct.theme") === "sage" ? "sage" : "mist";
+export function setTheme(theme: Theme) {
+  localStorage.setItem("sct.theme", theme);
+  for (const [k, v] of Object.entries(themes[theme])) {
+    document.documentElement.style.setProperty("--color-" + (k === "light" ? "accent-light" : k), v);
+  }
+}

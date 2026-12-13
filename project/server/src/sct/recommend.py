@@ -161,6 +161,120 @@ def _ideal_points(conn, v: str) -> list[tuple[int, float, float]]:
         "SELECT id, ST_X(geom), ST_Y(geom) FROM data.ideal_point WHERE data_version = %s ORDER BY id", (v,))]
 
 
+def expected_solution(
+    conn, state, r, s, mine, ideal, cover, weight, free, mode, k, new_crews, psnap, base_crews, report
+):
+    """Shortlist by station coverage, then evaluate joint placements on common snapshots."""
+    from itertools import combinations, islice
+    from math import comb
+    from sct import fleet
+    from sct.station_settings import allocate, with_base_crews
+
+    movable = list(map(int, np.flatnonzero(free)))
+    if mode == "move" and k > len(movable):
+        raise RecommendError("too_few_stations", {"movable": len(movable), "k": k})
+    p = r.params
+    k = min(k, len(ideal))
+    if k < 1:
+        raise RecommendError("too_few_stations", {"movable": len(movable), "k": k})
+    # Spread the shortlist over distinct pockets of demand. Keep small fixture
+    # searches exhaustive and bound the count of full-fleet evaluations in Sofia.
+    m = min(len(ideal), max(k + p["runner_up_count"], 8))
+    while m > k + 1 and comb(m, k) * (comb(len(movable), k) if mode == "move" else 1) > 120:
+        m -= 1
+    remaining = weight.copy()
+    if mode == "add":
+        remaining *= 1 - (
+            r.fleet.chance(sn.prepare_arrivals(r.graph, psnap, r.seg_time, p), p["limit_s"]["ambulance"])
+        )
+    shortlist = []
+    for _ in range(m):
+        score = np.asarray(cover @ remaining).ravel()
+        score[shortlist] = -1
+        best = int(score.argmax())
+        shortlist.append(best)
+        remaining[cover[best].indices] *= 0.25
+    groupings = [[]] if mode == "add" else [movable] if mode == "redesign" else combinations(movable, k)
+    assignments = []
+    # A user can add many movable stations. Bound the combination search there too.
+    group_count = comb(len(movable), k) if mode == "move" else 1
+    max_groups = max(1, 120 // comb(m, k))
+    for group in islice(groupings, max_groups):
+        for chosen in combinations(shortlist, k):
+            assignments.append((list(chosen), list(group)))
+
+    def changes(chosen, group):
+        moved = {j: i for i, j in _pair(group, chosen, mine, ideal)}
+        return [
+            dict(
+                location=list(ideal[j][1:]),
+                **(
+                    dict(action="move", id=mine[moved[j]].id)
+                    if j in moved
+                    else dict(action="add", service="ambulance", crews=new_crews)
+                ),
+            )
+            for j in chosen
+        ]
+
+    snapper = r.additions.snapper if r.additions else state.snapper
+    arrival = sn.prepare_arrivals(r.graph, psnap, r.seg_time, p)
+    duty = allocate(state.stations, p["ambulance_crews_on_duty"])
+    base = with_base_crews(state.stations, {**duty, **(base_crews or {})})
+    memo = {}
+
+    def evaluate(ch):
+        key = tuple((c.get("id"), tuple(c["location"])) for c in ch)
+        if key not in memo:
+            sc = S.parse({**s.to_json(), "stations": s.to_json()["stations"] + ch})
+            homes = S.apply_stations(base, sc.stations)
+            sample = fleet.simulate(
+                state,
+                r.graph,
+                snapper,
+                r.seg_time,
+                p,
+                sc,
+                homes,
+                compute.kpi_base(conn, state)["points"],
+                r.additions,
+                lambda _: None,
+            )
+            times = sample.times(arrival, "people" if not r.additions else None)
+            memo[key] = float(weight @ (times <= p["limit_s"]["ambulance"]).mean(axis=0))
+        return memo[key]
+
+    best = None
+    for i, (chosen, group) in enumerate(assignments):
+        ch = changes(chosen, group)
+        value = evaluate(ch)
+        if best is None or value > best.covered_weight:
+            best = Solution(chosen, group, value, len(shortlist) == len(ideal) and group_count <= max_groups)
+            selected = ch
+        if i % 4 == 0:
+            report(0.46 + 0.12 * (i + 1) / len(assignments))
+    without = [evaluate(selected[:i] + selected[i + 1 :]) for i in range(k)]
+    weakest = int(np.argmax(without))
+    gain = [best.covered_weight - x for x in without]
+    alternatives = []
+    for j in shortlist:
+        if j in best.chosen:
+            continue
+        ch = selected.copy()
+        ch[weakest] = dict(ch[weakest], location=list(ideal[j][1:]))
+        alternatives.append(
+            dict(
+                ideal_point=ideal[j][0],
+                location=list(ideal[j][1:]),
+                people=round(evaluate(ch) - without[weakest]),
+                instead_of=ideal[best.chosen[weakest]][0],
+                instead_of_people=round(gain[weakest]),
+            )
+        )
+    alternatives.sort(key=lambda x: (-x["people"], x["ideal_point"]))
+    return best, gain, alternatives[: p["runner_up_count"]], len(shortlist)
+
+
 def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: int = 2, new_crews: int = 1,
               base_crews: dict | None = None, report=lambda fraction: None) -> dict:
     """The optimal ideal points for `service` under scenario `s`."""
@@ -191,7 +305,13 @@ def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: in
     if mode == "redesign":
         k = int(free.sum())
     report(.46)
-    sol = solve(cover, weight, k, None if mode == "redesign" else existing, free, mode)
+    expected = service == "ambulance" and r.fleet is not None
+    if expected:
+        sol, gain, alternatives, shortlist_size = expected_solution(
+            conn, state, r, s, mine, ideal, cover, weight, free, mode, k, new_crews, psnap, base_crews, report
+        )
+    else:
+        sol = solve(cover, weight, k, None if mode == "redesign" else existing, free, mode)
 
     # the changes as a scenario, then KPIs with the full model (rule 2)
     changes = []
@@ -214,6 +334,8 @@ def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: in
     head = before_k["headline"][service]
 
     def gain_without(j):
+        if expected:
+            return 100 * gain[sol.chosen.index(j)] / total if total else None
         rest = [c for c in sol.chosen if c != j]
         got = solve_value(cover, existing, weight, rest, sol.removed, mode, free)
         return 100.0 * (sol.covered_weight - got) / total if total else None
@@ -231,7 +353,8 @@ def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: in
         "optimiser_value": _r1(100.0 * sol.covered_weight / total) if total else None,
         "scenario_after": after_s.to_json(),
         "changes": changes,                 # one station change per entry of `stations`, in order
-        "_model": {"cover": cover, "existing": existing, "weight": np.asarray(weight, float), "free": free,
+        **({"runner_ups": alternatives, "shortlist_size": shortlist_size, "objective": "expected_people"} if expected else {}),
+        "_model": None if expected else {"cover": cover, "existing": existing, "weight": np.asarray(weight, float), "free": free,
                    "removed": sol.removed, "chosen": sol.chosen, "ideal": ideal, "mode": mode},
     }
 
@@ -362,7 +485,7 @@ def explain(conn, state, s: S.Scenario, out: dict, base_crews: dict | None = Non
 
     # rule 8: runner-ups instead of the weakest chosen one (the optimiser's coverage)
     m = out.pop("_model", None)
-    out["runner_ups"] = []
+    out.setdefault("runner_ups", [])
     if m is not None and m["chosen"]:
         cover, existing, w = m["cover"], m["existing"], m["weight"]
         chosen = m["chosen"]

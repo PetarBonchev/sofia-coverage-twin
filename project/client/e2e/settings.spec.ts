@@ -21,7 +21,7 @@ test("settings: base crews are stored on the server; the language is kept", asyn
   await page.getByRole("button", { name: "Settings" }).click();
   const input = page.getByLabel(/Crews at ЦСМП София/);
   await input.fill("3");
-  await expect(page.getByText("(list: 2)")).toBeVisible();
+  await expect(page.getByText("(list: 8)")).toBeVisible();
   await expect.poll(async () => {
     const s = (await (await request.get("/api/v1/stations")).json()).stations.find((x: { id: string }) => x.id === "a01");
     return s.crews_total;

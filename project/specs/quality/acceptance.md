@@ -31,7 +31,7 @@
    | A13 | Live: the 24-hour forecast line shows and an alert appears when it drops |
 
 3. A release is ready when all checks pass.
-4. Readings (P7-04): the checks are `client/acceptance/acceptance.spec.ts`, run with `npm run acceptance`. They need a stack on the real data: `SCT_API_URL` (the API, with a worker on the same database), `SCT_TILES_URL` (its tiles service) and `SCT_ACCEPTANCE_DB` (that database, for A13). A13 writes one row into `live_kpi`: the ambulance value 12 hours ahead, a week earlier and 20 points higher, so that the next live run must alert. A4 closes a main street near the centre (23.3418, 42.6874); A5 adds an ambulance station in the south-west (23.30, 42.66); A6 makes both crews of station a01 busy.
+4. Readings (P7-04): the checks are `client/acceptance/acceptance.spec.ts`, run with `npm run acceptance`. They need a stack on the real data: `SCT_API_URL` (the API, with a worker on the same database), `SCT_TILES_URL` (its tiles service) and `SCT_ACCEPTANCE_DB` (that database, for A13). A13 writes one row into `live_kpi`: the ambulance value 12 hours ahead, a week earlier and 20 points higher, so that the next live run must alert. A4 closes a main street near the centre (23.3418, 42.6874); A5 adds an ambulance station in the south-west (23.30, 42.66); A6 makes two crews of station a01 busy.
 
 5. Begin in Explore. Use Works for A4, Stations for A5–A6, Incident for A7, District for A8 and Recommend for A9. A8 waits for rendered roads and buildings as well as gate connectivity and updated KPIs. Capture A1–A13 in `board/shots/P8-13/`.
 6. Run `acceptance/walkthrough.spec.ts` on a fresh browser profile. Check the first-use instruction, every task and its active tools, station and place information, dismissal, saved outline preferences, rendered roof edges and the 56° camera. Record every task at 1280×800. Run `acceptance/profile.spec.ts` for the timings in `research/performance.md`.
@@ -46,3 +46,4 @@
 
 ## Open questions
 - 
+9. With the P9 shift of 30, A6 marks two of the eight allocated crews at a01 busy. The other six still participate in the availability model. Run `acceptance/model.spec.ts` on the same disposable stack for the two ambulance horizons, expected KPIs, dispatch layers, shared limits and reset, validation, progress geometry, themes and panel width persistence. The model test restores the exercised settings on exit.

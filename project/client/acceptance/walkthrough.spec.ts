@@ -15,7 +15,7 @@ test("first-use walkthrough, every task, station and place inspection", async ({
   // each task's tools: the ones that place are on as soon as the task is chosen
   for (const [task, action, hint, count] of [
     ["explore", "Scenario", "weather", 1], ["works", "Works: Closed", "street", 2], ["district", "District", "layout", 1],
-    ["incident", "Fewer: Ambulance crews needed", "crews", 4], ["recommend", "Recommend", "service", 1],
+    ["incident", "More: Ambulance crews needed", "crews", 4], ["recommend", "Recommend", "new or moved stations", 1],
     ["stations", "Ambulance", "station", 4],
   ] as const) {
     await page.getByTestId("task-" + task).click();

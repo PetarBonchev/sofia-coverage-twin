@@ -1,3 +1,4 @@
+import { useModel } from "../screens/model";
 // Compare mode (compare/logic): A is the scenario on screen, B the one chosen in the picker. While it is on,
 // the comparison follows every change to A, as the coverage run does.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -36,7 +37,7 @@ export function CompareProvider({ children, api = runsApi, list = scenariosApi.l
   }, [active, twinOk, list]);
   const close = useCallback(() => { seq.current++; setActive(false); setResult(null); setError(null); setLoading(false); }, []);
 
-  const key = JSON.stringify(scenario);
+  const key = JSON.stringify(scenario) + "|" + useModel()?.revision;
   useEffect(() => {
     if (!active) return;
     const mine = ++seq.current;

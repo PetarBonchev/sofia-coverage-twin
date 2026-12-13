@@ -143,7 +143,7 @@ def load(conn: psycopg.Connection, fetched_at: datetime, ghs: Path = GHS, enact:
                           f"SRID=4326;POINT({lon[i]:.7f} {lat[i]:.7f})"))
     from sct.data import quality
     from sct.parameters import defaults
-    checks = quality.population(conn, fetch_id, defaults())
+    checks = quality.population(conn, fetch_id, defaults(conn))
     quality.record(conn, fetch_id, None, checks)
     if quality.failed(checks):
         conn.execute("DELETE FROM data.population_point WHERE fetch_id = %s", (fetch_id,))

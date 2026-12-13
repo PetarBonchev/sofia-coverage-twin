@@ -1,3 +1,4 @@
+import { useLimits } from "../screens/model";
 // coverage/view rule 1: every street coloured by its time (core/view/time-scale),
 // set as feature state on the street tiles, keyed by street id (core/stack rule 5).
 import { useEffect } from "react";
@@ -7,7 +8,7 @@ import type { StreetTimes } from "../run/runs";
 import { useScenario } from "../scenario/ScenarioContext";
 import { useMap, whenReady } from "./MapContext";
 import { useMapView } from "./MapViewContext";
-import { colourFor, limitsOf } from "./timeScale";
+import { colourFor } from "./timeScale";
 import { useCompare } from "../compare/CompareContext";
 import { diffColours } from "../compare/compare";
 
@@ -31,9 +32,9 @@ export function paintStreets(map: MapLibreMap, colours: [number, string][]) {
 export function StreetColours() {
   const map = useMap();
   const { result, computing } = useRun();
-  const { service, view } = useMapView();
+  const { view, service, long } = useMapView();
   const { scenario } = useScenario();
-  const { limit, max } = limitsOf(scenario.parameters, service);
+  const { limit, max, metric } = useLimits(scenario.parameters, service, long);
   const cmp = useCompare();
   const diff = cmp.active && cmp.result ? cmp.result.street_diff_s[service] : null;
 
@@ -48,14 +49,16 @@ export function StreetColours() {
         delete (window as unknown as { __sctPainted?: string }).__sctPainted;
         return;
       }
-      const colours = diff ? diffColours(diff) : streetColours(result!.street_time_s[service], limit, max);
+      const chance = service === "ambulance" && result?.street_chance?.[metric];
+      const colours = diff ? diffColours(diff) : chance ? Object.entries(chance).map(([id, p]): [number, string] =>
+        [+id, colourFor((1 - p) * 10000, 5000, 10001)]) : streetColours(result!.street_time_s[service], limit, max);
       paintStreets(map, colours);
       const key = diff ? `compare|${cmp.result?.data_version_b}|${service}|${colours.length}`
         : `${result!.data_version}|${service}|${limit}|${max}|${colours.length}`;
       (window as unknown as { __sctPainted?: string }).__sctPainted = key;
     });
     return () => { stale = true; };
-  }, [map, result, service, limit, max, diff, cmp.result]);
+  }, [map, result, service, limit, max, metric, diff, cmp.result]);
 
   useEffect(() => {
     if (!map) return;

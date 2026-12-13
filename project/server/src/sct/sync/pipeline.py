@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 import psycopg
 
-from sct.data import (buildings, candidate_sites, districts, landuse, population, presets, quality, road_network,
+from sct.data import (buildings, candidate_sites, districts, hospitals, landuse, population, presets, quality, road_network,
                       stations, trees)
 from sct.db.versions import newest_version
 from sct.parameters import defaults
@@ -36,7 +36,7 @@ def osm_version(conn: psycopg.Connection, on: date, source: str | Path = osm.GEO
         log.info("population points loaded")
     ex = osm.sync(conn, osm_dir or data_dir() / "osm", on, source)
     log.info("osm sync: data version %s", ex.data_version)
-    p = defaults()
+    p = defaults(conn)
     v = ex.data_version
     road_network.load(conn, v)
     buildings.load(conn, v)
@@ -54,6 +54,7 @@ def osm_version(conn: psycopg.Connection, on: date, source: str | Path = osm.GEO
         osm.remove_files(ex.path.parent.parent, [v])
         log.error("osm load failed its quality checks, last good data stays: %s", err)
         raise osm.SyncError(f"quality: {err}")
+    hospitals.load(conn, v, p["match_radius"])
     candidate_sites.load(conn, v, p)
     landuse.load(conn, v)
     trees.load(conn, v)

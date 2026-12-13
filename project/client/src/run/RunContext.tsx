@@ -1,3 +1,4 @@
+import { useModel } from "../screens/model";
 import { begin } from "./activity";
 // The coverage result of the scenario being edited (usability rules 2 and 8).
 // Start on Run or the first edit. Follow later edits and undo.
@@ -24,6 +25,7 @@ export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { chi
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<CoverageResult | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
+  const revision = useModel()?.revision ?? 0;
   const [wanted, setWanted] = useState(false);
   const seq = useRef(0);
   const shown = useRef(session.n);
@@ -77,7 +79,7 @@ export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { chi
     }
     if (wanted) void start(scenario);
     else if (canUndo) setWanted(true);
-  }, [wanted, canUndo, scenario, start, session]);
+  }, [wanted, canUndo, scenario, start, session, revision]);
 
   const run = useCallback(() => {
     if (wanted) void start(scenario);

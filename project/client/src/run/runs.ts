@@ -8,7 +8,7 @@ export type JobStatus = { job_id: string; status: "queued" | "running" | "done" 
   data_version: string | null; error?: { code: string; message_key: string; params: Record<string, unknown> } };
 
 export type StreetTimes = Record<string, number | null>;
-export type CoverageResult = { data_version: string; street_time_s: { ambulance: StreetTimes; fire: StreetTimes };
+export type CoverageResult = { street_chance?: Record<"ambulance" | "ambulance_long", Record<string, number>>; busy_share?: number; data_version: string; street_time_s: { ambulance: StreetTimes; fire: StreetTimes };
   weather?: string; cached?: boolean; notices?: unknown[] };
 
 const viewer = crypto.randomUUID();
@@ -43,6 +43,6 @@ export async function runJob<T>(api: typeof runsApi, process: string, inputs: Re
   }
 }
 
-export type AreaGrid = { width: number; height: number; cell_m: number; corners: [number, number][];
+export type AreaGrid = { chance_bps?: Record<"ambulance" | "ambulance_long", string>; width: number; height: number; cell_m: number; corners: [number, number][];
   encoding: "uint16-le-base64"; outside: number; not_reached: number; time_s: { ambulance: string; fire: string };
   data_version: string };

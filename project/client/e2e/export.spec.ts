@@ -137,7 +137,7 @@ test("rule 4: opening a link shows its scenario with its data version and view",
   await expect(list).toContainText("Snow");
   await expect(list).toContainText("Incident");
   await expect(page.getByTestId("change-count")).toHaveText("1 change");
-  await expect(page.getByRole("button", { name: /Service/ }).first()).toContainText("Fire");
+  await expect(page.getByTestId("view-dropdown").locator(".dropdown-button")).toContainText("Fire");
   const view = await page.evaluate(() => { const m = (window as unknown as W).__sctMap; return [m.getCenter().lng, m.getCenter().lat, m.getZoom()]; });
   expect(view[0]).toBeCloseTo(23.35, 3);
   expect(view[1]).toBeCloseTo(42.66, 3);

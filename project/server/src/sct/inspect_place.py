@@ -31,6 +31,14 @@ def inspect(conn, state, scenario, crews, location, station, report):
                 night += pt["residents"]
                 day += pt["residents"] * pt["day_ratio"][scenario.month-1]
     out = dict(time_s=times, district=district, night=round(night), day=round(day))
+    if r.fleet and snap:
+        samples = r.fleet.times(snapping.prepare_arrivals(r.graph, [snap], r.seg_time, r.params))[:, 0]
+        out["chance"] = {
+            k: float(np.mean(samples <= r.params["limit_s"][k])) for k in ("ambulance", "ambulance_long")
+        }
+        out["p90_s"] = round(float(np.quantile(np.minimum(samples, r.params["cutoff"]), 0.9)))
+        median = float(np.median(samples))
+        times["ambulance"] = round(median) if median <= r.params["cutoff"] else None
     for st in r.stations:
         if st.id == station:
             route = r.routing[st.service]

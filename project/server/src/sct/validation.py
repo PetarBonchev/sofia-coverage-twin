@@ -13,7 +13,7 @@ from psycopg.types.json import Jsonb
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 
-from sct import parameters, settings
+from sct import parameters, settings, model_settings
 from sct.data.population import points
 from sct.db.versions import newest_version
 from sct.logic import graph, snapping, travel_time as tt
@@ -194,17 +194,21 @@ def calibrate(db, version, g, trips, fitter=fit, score=measure):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["plan", "collect", "report", "calibrate", "history"])
+    parser.add_argument("action", choices=["ambulance-report", "ambulance-calibrate", "plan", "collect", "report", "calibrate", "history"])
     parser.add_argument("--version")
     parser.add_argument("--date", type=date.fromisoformat, help="future Sofia workday")
     args = parser.parse_args()
-    with psycopg.connect(settings.database_url()) as db:
+    with psycopg.connect(settings.database_url()) as db, model_settings.scope(db):
         if args.action == "history":
             print(json.dumps(history(db), default=str))
             return
         if not db.execute("SELECT pg_try_advisory_lock(71003)").fetchone()[0]:
             parser.error("A validation command is already running")
         version = args.version or newest_version(db)
+        if args.action.startswith("ambulance-"):
+            from sct.fleet_checks import run
+            print(json.dumps(run(db, version, args.action == "ambulance-calibrate"), ensure_ascii=False, indent=2))
+            return
         row = db.execute("SELECT trips FROM validation_sample WHERE data_version=%s", (version,)).fetchone()
         if args.action in ("plan", "collect"):
             day = args.date or (datetime.now(SOFIA).date() + timedelta(days=7))
@@ -218,7 +222,7 @@ def main():
                     if "real" not in t:
                         hour = time.fromisoformat(t["departure"][11:16])
                         t["departure"] = datetime.combine(day, hour, SOFIA).isoformat()
-            trips = row[0] if row else plan(points(db, version), day)
+            trips = row[0] if row else plan(points(db, version), day, parameters.defaults()["validation_pairs"])
             if args.action == "collect":
                 if any("real" not in t and datetime.fromisoformat(t["departure"]) <= datetime.now(UTC) for t in trips):
                     parser.error("A pending departure has expired")

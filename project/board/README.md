@@ -4,7 +4,7 @@ Progress of the build and the decisions that wait for the owner. The page is bui
 
 ## Tasks: `tasks/<id>-<slug>.md`
 
-Specs say what the product does; tasks say what to do, in order. Parts run P0 → P8; inside a part, tasks run in parallel once their `needs` are done.
+Specs say what the product does; tasks say what to do, in order. Parts run P0 → P10; inside a part, tasks run in parallel once their `needs` are done.
 
 ```
 ---

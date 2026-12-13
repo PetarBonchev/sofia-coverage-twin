@@ -108,7 +108,7 @@ def load(conn: psycopg.Connection, borders: Path, census: Path, fetched_at: date
             (fetch_id, d["id"], d["name_bg"], d["name_en"], d["residents_2021"], d["geom"].wkt))
     from sct.data import quality
     from sct.parameters import defaults
-    checks = quality.districts(conn, fetch_id, defaults())
+    checks = quality.districts(conn, fetch_id, defaults(conn))
     quality.record(conn, fetch_id, None, checks)
     if quality.failed(checks):
         conn.execute("DELETE FROM data.district WHERE fetch_id = %s", (fetch_id,))

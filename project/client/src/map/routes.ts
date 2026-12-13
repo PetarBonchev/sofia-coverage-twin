@@ -4,7 +4,9 @@ import type { Service } from "./MapViewContext";
 
 export type Route = { station: string; crews?: number; arrival_s?: number | null; time_s?: number | null;
   route: number[]; line: [number, number][] };
-export type ServiceDispatch = { assigned: { station: string; crews: number; arrival_s: number; route: number[]; line: [number, number][] }[];
+export type ServiceDispatch = { chance?: number; missing_chance?: number;
+  perimeter?: [number, number][][]; positions?: { location: [number, number]; share: number; within: boolean }[];
+  assigned: { station: string; crews: number; arrival_s: number; route: number[]; line: [number, number][] }[];
   first_arrival_s: number | null; full_arrival_s: number | null; missing: number;
   stations: { station: string; time_s: number | null; route: number[]; line: [number, number][]; free_crews: number }[] };
 export type Dispatch = { incident: number; location: [number, number]; ambulance: ServiceDispatch; fire: ServiceDispatch };

@@ -70,6 +70,11 @@ def _coverage(inputs: dict, ctx: Context) -> dict:
             raise ProcessError(e.code, e.params)
         out = {"scenario": s.to_json(), "weather": r.conditions.weather,
                "street_time_s": {svc: compute.street_times_json(state, r, svc) for svc in compute.SERVICES}}
+        if r.fleet:
+            from sct.fleet import street_chances
+            out["street_chance"] = street_chances(r)
+            out["busy_share"] = r.fleet.busy
+            out["limits"] = r.params["limit_s"]
         if r.notices:                     # future-district/data rules 11-12
             out["notices"] = r.notices
         return out
@@ -329,7 +334,13 @@ def _recommend(inputs: dict, ctx: Context) -> dict:
     from sct import recommend as RC
     service, mode = inputs.get("service"), inputs.get("mode", "add")
     try:
-        k, new_crews = int(inputs.get("k", 2)), int(inputs.get("new_crews", 1))
+        params = _scenario(inputs.get("scenario")).params()
+        k = int(inputs.get("k", params["k"]))
+        new_crews = int(inputs.get("new_crews", params["new_crews"]))
+        if mode != "redesign" and not 1 <= k <= 10:
+            raise ProcessError("invalid_number", {"field": "k"})
+        if not 1 <= new_crews <= 50:
+            raise ProcessError("invalid_number", {"field": "new_crews"})
     except (TypeError, ValueError):
         raise ProcessError("invalid_number", {"field": "k"})
 

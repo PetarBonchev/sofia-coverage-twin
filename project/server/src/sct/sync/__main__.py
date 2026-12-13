@@ -26,7 +26,7 @@ def osm_sync() -> None:
         except (osm.SyncError, QualityError) as e:
             log.error("osm sync failed, last good data stays: %s", e)    # rule 6
             return
-        gone = prune_versions(conn, defaults()["keep_weeks"])
+        gone = prune_versions(conn, defaults(conn)["keep_weeks"])
         conn.commit()
         osm.remove_files(data_dir() / "osm", gone)
 
@@ -34,7 +34,7 @@ def osm_sync() -> None:
 def weather_sync() -> None:
     with psycopg.connect(database_url()) as conn:
         try:
-            weather.refresh(conn, defaults(), datetime.now(SOFIA))
+            weather.refresh(conn, defaults(conn), datetime.now(SOFIA))
             log.info("weather sync done")
         except QualityError as e:   # recorded as a failed fetch by refresh
             log.error("weather sync failed its quality check: %s", e)
@@ -55,13 +55,13 @@ def live_run() -> None:
         conn.commit()
 
 
-def schedule(scheduler, first_install: bool, now: datetime) -> None:
+def schedule(scheduler, first_install: bool, now: datetime, interval=None) -> None:
     """The table of data-sync/data: OSM weekly, Open-Meteo every weather_refresh hours;
     once-only sources load with the first OSM sync (rule 1)."""
     scheduler.add_job(beat, "interval", seconds=15, args=["sync"], id="heartbeat")
     scheduler.add_job(osm_sync, "cron", day_of_week="mon", hour=3, minute=0, max_instances=1, coalesce=True,
                       id="osm")
-    scheduler.add_job(weather_sync, "interval", hours=defaults()["weather_refresh"], max_instances=1,
+    scheduler.add_job(weather_sync, "interval", hours=interval or defaults()["weather_refresh"], max_instances=1,
                       coalesce=True, next_run_time=now, id="weather")
     scheduler.add_job(live_run, "cron", minute=0, max_instances=1, coalesce=True, id="live")
     if first_install:
@@ -76,7 +76,8 @@ def main() -> None:
             first = newest_version(conn) is None
         except psycopg.errors.UndefinedTable:
             first = True
-    schedule(scheduler, first, datetime.now(SOFIA))
+    with psycopg.connect(database_url()) as conn:
+        schedule(scheduler, first, datetime.now(SOFIA), defaults(conn)["weather_refresh"])
     beat("sync")
     scheduler.start()
 

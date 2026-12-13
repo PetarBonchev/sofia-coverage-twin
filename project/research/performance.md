@@ -107,3 +107,9 @@ The final repeat on the released layout took 8.706 s to the last response.
 Startup took 1.785 s and the zoom took 1.303 s. The mean of 36 tile
 requests was 16.42 ms and the slowest took 28.42 ms. Both warm repeats
 exceeded the earlier 7.7 s observation, despite shorter district waits.
+
+## P9 sampled ambulance model
+
+On the isolated 2026-12-13 Sofia copy, clear Monday 08:00, the model ran 500 snapshots with 30 on-duty crews, four bases, 17 receiving sites and 200 stratified address draws. A single worker loaded the graph in 1.315 s. Computing the first run took 1.615 s, projecting population and building targets took 0.861 s and aggregating KPIs took 0.175 s. The same calls with warm tables took 0.304, 0.121 and 0.157 s. These measurements exclude encoding, job persistence, HTTP and map drawing. The estimated busy share was 38.13%. Expected reach was 38.7% at eight minutes and 87.8% at fifteen.
+
+A9 on the imported network (Sunday 21:00 live conditions) took 14.339 s from enqueue to storage for two added ambulance bases. It evaluated the 28 pairs of eight shortlisted sites, then nearby real alternatives. The optimiser and the final recomputation both gave 39.2% expected reach against 30.3% before. The earlier exact station-only A9 run measured a different objective. The P9 search bounds the number of joint evaluations and reports a shortlist rather than claiming citywide optimality. Times are local observations, with no guarantee for other hardware or different requests.

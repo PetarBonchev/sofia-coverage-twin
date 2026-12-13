@@ -1,0 +1,178 @@
+{
+  "source": "https://skener.news/2024/05/08/най-много-линейки-в-софия-хвърчат-към/",
+  "notes": "See research/ambulance-model.md. OSM Sofia 2026-12-13 centroids. emergency means a documented emergency department or emergency=yes in this extract. False includes unconfirmed departments. City Clinic campus assumed Vitosha. Missing counts remain null.",
+  "hospitals": [
+    {
+      "id": "anna",
+      "name": "УМБАЛ Св. Анна",
+      "location": [
+        23.37179,
+        42.660032
+      ],
+      "emergency": true,
+      "transports": 7943
+    },
+    {
+      "id": "pirogov",
+      "name": "УМБАЛСМ Пирогов",
+      "location": [
+        23.307367,
+        42.690092
+      ],
+      "emergency": true,
+      "transports": 6316
+    },
+    {
+      "id": "isul",
+      "name": "УМБАЛ Царица Йоанна – ИСУЛ",
+      "location": [
+        23.339395,
+        42.700858
+      ],
+      "emergency": true,
+      "transports": 2882
+    },
+    {
+      "id": "vma",
+      "name": "Военномедицинска академия",
+      "location": [
+        23.303726,
+        42.684346
+      ],
+      "emergency": true,
+      "transports": 2713
+    },
+    {
+      "id": "alex",
+      "name": "УМБАЛ Александровска",
+      "location": [
+        23.309596,
+        42.684251
+      ],
+      "emergency": true,
+      "transports": 2455
+    },
+    {
+      "id": "sofiamed",
+      "name": "УМБАЛ Софиямед",
+      "location": [
+        23.363919,
+        42.667153
+      ],
+      "emergency": true,
+      "transports": 824
+    },
+    {
+      "id": "tokuda",
+      "name": "Аджибадем Сити Клиник УМБАЛ Токуда",
+      "location": [
+        23.325078,
+        42.664915
+      ],
+      "emergency": true,
+      "transports": 768
+    },
+    {
+      "id": "lozenets",
+      "name": "УМБАЛ Лозенец",
+      "location": [
+        23.311451,
+        42.663895
+      ],
+      "emergency": true,
+      "transports": 187,
+      "department_source": "https://new.lozenetz-hospital.bg/bg/departments/18"
+    },
+    {
+      "id": "sofia",
+      "name": "МБАЛ Света София",
+      "location": [
+        23.284314,
+        42.659485
+      ],
+      "emergency": false,
+      "transports": 14
+    },
+    {
+      "id": "nkb",
+      "name": "Национална кардиологична болница",
+      "location": [
+        23.287862,
+        42.70597
+      ],
+      "emergency": true,
+      "transports": null
+    },
+    {
+      "id": "first",
+      "name": "Първа УМБАЛ Св. Йоан Кръстител",
+      "location": [
+        23.322523,
+        42.688324
+      ],
+      "emergency": false,
+      "transports": null
+    },
+    {
+      "id": "mvr",
+      "name": "Медицински институт на МВР",
+      "location": [
+        23.308655,
+        42.693568
+      ],
+      "emergency": true,
+      "transports": null,
+      "department_source": "https://www.mvr.bg/upload/17439/osm.pdf#page=1"
+    },
+    {
+      "id": "infectious",
+      "name": "УСБАЛИПБ Проф. Иван Киров",
+      "location": [
+        23.303101,
+        42.681258
+      ],
+      "emergency": false,
+      "transports": null
+    },
+    {
+      "id": "city",
+      "name": "Аджибадем Сити Клиник УМБАЛ Витоша",
+      "location": [
+        23.317546,
+        42.638528
+      ],
+      "emergency": false,
+      "transports": null
+    },
+    {
+      "id": "serdika",
+      "name": "МБАЛ Сердика",
+      "location": [
+        23.245394,
+        42.681875
+      ],
+      "emergency": false,
+      "transports": null
+    },
+    {
+      "id": "second",
+      "name": "Втора МБАЛ",
+      "location": [
+        23.318381,
+        42.706219
+      ],
+      "emergency": false,
+      "transports": null
+    },
+    {
+      "id": "shipkovenski",
+      "name": "ЦПЗ Проф. Никола Шипковенски",
+      "location": [
+        23.327229,
+        42.70072
+      ],
+      "emergency": false,
+      "transports": null
+    }
+  ]
+}

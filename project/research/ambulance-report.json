@@ -1,0 +1,134 @@
+{
+  "data_version": "2026-12-13",
+  "parameters": {
+    "hospital_share": 0.28,
+    "scene_time_s": 1320,
+    "handover_s": 1200,
+    "ambulance_crews_on_duty": 30,
+    "ambulance_call_hour_curve": [
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664,
+      0.041666666666666664
+    ]
+  },
+  "history": [],
+  "residents_8": {
+    "model": 21.848,
+    "reference": 22.6,
+    "gap": -0.752
+  },
+  "transports": {
+    "alex": {
+      "model": 2598.347,
+      "reference": 2455,
+      "gap": 143.347
+    },
+    "anna": {
+      "model": 7445.809,
+      "reference": 7943,
+      "gap": -497.191
+    },
+    "city": {
+      "model": 2154.119,
+      "reference": null,
+      "gap": null
+    },
+    "first": {
+      "model": 3292.545,
+      "reference": null,
+      "gap": null
+    },
+    "infectious": {
+      "model": 1015.693,
+      "reference": null,
+      "gap": null
+    },
+    "isul": {
+      "model": 2984.181,
+      "reference": 2882,
+      "gap": 102.181
+    },
+    "lozenets": {
+      "model": 184.264,
+      "reference": 187,
+      "gap": -2.736
+    },
+    "mvr": {
+      "model": 212.099,
+      "reference": null,
+      "gap": null
+    },
+    "nkb": {
+      "model": 2020.187,
+      "reference": null,
+      "gap": null
+    },
+    "pirogov": {
+      "model": 6950.758,
+      "reference": 6316,
+      "gap": 634.758
+    },
+    "second": {
+      "model": 1149.626,
+      "reference": null,
+      "gap": null
+    },
+    "serdika": {
+      "model": 1618.389,
+      "reference": null,
+      "gap": null
+    },
+    "shipkovenski": {
+      "model": 1953.221,
+      "reference": null,
+      "gap": null
+    },
+    "sofia": {
+      "model": 25.621,
+      "reference": 14,
+      "gap": 11.621
+    },
+    "sofiamed": {
+      "model": 881.285,
+      "reference": 824,
+      "gap": 57.285
+    },
+    "tokuda": {
+      "model": 766.879,
+      "reference": 768,
+      "gap": -1.121
+    },
+    "vma": {
+      "model": 2826.978,
+      "reference": 2713,
+      "gap": 113.978
+    }
+  },
+  "annual_km": {
+    "model": 2771023.321,
+    "reference": 2500000,
+    "gap": 271023.321
+  },
+  "score": 0.0688685
+}

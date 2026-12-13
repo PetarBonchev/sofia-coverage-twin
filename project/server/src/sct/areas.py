@@ -74,8 +74,15 @@ def grid(conn, state, r, services=("ambulance", "fire"), cell_m: float | None = 
         t = np.full(inside.shape, np.inf)
         t[inside] = arrival(r.routing[svc].node_time)
         out[svc] = encode(t, inside, p["cutoff"])
+    chances = {}
+    if r.fleet and "ambulance" in services:
+        for key in ("ambulance", "ambulance_long"):
+            value = np.zeros(len(inside))
+            value[inside] = r.fleet.chance(arrival, p["limit_s"][key]) * 10000
+            chances[key] = encode(value, inside, 10001)
     xs, ys = [x0, x0 + nx * cell], [y0, y0 + ny * cell]
     corners = [_TO_LONLAT.transform(x, y) for x, y in ((xs[0], ys[1]), (xs[1], ys[1]), (xs[1], ys[0]), (xs[0], ys[0]))]
     return {"cell_m": cell, "width": nx, "height": ny, "crs": METRIC, "origin_m": [x0, y0 + ny * cell],
             "corners": [[round(a, 7), round(b, 7)] for a, b in corners],      # NW, NE, SE, SW (lon, lat)
-            "encoding": "uint16-le-base64", "outside": OUTSIDE, "not_reached": NOT_REACHED, "time_s": out}
+            "encoding": "uint16-le-base64", "outside": OUTSIDE, "not_reached": NOT_REACHED, "time_s": out,
+            "chance_bps": chances}

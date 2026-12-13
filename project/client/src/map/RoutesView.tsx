@@ -1,5 +1,6 @@
+import { useModel } from "../screens/model";
 // scenarios/view: incidents on the map (rule 4: the ring motif) and the routes view (rules 1-3).
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useMarkers } from "./markers";
 import maplibregl, { type GeoJSONSource } from "maplibre-gl";
@@ -32,7 +33,7 @@ export function DispatchProvider({ children, api = runsApi, pollMs = 400 }: { ch
   const [loading, setLoading] = useState(false);
   const seq = useRef(0);
   const asked = useRef("");
-  const key = JSON.stringify(scenario);
+  const key = JSON.stringify(scenario) + "|" + useModel()?.revision;
   useEffect(() => {
     if (view !== "routes") return;
     if (!scenario.incidents.length) { ++seq.current; setLoading(false); setResult(null); asked.current = ""; return; }
@@ -57,7 +58,7 @@ export function IncidentLayer() {
   const inc = useIncidents();
   const items = scenario.incidents.map((x, i) => ({ key: String(i), at: x.location }));
   const markers = useMarkers(map, items, "incident-marker-host");
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!map) return;
     if (inc.mode === null) return;
     map.getCanvas().style.cursor = "crosshair";
@@ -147,6 +148,26 @@ export function RoutesLayer() {
   useEffect(() => {
     if (!map) return;
     whenReady(map, () => {
+      const fleet = on && result ? result.dispatches.map(d => d.ambulance) : [];
+      const reach = { type: "FeatureCollection" as const, features: fleet.flatMap(d => (d.perimeter ?? []).map(line => ({
+        type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: line }
+      }))) };
+      const starts = { type: "FeatureCollection" as const, features: fleet.flatMap(d => (d.positions ?? []).map(p => ({
+        type: "Feature" as const, properties: { share: p.share, within: p.within },
+        geometry: { type: "Point" as const, coordinates: p.location }
+      }))) };
+      for (const [id, collection] of [["reach", reach], ["starts", starts]] as const) {
+        const source = map.getSource(id) as GeoJSONSource | undefined;
+        if (source) source.setData(collection);
+        else map.addSource(id, { type: "geojson", data: collection });
+      }
+      if (!map.getLayer("reach")) {
+        map.addLayer({ id: "reach", type: "line", source: "reach", paint: {
+          "line-color": ROUTE_COLOURS.ambulance, "line-width": 1.6, "line-dasharray": [3, 2] } });
+        map.addLayer({ id: "starts", type: "circle", source: "starts", paint: {
+          "circle-color": ["case", ["get", "within"], ROUTE_COLOURS.ambulance, ROUTE_COLOURS.fire],
+          "circle-opacity": .35, "circle-radius": ["interpolate", ["linear"], ["get", "share"], 0, 3, .2, 10] } });
+      }
       const data = { type: "FeatureCollection" as const, features: routes.map((r) => ({ type: "Feature" as const,
         properties: { colour: ROUTE_COLOURS[r.service], faded: r.faded }, geometry: { type: "LineString" as const, coordinates: r.line } })) };
       const src = map.getSource("routes") as GeoJSONSource | undefined;
@@ -162,7 +183,7 @@ export function RoutesLayer() {
       }
       (window as unknown as { __sctRoutes?: string }).__sctRoutes = routes.map((r) => `${r.station}${r.faded ? "~" : ""}`).join(",");
     });
-  }, [map, routes]);
+  }, [map, routes, on, result]);
   const labels = routes.map((r) => ({ key: r.key, at: halfway(r.line, LABEL_AT[r.service]) }));
   const markers = useMarkers(map, labels, "route-label-host");
   return (
@@ -180,6 +201,8 @@ export function RoutesLayer() {
   );
 }
 
+const minutes = (n: number | null) => n == null ? "—" : Math.round(n / 6) / 10;
+
 /** The top-right box of the routes view: all stations on or off (rule 2) and the legend (usability rule 14). */
 export function RoutesBox() {
   const { t } = useTranslation();
@@ -191,6 +214,12 @@ export function RoutesBox() {
       {(["ambulance", "fire"] as const).map((svc) => (
         <span key={svc} className="route-key"><i style={{ background: ROUTE_COLOURS[svc] }} /> {t(`service.${svc}`)}</span>
       ))}
+      {result?.dispatches.map(({ incident, ambulance: a }) => a.chance != null && <div className="fleet-note" key={incident}>
+        <strong>{t("service.ambulance")} · {t("model.chance")} {Math.round(100 * a.chance)}%</strong>
+        <div>{t("model.medians", { first: minutes(a.first_arrival_s), full: minutes(a.full_arrival_s) })}</div>
+        <div>{t("model.missing")} {Math.round(100 * (a.missing_chance ?? 0))}%</div>
+        <small>{t("model.perimeter")}</small>
+      </div>)}
       {missing > 0 && <span className="status-error">{t("routes.missing", { count: missing })}</span>}
     </div>
   );

@@ -1,3 +1,4 @@
+import { useModel } from "../screens/model";
 // Future districts in the scenario being edited (future-district/data): the presets on offer,
 // placing, the placed ones and what the server made of them. Once a layout is chosen, the District task keeps
 // placing it (rotation included) until another is chosen; a place that is already built up is refused (data rule 8).
@@ -21,7 +22,7 @@ type Ctx = {
   presets: A.PresetInfo[] | null; mode: DistrictMode; setMode: (m: DistrictMode) => void; cancel: () => void;
   last: LastLayout | null; choose: (l: LastLayout) => void;
   /** The last click was refused: the square there is built up. */
-  refused: Space | null;
+  refused: Space | null; checking: boolean;
   selected: number | null; select: (i: number | null) => void;
   place: (at: [number, number]) => Promise<boolean>; rotate: (i: number, deg: number) => void; remove: (i: number) => void;
   added: AddedMap | null; failed: boolean;
@@ -41,6 +42,7 @@ export function DistrictProvider({ children, load = loadPresets, jobs = runsApi,
   const [added, setAdded] = useState<AddedMap | null>(null);
   const [failed, setFailed] = useState(false);
   const [last, setLast] = useState<LastLayout | null>(null);
+  const [checking, setChecking] = useState(false);
   const [refused, setRefused] = useState<Space | null>(null);
   const seq = useRef(0);
   useEffect(() => {
@@ -51,7 +53,7 @@ export function DistrictProvider({ children, load = loadPresets, jobs = runsApi,
   }, [load]);
   const list = scenario.additions;
   // what the server made of them: access roads, gates and notices (rules 9-12)
-  const key = JSON.stringify([list, scenario.parameters.gate_radius]);
+  const key = JSON.stringify([list, scenario.parameters.gate_radius, useModel()?.revision]);
   useEffect(() => {
     const mine = ++seq.current;
     setAdded(null);
@@ -68,7 +70,9 @@ export function DistrictProvider({ children, load = loadPresets, jobs = runsApi,
     const shape = m?.kind === "place" ? m : m?.kind === "move" ? list[m.index] as A.PresetAddition | undefined : undefined;
     if (!m || !shape) return false;
     // only open ground takes a district; if the check cannot be made, the place is taken
+    setChecking(true);
     const room = await space(A.presetSquare(shape.type, at, shape.rotation)).catch(() => null);
+    setChecking(false);
     if (room && !room.free) { setRefused(room); return false; }
     setRefused(null);
     if (m.kind === "place") {                            // placing goes on with the same layout
@@ -84,10 +88,10 @@ export function DistrictProvider({ children, load = loadPresets, jobs = runsApi,
   const rotate = useCallback((i: number, deg: number) => edit({ additions: A.rotatePreset(list, i, deg) }), [list, edit]);
   const remove = useCallback((i: number) => { edit({ additions: A.removeAddition(list, i) }); select(null); }, [list, edit]);
   const cancel = useCallback(() => { setMode(null); setRefused(null); }, []);
-  const ctx = useMemo(() => ({ presets, mode, setMode, cancel, last, choose, refused,
+  const ctx = useMemo(() => ({ presets, mode, setMode, cancel, last, choose, refused, checking,
     selected: selected !== null && selected < list.length ? selected : null,
     select, place, rotate, remove, failed, added: list.length ? added : null }),
-  [presets, mode, cancel, last, choose, refused, selected, list.length, place, rotate, remove, added, failed]);
+  [presets, mode, cancel, last, choose, refused, checking, selected, list.length, place, rotate, remove, added, failed]);
   return <DistrictCtx.Provider value={ctx}>{children}</DistrictCtx.Provider>;
 }
 

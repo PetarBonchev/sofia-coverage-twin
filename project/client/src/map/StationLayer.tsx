@@ -1,5 +1,5 @@
 // Stations on the map (core/view/map rule 3: visible in every view) and the station editor.
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import maplibregl from "maplibre-gl";
 import { useTranslation } from "react-i18next";
@@ -54,7 +54,7 @@ export function StationLayer() {
   useEffect(() => () => { for (const { m } of markers.current.values()) m.remove(); markers.current.clear(); }, [map]);
 
   // placing: a map click puts the station there; with a station open, it only closes it
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!map) return;
     const placing = s.mode?.kind === "add" || s.mode?.kind === "move";
     if (!placing) return;                    // the cursor is left to whichever tool is placing

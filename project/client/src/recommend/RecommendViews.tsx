@@ -205,7 +205,7 @@ export function RecommendPanel() {
         {sp.t1_met !== null && sp.t1_met !== undefined && <> <strong className={sp.t1_met ? "status-ok" : "muted"}>{t(sp.t1_met ? "recommend.t1_met" : "recommend.t1_not_met")}</strong></>}
       </p>
       <BeforeAfter r={res} />
-      {!res.optimal && <p className="muted recommend-note">{t("recommend.not_optimal")}</p>}
+      {!res.optimal && <p className="muted recommend-note">{res.objective === "expected_people" ? t("model.shortlist", { n: res.shortlist_size }) : t("recommend.not_optimal")}</p>}
       <ol className="recommend-stations" data-testid="recommend-stations">
         {res.stations.map((s, i) => {
           const g = gains.get(i);

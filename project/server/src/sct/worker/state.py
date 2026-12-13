@@ -24,6 +24,8 @@ class State:
 
     district_cache: tuple | None = None
     grid_cache: tuple | None = None
+    hospitals: list | None = None
+    travel_cache: object = None
 
     def district(self, conn, additions, params):
         from sct.logic.additions import apply
@@ -45,7 +47,8 @@ def load_state(conn: psycopg.Connection, data_version: str) -> State:
         "SELECT id, service, ST_X(geom), ST_Y(geom), crews_total FROM data.station WHERE data_version = %s ORDER BY id",
         (data_version,)).fetchall()
     stations = [{"id": r[0], "service": r[1], "lon": r[2], "lat": r[3], "crews_total": r[4]} for r in rows]
-    return State(data_version, g, sn.Snapper(g), stations)
+    from sct.data.hospitals import sites
+    return State(data_version, g, sn.Snapper(g), stations, hospitals=sites(conn, data_version))
 
 
 class StateCache:

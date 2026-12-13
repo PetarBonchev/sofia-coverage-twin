@@ -8,7 +8,9 @@ import { Glyph, type GlyphName } from "../style/glyphs";
 import { SERVICES, useMapView, VIEWS, type MapView, type Service } from "./MapViewContext";
 import { PopulationBox, usePopulation, type PopMode } from "./PopulationView";
 import { RoutesBox } from "./RoutesView";
-import { legend, limitsOf } from "./timeScale";
+import { LimitEditor } from "./LimitEditor";
+import { useLimits } from "../screens/model";
+import { legend } from "./timeScale";
 import { OutlinesToggle } from "./MapDetails";
 
 const VIEW_GLYPH: Record<MapView, GlyphName> = { streets: "streets", areas: "areas", population: "people", routes: "routes" };
@@ -81,19 +83,22 @@ const minutes = (s: number) => Math.round((s / 60) * 10) / 10;
 
 export function LimitBox() {
   const { t } = useTranslation();
-  const { service } = useMapView();
+  const { service, long, setLong } = useMapView();
+  const { result } = useRun();
+  const chance = service === "ambulance" && !!result?.street_chance;
+  const [base, setBase] = useState(false);
   const { scenario, edit } = useScenario();
-  const { limit, max } = limitsOf(scenario.parameters, service);
+  const { limit, max, alternate } = useLimits(scenario.parameters, service, long);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
-  const ref = useOutside(editing, () => setEditing(false));
+  const ref = useOutside(editing || base, () => { setEditing(false); setBase(false); });
   const steps = legend(limit, max);
   const maxMin = minutes(max);
 
   const apply = () => {
     const v = Number(draft.replace(",", "."));
     if (!Number.isFinite(v) || v <= 0 || v * 60 >= max) return;
-    const ls = { ...((scenario.parameters.limit_s ?? {}) as Record<string, number>), [service]: Math.round(v * 60) };
+    const ls = { ...((scenario.parameters.limit_s ?? {}) as Record<string, number>), [chance && long ? "ambulance_long" : service]: Math.round(v * 60) };
     edit({ parameters: { ...scenario.parameters, limit_s: ls } });
     setEditing(false);
   };
@@ -101,17 +106,23 @@ export function LimitBox() {
   return (
     <div className="limit-box box" ref={ref} data-testid="limit-box">
       <button type="button" className="btn-plain limit-button" aria-label={t("map.limit_edit")}
-        onClick={() => { setDraft(String(minutes(limit))); setEditing(!editing); }}>
+        onClick={() => { setBase(false); setDraft(String(minutes(limit))); setEditing(!editing); }}>
         <span className="muted">{t("map.limit")}</span> <strong>{t("map.minutes", { n: minutes(limit) })}</strong>
       </button>
-      <div className="scale-key"><div className="scale" role="img" aria-label={t("map.scale", { limit: minutes(limit), max: maxMin })}>
+      {chance && <button className="btn-plain horizon" title={t("model.switch")} aria-label={t("model.switch")}
+        onClick={() => setLong(!long)}>{t("map.minutes", { n: minutes(alternate) })}</button>}
+      <button type="button" className="btn-plain legend-button" aria-label={t("model.edit")} aria-expanded={base}
+        onClick={() => { setEditing(false); setBase(!base); }}>
+      <span className="scale-key"><span className="scale" role="img" aria-label={chance ? t("model.chance") : t("map.scale", { limit: minutes(limit), max: maxMin })}>
         {steps.map((s, i) => (
           <span key={i} className={`scale-step${i === 9 ? " at-limit" : ""}`} style={{ background: s.colour }}
-            title={t("map.up_to", { n: minutes(s.upTo) })} data-testid="scale-step" />
+            title={chance ? (100 - i * 5) + "–" + (95 - i * 5) + "%" : t("map.up_to", { n: minutes(s.upTo) })} data-testid="scale-step" />
         ))}
-      </div>
-      <div className="scale-labels"><span>{t("guide.within")}</span><span>{t("guide.near")}</span><span>{t("guide.beyond")}</span></div></div>
-      <span className="scale-max mono">{maxMin}</span>
+      </span>
+      <span className="scale-labels">{chance ? <><span>100%</span><span>{t("model.chance")}</span><span>0%</span></> :
+        <><span>{t("guide.within")}</span><span>{t("guide.near")}</span><span>{t("guide.beyond")}</span></>}</span></span>
+      {!chance && <span className="scale-max mono">{maxMin}</span>}</button>
+      {base && <LimitEditor service={service} close={() => setBase(false)} />}
       {editing && (
         <form className="limit-editor box" onSubmit={(e) => { e.preventDefault(); apply(); }}>
           <label>
@@ -130,7 +141,7 @@ export function LimitBox() {
 export function TopStrip() {
   const { t } = useTranslation();
   const v = useMapView();
-  const { computing, progress } = useRun();
+
   const pop = usePopulation();
   // the second choice of the view sits in the same dropdown: the service, or people present or residents
   // (population/view rule 2); the Routes view shows both services and has none
@@ -146,12 +157,8 @@ export function TopStrip() {
           name={(x) => t(`map.views.${x}`)} onChange={v.setView} footer={<OutlinesToggle />} section={section} />
       </div>
       <div className="top-right" data-testid="top-strip-right">
-        {v.view === "population" ? <PopulationBox /> : v.view === "routes" ? <RoutesBox /> : <LimitBox />}
+        {v.view === "population" ? <PopulationBox /> : v.view === "routes" ? <RoutesBox /> : <LimitBox key={v.service} />}
       </div>
-      {computing && (   /* usability rule 2: a thin line grows along the bottom edge */
-        <div className="progress-line" role="progressbar" aria-label={t("ui.computing")} aria-valuemin={0} aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)} style={{ width: `${Math.max(2, progress * 100)}%` }} data-testid="progress-line" />
-      )}
     </div>
   );
 }

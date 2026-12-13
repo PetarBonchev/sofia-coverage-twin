@@ -457,5 +457,390 @@
     "list_value_other": "(list: {{count}})",
     "crews_not_saved": "The crews at {{name}} were not saved. Try again.",
     "stations_failed": "Stations could not be loaded. Try again."
+  },
+  "model": {
+    "names": {
+      "ambulance_crews_on_duty": {
+        "name": "Crews on duty",
+        "meaning": "Split the city shift across bases before station edits."
+      },
+      "ambulance_calls_per_year": {
+        "name": "Calls per year",
+        "meaning": "Annual workload used to estimate busy crews."
+      },
+      "ambulance_call_hour_curve": {
+        "name": "Calls by hour",
+        "meaning": "Weights for hours 0–23, rescaled to sum to one."
+      },
+      "hospital_share": {
+        "name": "Transport share",
+        "meaning": "Fraction of calls that end at a hospital."
+      },
+      "scene_time_s": {
+        "name": "Time on scene",
+        "meaning": "Time spent treating the patient at the address."
+      },
+      "handover_s": {
+        "name": "Hospital handover",
+        "meaning": "Time to transfer the patient to hospital staff."
+      },
+      "ambulance_snapshots": {
+        "name": "Snapshots",
+        "meaning": "Number of simulated fleet states per run."
+      },
+      "base_speed_kmh": {
+        "name": "Road speeds",
+        "meaning": "Free-flow speed by road class."
+      },
+      "node_delay_s": {
+        "name": "Junction delays",
+        "meaning": "Seconds added when passing a road node."
+      },
+      "overspeed": {
+        "name": "Emergency speed",
+        "meaning": "Multiplier for emergency vehicles."
+      },
+      "emergency_bonus": {
+        "name": "Traffic advantage",
+        "meaning": "How much congestion emergency vehicles avoid."
+      },
+      "contraflow_factor": {
+        "name": "Against traffic",
+        "meaning": "Speed multiplier on reversed one-way streets."
+      },
+      "city_congestion": {
+        "name": "Weekly congestion",
+        "meaning": "Typical traffic by weekday and hour."
+      },
+      "season_factor": {
+        "name": "Seasonal traffic",
+        "meaning": "Adjust congestion for holidays and summer."
+      },
+      "season_dates": {
+        "name": "Season dates",
+        "meaning": "Start and end dates of seasonal changes."
+      },
+      "road_weight": {
+        "name": "Traffic sensitivity",
+        "meaning": "How strongly congestion affects each class."
+      },
+      "weather_factor": {
+        "name": "Weather and speed",
+        "meaning": "Speed multiplier by weather condition."
+      },
+      "partial_works_factor": {
+        "name": "Partial closure",
+        "meaning": "Speed multiplier during roadworks."
+      },
+      "max_walk": {
+        "name": "Maximum walk",
+        "meaning": "Farthest allowed link to the street network."
+      },
+      "population_smooth_cells": {
+        "name": "Population smoothing",
+        "meaning": "Spread population across neighbouring cells."
+      },
+      "population_min": {
+        "name": "Population threshold",
+        "meaning": "Minimum population for a displayed cell."
+      },
+      "area_cell_m": {
+        "name": "Map resolution",
+        "meaning": "Side length of an area cell."
+      },
+      "walk_speed": {
+        "name": "Walking speed",
+        "meaning": "Speed on the link from road to address."
+      },
+      "turnout_s": {
+        "name": "Turnout delay",
+        "meaning": "Time between call and departure."
+      },
+      "cutoff": {
+        "name": "Cutoff",
+        "meaning": "Stop searching beyond this travel time."
+      },
+      "crews_total_default": {
+        "name": "Default crews",
+        "meaning": "Initial crews for a station without a count."
+      },
+      "match_radius": {
+        "name": "Site matching radius",
+        "meaning": "Maximum distance for matching OpenStreetMap sites."
+      },
+      "hour_curve": {
+        "name": "Daytime activity",
+        "meaning": "Hourly transition between night and day population."
+      },
+      "quality_area_margin": {
+        "name": "Boundary margin",
+        "meaning": "Tolerance around the city during import."
+      },
+      "quality_outside_share": {
+        "name": "Outside share",
+        "meaning": "Allowed fraction outside the city."
+      },
+      "quality_road_length_change": {
+        "name": "Road length change",
+        "meaning": "Compare road lengths between imports."
+      },
+      "quality_largest_component_share": {
+        "name": "Road connectivity",
+        "meaning": "Minimum share connected to the main network."
+      },
+      "quality_building_count_change": {
+        "name": "Change in buildings",
+        "meaning": "Allowed change in building count."
+      },
+      "quality_population_district_diff": {
+        "name": "Population discrepancy",
+        "meaning": "Tolerance for district population totals."
+      },
+      "quality_district_count": {
+        "name": "District count",
+        "meaning": "Expected number of districts in an import."
+      },
+      "quality_forecast_hours": {
+        "name": "Forecast coverage",
+        "meaning": "Minimum forecast duration for quality checks."
+      },
+      "keep_weeks": {
+        "name": "Retention",
+        "meaning": "Number of weekly versions to keep."
+      },
+      "weather_refresh": {
+        "name": "Weather refresh",
+        "meaning": "Interval between forecast downloads."
+      },
+      "weather_forecast_days": {
+        "name": "Forecast horizon",
+        "meaning": "Days requested from the weather service."
+      },
+      "weather_elevation": {
+        "name": "Elevation",
+        "meaning": "Height used for weather at city level."
+      },
+      "snow_depth_min": {
+        "name": "Snow depth",
+        "meaning": "Minimum snow depth for snow conditions."
+      },
+      "ice_temp_max": {
+        "name": "Ice temperature",
+        "meaning": "Upper temperature threshold for icing."
+      },
+      "ice_lookback": {
+        "name": "Ice history",
+        "meaning": "Hours to check for recent precipitation."
+      },
+      "ice_precip_min": {
+        "name": "Precipitation for ice",
+        "meaning": "Minimum recent precipitation for icing."
+      },
+      "heavy_rain_min": {
+        "name": "Heavy rain",
+        "meaning": "Threshold for intense rainfall."
+      },
+      "rain_min": {
+        "name": "Rain",
+        "meaning": "Threshold for ordinary rainfall."
+      },
+      "fog_weather_codes": {
+        "name": "Fog codes",
+        "meaning": "Weather codes interpreted as fog."
+      },
+      "limit_s": {
+        "name": "Response limits",
+        "meaning": "Arrival targets used for coverage and KPIs."
+      },
+      "k": {
+        "name": "Station count",
+        "meaning": "Default number of recommended bases."
+      },
+      "new_crews": {
+        "name": "New crews",
+        "meaning": "Crews per proposed station."
+      },
+      "spot_count": {
+        "name": "Real sites",
+        "meaning": "Number of nearby real alternatives to show."
+      },
+      "spot_radius": {
+        "name": "Search radius",
+        "meaning": "Distance from the ideal site to search."
+      },
+      "runner_up_count": {
+        "name": "Alternatives",
+        "meaning": "Number of alternative ideal locations."
+      },
+      "ideal_spacing": {
+        "name": "Candidate spacing",
+        "meaning": "Spacing of candidate locations on import."
+      },
+      "ideal_road_types": {
+        "name": "Candidate roads",
+        "meaning": "Road classes suitable for a new station."
+      },
+      "min_area_ambulance": {
+        "name": "Ambulance site area",
+        "meaning": "Minimum usable area for an ambulance base."
+      },
+      "min_area_fire": {
+        "name": "Fire site area",
+        "meaning": "Minimum usable area for a fire station."
+      },
+      "live_history_days": {
+        "name": "Live history",
+        "meaning": "Length of the recent observation window."
+      },
+      "alert_drop_pp": {
+        "name": "Alert threshold",
+        "meaning": "Coverage drop that triggers an alert."
+      },
+      "gate_radius": {
+        "name": "Entrance radius",
+        "meaning": "Distance to search for access roads."
+      },
+      "default_levels": {
+        "name": "Building height",
+        "meaning": "Assumed floors where height data is missing."
+      },
+      "tagged_floor_area_min": {
+        "name": "Known use",
+        "meaning": "Minimum floor area share with a known building type."
+      },
+      "preset_criteria": {
+        "name": "Layout criteria",
+        "meaning": "Rules for selecting district layouts."
+      },
+      "degurba": {
+        "name": "Urban classification",
+        "meaning": "Thresholds for urban density classes."
+      },
+      "apartment_footprint_min": {
+        "name": "Apartment footprint",
+        "meaning": "Minimum footprint for inferred apartment buildings."
+      },
+      "levels_tagged_min": {
+        "name": "Known heights",
+        "meaning": "Minimum sample size for estimating floors."
+      },
+      "park_edge_band": {
+        "name": "Park perimeter",
+        "meaning": "Width of the strip along a park edge."
+      },
+      "validation_pairs": {
+        "name": "Validation pairs",
+        "meaning": "Number of sampled origin and destination pairs."
+      },
+      "validation_pair_distance_m": {
+        "name": "Trip distance",
+        "meaning": "Minimum and maximum distance for validation trips."
+      },
+      "validation_departures": {
+        "name": "Departure times",
+        "meaning": "Days and hours used to check journey times."
+      }
+    },
+    "shortlist": "Expected coverage across {{n}} shortlisted sites. Other sites may perform better.",
+    "title": "Model",
+    "theme": "Theme",
+    "mist": "Blue mist",
+    "sage": "Sage",
+    "left": "Left panel width",
+    "right": "Right panel width",
+    "drag": "Drag to resize. Double-click to restore.",
+    "shared": "Shared by all scenarios. Scenario overrides take priority. Import settings apply at the next sync.",
+    "unavailable": "Model settings unavailable. Retry by returning to this window.",
+    "starting": "Starting value",
+    "table": "Source table · read only",
+    "reset": "Reset to default",
+    "resetGroup": "Reset group to defaults",
+    "default": "Default {{value}}",
+    "whole": "Whole number between {{min}} and {{max}}",
+    "range": "Between {{min}} and {{max}}",
+    "order": "Keep both ambulance limits in increasing order and every limit below the cutoff. Check the other service too.",
+    "failed": "Could not save. Check the values and retry.",
+    "edit": "Edit base limits in minutes",
+    "switch": "Switch ambulance time limit",
+    "chance": "On time",
+    "missing": "Crew shortage",
+    "medians": "Median first / full arrival · {{first}} / {{full}} min",
+    "perimeter": "Dashed edge shows reach. Dots show likely starts.",
+    "stale": "Out of date · run again if the update fails",
+    "groups": {
+      "ambulance": "Ambulances",
+      "limits": "Time limits",
+      "travel": "Travel time",
+      "routing": "Routing",
+      "weather": "Weather",
+      "population": "Population",
+      "recommend": "Recommend",
+      "districts": "Districts",
+      "live": "Live",
+      "data": "Data and quality"
+    },
+    "fields": {
+      "ambulance": "Ambulance",
+      "ambulance_long": "Ambulance · extended",
+      "fire": "Fire",
+      "cutoff": "Cutoff",
+      "motorway": "Motorway",
+      "trunk": "Trunk",
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "tertiary": "Tertiary",
+      "residential": "Residential",
+      "service": "Service",
+      "other": "Other",
+      "emergency": "Emergency",
+      "traffic_signals": "Traffic lights",
+      "roundabout": "Roundabout",
+      "signal_crossing": "Signal crossing",
+      "crossing": "Crossing",
+      "intersection": "Intersection",
+      "none": "None",
+      "car": "Car",
+      "normal": "Normal",
+      "summer": "Summer",
+      "winter_holidays": "Winter holidays",
+      "clear": "Clear",
+      "rain": "Rain",
+      "heavy_rain": "Heavy rain",
+      "snow": "Snow",
+      "ice": "Ice",
+      "fog": "Fog",
+      "fail": "Failure",
+      "warning": "Warning",
+      "house": "House",
+      "apartments": "Apartments"
+    },
+    "units": {
+      "min": "min",
+      "crews": "crews",
+      "calls/year": "calls/year",
+      "hourly": "weight",
+      "share": "share",
+      "s": "s",
+      "snapshots": "snapshots",
+      "km/h": "km/h",
+      "factor": "factor",
+      "m": "m",
+      "cells": "cells",
+      "people": "people",
+      "persons": "people",
+      "districts": "districts",
+      "weekly": "weeks",
+      "h": "h",
+      "days": "days",
+      "stations": "stations",
+      "real": "sites",
+      "ideal": "sites",
+      "m2": "m²",
+      "percentage": "pp",
+      "levels": "floors",
+      "buildings": "buildings",
+      "start-end": "pairs",
+      "hours": "h"
+    }
   }
 }

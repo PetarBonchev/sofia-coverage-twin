@@ -129,3 +129,33 @@ def difference(k: dict, base: dict) -> dict:
         else:
             out[key] = None
     return out
+
+
+def sampled(result, samples, weights, districts, fire, p):
+    """Expected reach and person × snapshot distribution. Bin only for the seconds quantile."""
+    limit = p["limit_s"]
+    chance = {
+        name(l): (samples <= min(l, p["cutoff"])).mean(axis=0)
+        for l in (limit["ambulance"], limit["ambulance_long"])
+    }
+    capped_times = np.minimum(samples, p["cutoff"])
+    avg = capped_times.mean(axis=0, dtype=np.float64)
+    white = (fire > limit["fire"]) * (1 - chance[name(limit["ambulance"])])
+    bins = np.floor(capped_times + 0.5).astype(np.int32)
+    for d, area in [(None, result["city"]), *result["districts"].items()]:
+        idx = np.arange(len(weights)) if d is None else np.flatnonzero(districts == d)
+        w = weights[idx]
+        area["white_spot_people"] = float(w @ white[idx])
+        if w.sum() <= 0:
+            continue
+        a = area["ambulance"]
+        for key, x in chance.items():
+            a[key] = float(100 * (w @ x[idx]) / w.sum())
+        a["avg_time_s"] = float(w @ avg[idx] / w.sum())
+        hist = np.zeros(int(p["cutoff"]) + 2)
+        for i in range(0, len(idx), 2048):
+            part = idx[i : i + 2048]
+            hist += np.bincount(
+                bins[:, part].ravel(), np.tile(weights[part], len(samples)), minlength=len(hist)
+            )
+        a["p90_time_s"] = float(np.searchsorted(hist.cumsum(), 0.9 * hist.sum() - 1e-7))

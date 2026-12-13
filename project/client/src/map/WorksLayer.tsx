@@ -1,5 +1,5 @@
 // Works on the map: picking streets, drawing marked ones, and the works editor.
-import { useEffect } from "react";
+import { useLayoutEffect, useEffect } from "react";
 import type { GeoJSONFeature, MapMouseEvent } from "maplibre-gl";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
@@ -81,7 +81,7 @@ export function WorksLayer() {
   }, [map, scenario.works, w.segments]);
 
   // picking: a click marks the street under it
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!map) return;
     if (!w.picking) return;
     map.getCanvas().style.cursor = "crosshair";

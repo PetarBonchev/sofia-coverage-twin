@@ -29,6 +29,7 @@ class Run:
     graph: object = None                     # the scenario's graph (with its additions)
     additions: object = None                 # sct.logic.additions.Applied, or None
     notices: list = None
+    fleet: object = None
 
 
 def resolve_weather(conn: psycopg.Connection, s: S.Scenario, p: dict) -> str:
@@ -45,7 +46,27 @@ def run(conn: psycopg.Connection, state: State, s: S.Scenario, report=lambda x: 
     cond = S.conditions(s, resolve_weather(conn, s, p), g, p, parts=added.parts if added else None)
     seg_time = tt.segment_times(g, cond, p)
     report(0.2)
-    stations = S.apply_stations(with_base_crews(state.stations, base_crews or {}), s.stations)
+    from sct.station_settings import allocate
+
+    model = bool(state.hospitals) or "ambulance_crews_on_duty" in s.parameters
+    duty = allocate(state.stations, p["ambulance_crews_on_duty"]) if model else {}
+    stations = S.apply_stations(with_base_crews(state.stations, {**duty, **(base_crews or {})}), s.stations)
+    fleet = None
+    if model:
+        from sct.fleet import simulate
+
+        fleet = simulate(
+            state,
+            g,
+            snapper,
+            seg_time,
+            p,
+            s,
+            stations,
+            kpi_base(conn, state)["points"],
+            added,
+            lambda f: report(0.2 + 0.18 * f),
+        )
     snaps = {st.id: snapper.snap(st.lon, st.lat, p["max_walk"]) for st in stations}
 
     # scenarios/data rule 4, dispatch rule 5: incidents in list order, crews become busy
@@ -54,6 +75,9 @@ def run(conn: psycopg.Connection, state: State, s: S.Scenario, report=lambda x: 
         target = snapper.snap(inc.location[0], inc.location[1], p["max_walk"])
         one = {}
         for svc in SERVICES:
+            if svc == "ambulance" and fleet:
+                one[svc] = fleet.dispatches[len(dispatches)]
+                continue
             need = getattr(inc, svc)
             starts = [D.StationInput(st.id, snaps[st.id], st.crews_free) for st in stations if st.service == svc]
             d, taken = D.dispatch(g, seg_time, target, starts, need, p["turnout_s"][svc], p["cutoff"], p)
@@ -68,7 +92,13 @@ def run(conn: psycopg.Connection, state: State, s: S.Scenario, report=lambda x: 
         starts = [R.Start(st.id, snaps[st.id], st.crews_free) for st in stations if st.service == svc]
         routing[svc] = R.route(g, seg_time, starts, p["turnout_s"][svc], p["cutoff"], p)
         report(0.4 + 0.3 * (k + 1))
-    return Run(seg_time, cond, stations, dispatches, routing, p, g, added, added.notices if added else [])
+    if fleet:
+        # Keep typical times for time-difference maps and exports.
+        values = fleet.times(np.asarray)
+        mid = len(values) // 2
+        values.partition(mid, axis=0)
+        routing["ambulance"].node_time = values[mid].copy()
+    return Run(seg_time, cond, stations, dispatches, routing, p, g, added, added.notices if added else [], fleet)
 
 
 def street_times_json(state: State, r: Run, svc: str) -> dict[str, int | None]:
@@ -156,8 +186,12 @@ def points(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario) -> dic
     building_times = sn.prepare_arrivals(g, bsnap, r.seg_time, p)
     t = {svc: people_times(r.routing[svc].node_time) for svc in SERVICES}
     bt = {svc: building_times(r.routing[svc].node_time) for svc in SERVICES}
+    samples = None
+    if r.fleet:
+        samples = r.fleet.times(people_times, "people" if not r.additions else None)
+        t["ambulance"] = np.median(samples, axis=0)
     tb = bt["fire"]
-    return {"id": ids, "lon": np.asarray(lon, float), "lat": np.asarray(lat, float),
+    return {"samples": samples, "id": ids, "lon": np.asarray(lon, float), "lat": np.asarray(lat, float),
             "present": np.asarray(present, float), "residents": np.asarray(res, float), "district": np.asarray(dist),
             "time": t, "building_fire_time": tb, "building_district": np.asarray(bdist),
             "building_time": bt, "building_id": bid, "building_type": btype,
@@ -173,4 +207,6 @@ def kpis(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario, rounded:
     k = K.by_area(q["time"]["ambulance"], q["time"]["fire"], q["present"], q["residents"], q["district"],
                   q["building_fire_time"], q["building_district"], r.params["limit_s"], r.params["cutoff"],
                   q["districts"])
+    if q.get("samples") is not None:
+        K.sampled(k, q["samples"], q["present"], q["district"], q["time"]["fire"], r.params)
     return K.rounded(k) if rounded else k

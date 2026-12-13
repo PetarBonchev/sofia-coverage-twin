@@ -3,8 +3,9 @@ id: P9-07
 title: Recommend with the ambulance model
 specs: recommend/logic rule 2, core/logic/ambulance-availability rule 11
 needs: P9-04
-status: building
+status: done
 owner: codex
 updated: 2026-12-13
+shots: P9-07/recommend.png
 ---
-Done when: ambulance recommend maximises expected people reached in time; gains, runner-ups and before/after use the same measure; it stays within research/performance.md limits; tests pass.
+Ranked candidate combinations and alternatives by expected people reached using the same snapshots as the reported gains and before/after KPIs.

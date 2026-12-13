@@ -1,3 +1,4 @@
+import { useLimits } from "../screens/model";
 // The areas view (coverage/view rule 2): an `areas` job gives the time of every map cell;
 // they are painted on a canvas and laid on the map under the streets.
 import { useEffect, useRef, useState } from "react";
@@ -9,28 +10,27 @@ import { useMap, whenReady } from "./MapContext";
 import { useMapView } from "./MapViewContext";
 import { areaPixels, decodeTimes } from "./areas";
 import { MAP_COLOURS } from "./style";
-import { limitsOf } from "./timeScale";
 
 const STREET_COLOUR = ["coalesce", ["feature-state", "colour"], MAP_COLOURS.streetNoResult] as unknown as ExpressionSpecification;
 
 export function AreaLayer({ api = runsApi, pollMs = 400 }: { api?: typeof runsApi; pollMs?: number }) {
   const map = useMap();
-  const { view, service } = useMapView();
+  const { view, service, long } = useMapView();
   const { result } = useRun();
   const { scenario } = useScenario();
   const [grid, setGrid] = useState<AreaGrid | null>(null);
   const asked = useRef<string>("");
   const seq = useRef(0);
-  const { limit, max } = limitsOf(scenario.parameters, service);
+  const { limit, max, metric, revision } = useLimits(scenario.parameters, service, long);
   const on = view === "areas";
 
   // fetch the grid for the scenario of the current result, when the view is on
   useEffect(() => {
     if (!on || !result) return;
-    // Changing the display limit does not change travel times.
+    // The ambulance grid includes both probability thresholds.
     const parameters = { ...scenario.parameters };
-    delete parameters.limit_s;
-    const key = JSON.stringify({ ...scenario, parameters }) + result.data_version;
+    if (!result.street_chance) delete parameters.limit_s;
+    const key = JSON.stringify({ ...scenario, parameters }) + result.data_version + "|" + revision;
     if (asked.current === key) return;
     asked.current = key;
     setGrid(null);
@@ -38,7 +38,7 @@ export function AreaLayer({ api = runsApi, pollMs = 400 }: { api?: typeof runsAp
     runJob<AreaGrid>(api, "areas", { scenario }, () => {}, () => mine !== seq.current, pollMs)
       .then((g) => { if (g && mine === seq.current) setGrid(g); })
       .catch(() => { if (mine === seq.current) asked.current = ""; });
-  }, [on, result, scenario, api, pollMs]);
+  }, [on, result, scenario, api, pollMs, revision]);
 
   // paint it
   useEffect(() => {
@@ -56,7 +56,9 @@ export function AreaLayer({ api = runsApi, pollMs = 400 }: { api?: typeof runsAp
       const canvas = document.createElement("canvas");
       canvas.width = grid.width;
       canvas.height = grid.height;
-      const px = areaPixels(decodeTimes(grid.time_s[service]), limit, max, grid.outside, grid.not_reached);
+      const chance = service === "ambulance" && grid.chance_bps?.[metric];
+      const px = chance ? areaPixels(decodeTimes(chance).map(v => v > 10000 ? v : 10000 - v),
+        5000, 10001, grid.outside, grid.not_reached) : areaPixels(decodeTimes(grid.time_s[service]), limit, max, grid.outside, grid.not_reached);
       canvas.getContext("2d")!.putImageData(new ImageData(px as unknown as Uint8ClampedArray<ArrayBuffer>, grid.width, grid.height), 0, 0);
       const url = canvas.toDataURL();
       const coordinates = grid.corners as [[number, number], [number, number], [number, number], [number, number]];
@@ -72,7 +74,7 @@ export function AreaLayer({ api = runsApi, pollMs = 400 }: { api?: typeof runsAp
     };
     whenReady(map, apply);
     return () => { obsolete = true; };
-  }, [map, grid, on, view, service, limit, max]);
+  }, [map, grid, on, view, service, limit, max, metric]);
 
   return null;
 }

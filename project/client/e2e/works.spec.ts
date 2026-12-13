@@ -78,7 +78,10 @@ test("mark works on a street: closed in both directions, then partly closed in o
   const first = asked.at(-1)!.works[0].segment;
   expect([s.id, s.rev]).toContain(first);
   // both directions are drawn
-  const drawn = () => page.evaluate(() => JSON.stringify((window as unknown as W).__sctMap.getFilter("works-full-both")));
+  const drawn = () => page.evaluate(() => {
+    const m = (window as unknown as W).__sctMap;
+    return m.getLayer("works-full-both") ? JSON.stringify(m.getFilter("works-full-both")) : "";
+  });
   await expect.poll(drawn).toContain(String(s.id));
   await expect.poll(drawn).toContain(String(s.rev));
   await expect(page.getByTestId("headline-ambulance")).toBeVisible();

@@ -68,6 +68,18 @@ class SctFeatures(BaseProvider):
                             **{k: {"type": t} for k, (_, t) in self.c["fields"].items()}}
         return self._fields
 
+    def _source(self, conn, version):
+        if self.data != "stations":
+            return self.c["source"]
+        from sct.station_settings import shift_crews
+        shift = shift_crews(conn, version)
+        if not shift:
+            return self.c["source"]
+        # Calculate the entire shift before filtering or paginating stations.
+        allocation = psycopg.sql.Literal(json.dumps(shift)).as_string(conn)
+        return ("(SELECT id, service, name, address, geom, data_version, "
+                f"coalesce(({allocation}::jsonb ->> id)::integer, crews_total) AS crews_total FROM data.station)")
+
     def _select(self, skip_geometry: bool = False, select_properties=None) -> str:
         cols = [f"{self.c['id']}::text AS __id", "data_version"]
         for name, (sql, _) in self.c["fields"].items():
@@ -98,7 +110,7 @@ class SctFeatures(BaseProvider):
                 where.append(f"{self.c.get('geom', 'geom')} && ST_MakeEnvelope(%s, %s, %s, %s, 4326)")
                 args += [float(x) for x in bbox[:4]]
             sql_where = " AND ".join(where)
-            src = f"{self.c['source']} t"
+            src = f"{self._source(conn, v)} t"
             matched = conn.execute(f"SELECT count(*) FROM {src} WHERE {sql_where}", args).fetchone()[0]
             if resulttype == "hits":
                 return {"type": "FeatureCollection", "features": [], "numberMatched": matched, "numberReturned": 0}
@@ -122,7 +134,7 @@ class SctFeatures(BaseProvider):
             v, _, i = ident.rpartition("/")
             v = v or newest_version(conn)
             with conn.cursor(row_factory=dict_row) as cur:
-                row = cur.execute(f"SELECT {self._select()} FROM {self.c['source']} t "
+                row = cur.execute(f"SELECT {self._select()} FROM {self._source(conn, v)} t "
                                   f"WHERE data_version = %s AND {self.c['id']}::text = %s", (v, i)).fetchone()
         if row is None:
             raise ProviderItemNotFoundError(f"{self.data} {identifier}")

@@ -1,3 +1,4 @@
+import { useModel } from "../screens/model";
 // population/view: a heat map of people present or residents (rules 1-7).
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ImageSource } from "maplibre-gl";
@@ -36,7 +37,7 @@ export function PopulationProvider({ children, api = runsApi, pollMs = 400 }: { 
   const asked = useRef("");
   const seq = useRef(0);
   // rule 1: only the scenario's time matters
-  const key = JSON.stringify([scenario.time, scenario.holiday]);
+  const key = JSON.stringify([scenario.time, scenario.holiday, useModel()?.revision]);
   useEffect(() => {
     if (view !== "population" || asked.current === key) return;
     asked.current = key;

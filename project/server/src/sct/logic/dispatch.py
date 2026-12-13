@@ -43,7 +43,7 @@ class ServiceDispatch:
 
 
 def times_to(g: Graph, seg_time: np.ndarray, target: sn.Snap, starts: list[StationInput], turnout_s: float,
-             cutoff: float, p: dict) -> list[StationTime]:
+             cutoff: float, p: dict, node_times=None) -> list[StationTime]:
     """Rule 2: time and route from every station to the incident."""
     n = g.n_nodes
     ok = np.isfinite(seg_time)
@@ -63,6 +63,9 @@ def times_to(g: Graph, seg_time: np.ndarray, target: sn.Snap, starts: list[Stati
     m = csr_matrix((ew, (ea, eb)), shape=(n + 1, n + 1))
     dist, pred = dijkstra(m, directed=True, indices=n, return_predecessors=True)
     end_walk = sn.walk_s(target.walk_m, p)
+
+    if node_times is not None:
+        node_times(dist[:n] + turnout_s + end_walk)
 
     # fastest segment between two nodes, for routes
     best_seg: dict[tuple[int, int], int] = {}

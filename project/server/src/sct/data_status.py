@@ -21,7 +21,7 @@ def groups(p: dict) -> dict[str, tuple[str, timedelta | None]]:
 def status(conn: psycopg.Connection, now: datetime | None = None) -> list[dict]:
     now = now or datetime.now(timezone.utc)
     out = []
-    for group, (source, interval) in groups(defaults()).items():
+    for group, (source, interval) in groups(defaults(conn)).items():
         good, failed = conn.execute(
             "SELECT max(fetched_at) FILTER (WHERE status = 'ok'), max(fetched_at) FILTER (WHERE status = 'failed') "
             "FROM source_fetch WHERE source = %s", (source,)).fetchone()
@@ -54,7 +54,7 @@ SOURCES = [
 def sources(conn: psycopg.Connection, now: datetime | None = None) -> dict:
     """The Data sources screen: per source its last good fetch, age and last failure (rules 6-7)."""
     now = now or datetime.now(timezone.utc)
-    p = defaults()
+    p = defaults(conn)
     out = []
     for source, how, interval in SOURCES:
         if source == "open_meteo":

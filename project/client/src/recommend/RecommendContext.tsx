@@ -1,3 +1,4 @@
+import { useModel } from "../screens/model";
 // The recommendation being asked for and its answer (recommend/logic). It answers for the scenario as it
 // was when asked; a later edit marks it out of date until it is asked again.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -33,6 +34,10 @@ export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { c
   const [jobId, setJobId] = useState<string | null>(null);
   const lastJob = useRef<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
+  const model = useModel();
+  const revision = model?.revision ?? 0;
+  const askedRevision = useRef(revision);
+  useEffect(() => { if (model) setFormState(f => ({...f, k: Number(model.values.k), new_crews: Number(model.values.new_crews)})); }, [model?.values.k, model?.values.new_crews]);
   const [asked, setAsked] = useState<string | null>(null);
   const [selected, select] = useState<number | null>(null);
   const seq = useRef(0);
@@ -46,6 +51,7 @@ export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { c
     const scenario = ownChanges(whole);
     const mine = ++seq.current;
     setStatus("queued"); setProgress(0); setError(null); select(null);
+    askedRevision.current = revision;
     setAsked(JSON.stringify(scenario));
     runJob<RecResult>(api, "recommend", recommendInputs(form, scenario), (j) => {
       if (mine !== seq.current) return;
@@ -62,7 +68,7 @@ export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { c
         setStatus("failed");
         setError(e instanceof ApiError ? e : new ApiError(422, e?.message_key ? e : { code: "server", message_key: "error.server", params: {} }));
       });
-  }, [api, pollMs]);
+  }, [api, pollMs, revision]);
   const run = useCallback(() => start(form, scenario), [start, form, scenario]);
   /** Straight from an alert (live/logic rule 4): this request, on the scenario with these fields changed. */
   const runWith = useCallback((f: RecForm, patch: Partial<ScenarioBody>) => {
@@ -81,7 +87,7 @@ export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { c
     edit({ stations: [...withoutRecommended(scenario.stations), ...added] });
     clear();
   }, [result, edit, clear, asked, scenario.stations]);
-  const outOfDate = !!result && asked !== null && asked !== JSON.stringify(ownChanges(scenario));
+  const outOfDate = !!result && asked !== null && (askedRevision.current !== revision || asked !== JSON.stringify(ownChanges(scenario)));
   const ctx = useMemo<Ctx>(() => ({
     formOpen, openForm, closeForm: () => setFormOpen(false), form, setForm, status, progress, result, jobId, error, outOfDate,
     run, runWith, stop, clear, use, selected, select,

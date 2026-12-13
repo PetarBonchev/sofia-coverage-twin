@@ -1,3 +1,5 @@
+import { usePanels } from "./shell/panels";
+import { useModelSync } from "./screens/model";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useKeys } from "./ui/keys";
@@ -44,9 +46,11 @@ export default function App() {
 
 function Shell() {
   const { t } = useTranslation();
+  useModelSync();
   const s = useShell();
   const fullResults = s.screen === "results" || s.screen === "compare";
   const fullScreenScreen = s.screen === "data_sources" || s.screen === "settings";
+  const panels = usePanels(!s.fullScreen && !s.leftCollapsed, !s.fullScreen && !s.rightCollapsed && !fullResults && !fullScreenScreen);
   const { setFullScreen } = s;
   const { undo, redo } = useScenario();
   const { cancel: cancelStation } = useStations();
@@ -59,7 +63,8 @@ function Shell() {
   useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v), undo, redo, cancel }), [setFullScreen, undo, redo, cancel]));
   return (
     <>
-      <div className={s.fullScreen ? "app full-screen" : "app"}>
+      <div style={panels.style} className={s.fullScreen ? "app full-screen" : "app"}>
+        {panels.handles}
         {!s.fullScreen && (
           <LeftPanel collapsed={s.leftCollapsed} onToggle={s.toggleLeft} screen={s.screen} onNavigate={s.setScreen} />
         )}

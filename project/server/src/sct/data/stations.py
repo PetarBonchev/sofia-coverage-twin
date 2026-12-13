@@ -124,7 +124,8 @@ def load(conn: psycopg.Connection, data_version: str, now: datetime, match_radiu
     """At every OSM sync: store the list for the version and the check against OSM."""
     pbf, osm_fetch = conn.execute(
         "SELECT path, fetch_id FROM data.osm_extract WHERE data_version = %s", (data_version,)).fetchone()
-    stations = read_list(path)
+    from sct.parameters import defaults
+    stations = read_list(path, defaults(conn)["crews_total_default"])
     diffs = check(stations, read_osm(Path(pbf)), match_radius)
     list_fetch = record_fetch(conn, "station_list", now, ref=str(path.name))
     store(conn, data_version, list_fetch, osm_fetch, stations, diffs)

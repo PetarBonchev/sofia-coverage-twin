@@ -93,7 +93,8 @@ class Scenario:
 
     def key(self, data_version: str) -> str:
         """Hash of the scenario and the data version (core/stack rule 7)."""
-        body = json.dumps({"scenario": self.to_json(), "data_version": data_version}, sort_keys=True,
+        from sct.parameters import BASE
+        body = json.dumps({"base": BASE.get(), "model":9, "scenario": self.to_json(), "data_version": data_version}, sort_keys=True,
                           separators=(",", ":"))
         return hashlib.sha256(body.encode()).hexdigest()
 
@@ -178,10 +179,23 @@ def parse(body: dict | None, now: datetime | None = None) -> Scenario:
         incidents.append(inc)
 
     params = body.get("parameters", {}) or {}
+    if not isinstance(params, dict):
+        raise ScenarioError("invalid_number", {"field": "parameters"})
     for name in params:
         if name not in PARAMETERS:
             raise ScenarioError("unknown_parameter", {"name": name})
 
+    # Fleet dimensions and probabilities must also be safe when supplied by a saved scenario.
+    from sct.model_settings import valid
+    for name in params.keys() & {"ambulance_calls_per_year", "ambulance_snapshots", "ambulance_crews_on_duty",
+                                "ambulance_call_hour_curve", "scene_time_s", "handover_s", "hospital_share"}:
+        if not valid(name, params[name], PARAMETERS[name].default):
+            raise ScenarioError("invalid_number", {"field": name})
+    if "ambulance_call_hour_curve" in params:
+        total = sum(params["ambulance_call_hour_curve"])
+        if not total:
+            raise ScenarioError("invalid_number", {"field": "ambulance_call_hour_curve"})
+        params = {**params, "ambulance_call_hour_curve": [x / total for x in params["ambulance_call_hour_curve"]]}
     additions = body.get("additions", []) or []
     if not isinstance(additions, list):
         raise ScenarioError("invalid_additions", {"field": "additions"})

@@ -84,11 +84,11 @@ test("the now scenario: the 48-hour chart and the alert; its action recommends m
   await page.screenshot({ path: "../board/shots/P6-14/live.png" });
 
   // another service shows its own series, without the ambulance alert
-  await page.getByRole("button", { name: /Service/ }).first().click();
+  await page.getByTestId("view-dropdown").locator(".dropdown-button").click();
   await page.getByRole("option", { name: "Fire" }).click();
   await expect(chart).toContainText("Reached within 10 min");
   await expect(block.getByTestId("live-alert")).toHaveCount(0);
-  await page.getByRole("button", { name: /Service/ }).first().click();
+  await page.getByTestId("view-dropdown").locator(".dropdown-button").click();
   await page.getByRole("option", { name: "Ambulance" }).click();
 
   // rule 4: the action runs recommend in move mode for the alert's hour; the scenario is then no longer `now`

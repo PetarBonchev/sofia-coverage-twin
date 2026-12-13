@@ -139,6 +139,7 @@ export function ResultsPanel({ onExpand, onCompare, collapsed, onToggle }: {
         {!cmp.active && !rec.result && <LiveBlock />}
         {cmp.active ? <ComparePanel onExpand={onCompare ?? onExpand} /> : rec.result ? <RecommendPanel /> : result ? (
           <div className="kpis" aria-busy={loading}>
+            {(loading || failed || r.error) && <small className="status-warning">{t("model.stale")}</small>}
             <ServiceKpis r={result} svc={service} stale={loading} />
             <WhiteSpots r={result} />
             <BaselinePicker />

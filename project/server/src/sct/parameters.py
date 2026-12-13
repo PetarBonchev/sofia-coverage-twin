@@ -8,6 +8,9 @@ project/research/parameters.md and are starting points for calibration.
 from __future__ import annotations
 
 import copy
+from contextvars import ContextVar
+
+BASE = ContextVar("base", default={})
 from dataclasses import dataclass
 from typing import Any
 
@@ -52,6 +55,13 @@ _PRESET_CRITERIA = {
 }
 
 _PARAMS: list[Parameter] = [
+    Parameter("ambulance_crews_on_duty", 30, "crews", "core/data/stations"),
+    Parameter("ambulance_calls_per_year", 136000, "calls/year", "core/logic/ambulance-availability"),
+    Parameter("ambulance_call_hour_curve", [1/24]*24, "hourly share", "core/logic/ambulance-availability"),
+    Parameter("hospital_share", 0.28, "share", "core/logic/ambulance-availability"),
+    Parameter("scene_time_s", 1320, "s", "core/logic/ambulance-availability"),
+    Parameter("handover_s", 1200, "s", "core/logic/ambulance-availability"),
+    Parameter("ambulance_snapshots", 500, "snapshots", "core/logic/ambulance-availability"),
     # core/logic/travel-time/base-speed (research §1)
     Parameter("base_speed_kmh", {"motorway": 100, "trunk": 70, "primary": 50, "secondary": 45, "tertiary": 40, "residential": 30, "service": 15, "other": 25}, "km/h by road_type", "core/logic/travel-time/base-speed"),
     # core/logic/travel-time/intersections (research §2); car delays left open by the spec
@@ -145,9 +155,10 @@ _PARAMS: list[Parameter] = [
 PARAMETERS: dict[str, Parameter] = {p.name: p for p in _PARAMS}
 
 
-def defaults() -> dict[str, Any]:
+def defaults(conn=None) -> dict[str, Any]:
     """A fresh copy of every default, safe to modify."""
-    return {name: copy.deepcopy(p.default) for name, p in PARAMETERS.items()}
+    base = BASE.get() if conn is None else conn.execute("SELECT overrides FROM model_settings").fetchone()[0]
+    return {name: copy.deepcopy(base.get(name, p.default)) for name, p in PARAMETERS.items()}
 
 
 def resolve(overrides: dict[str, Any] | None = None) -> dict[str, Any]:

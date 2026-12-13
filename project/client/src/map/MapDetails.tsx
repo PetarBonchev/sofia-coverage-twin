@@ -1,3 +1,5 @@
+import { useModel } from "../screens/model";
+import { Glyph } from "../style/glyphs";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import maplibregl from "maplibre-gl";
@@ -14,7 +16,7 @@ import { SERVICES, useMapView } from "./MapViewContext";
 import { useMarkers } from "./markers";
 
 type Point = [number, number];
-type Info = { district: [string, string] | null; time_s: Record<string, number | null>;
+type Info = { chance?: Record<string, number>; p90_s?: number; district: [string, string] | null; time_s: Record<string, number | null>;
   day: number; night: number; nodes?: number; free?: number };
 type Place = { at: Point; changes: string[] };
 
@@ -22,7 +24,8 @@ export function MapDetails() {
   const map = useMap();
   const { t, i18n } = useTranslation();
   const { scenario } = useScenario();
-  const { task } = useMapView();
+  const { task, long } = useMapView();
+  const revision = useModel()?.revision;
   const { selected: station, select, mode, setMode, stations, base } = useStations();
   const { picking } = useWorks();
   const inc = useIncidents();
@@ -95,7 +98,7 @@ export function MapDetails() {
     runJob<Info>(runsApi, "inspect", { scenario, location: at, station: station?.id }, () => {}, () => gone, 150)
       .then(x => { if (!gone) setInfo(x); }).catch(() => { if (!gone) setInfo("error"); });
     return () => { gone = true; };
-  }, [scenario, at, station?.id]);
+  }, [scenario, at, station?.id, revision]);
   if (!host || !at) return null;
   return createPortal(<div data-testid="place-popup" className="place-popup">
     <button className="link" aria-label={t("guide.close")} onClick={() => { select(null); setPlace(null); }}>×</button>
@@ -112,6 +115,8 @@ export function MapDetails() {
           return <div key={key}>{t("service." + key)} · {!ok ? wait : seconds == null ?
             t("guide.unreachable") : t("map.minutes", { n: Math.round(seconds / 6) / 10 })}</div>;
         })}
+        {ok?.chance && <div>{t("model.chance")} · {Math.round(ok.chance[long ? "ambulance_long" : "ambulance"] * 100)}%
+          {" · "}P90 {t("map.minutes", { n: Math.round(Number(ok.p90_s) / 6) / 10 })}</div>}
         <div>{t("guide.people")} · {ok ? `${ok.night} / ${ok.day}` : wait}</div>
         {station ? <><div>{ok ? t("guide.free", { n: ok.free }) : t("guide.free", { n: wait })}</div>
           <div>{ok ? t("guide.nodes", { n: ok.nodes }) : t("guide.nodes", { n: wait })}</div>
@@ -159,7 +164,7 @@ export function Outlines() {
 export function OutlinesToggle() {
   const { t } = useTranslation();
   const [value, toggle] = useOutlines();
-  return <label className="dropdown-extra"><input type="checkbox" checked={value} onChange={toggle} />{t("guide.outlines")}</label>;
+  return <label className="dropdown-extra"><Glyph name="streets" />{t("guide.outlines")}<input className="street-switch" type="checkbox" checked={value} onChange={toggle} /></label>;
 }
 
 type District = { properties: {name_en: string; name_bg: string}; geometry: {coordinates: Point[][][]} };
