@@ -12,19 +12,20 @@ test("first-use walkthrough, every task, station and place inspection", async ({
   await expect(page.getByTestId("results-empty")).toContainText("Choose a task");
   const tools = page.getByTestId("action-bar");
   const guide = page.getByTestId("guide");
-  for (const [task, action, hint] of [
-    ["explore", "Scenario", "weather"], ["works", "Works", "street"], ["district", "District", "layout"],
-    ["incident", "Incident", "crew"], ["recommend", "Recommend", "service"], ["stations", "Station", "Crews"],
-  ]) {
+  // each task's tools: the ones that place are on as soon as the task is chosen
+  for (const [task, action, hint, count] of [
+    ["explore", "Scenario", "weather", 1], ["works", "Works: Closed", "street", 2], ["district", "District", "layout", 1],
+    ["incident", "Fewer: Ambulance crews needed", "crews", 4], ["recommend", "Recommend", "service", 1],
+    ["stations", "Ambulance", "station", 4],
+  ] as const) {
     await page.getByTestId("task-" + task).click();
     await expect(guide).toContainText(hint);
     await expect(tools.getByRole("button", { name: new RegExp("^" + action) }).first()).toBeEnabled();
-    await expect(tools.getByRole("button")).toHaveCount(task === "stations" ? 2 : 1);
+    await expect(tools.getByRole("button")).toHaveCount(count);
     await expect(page.getByTestId("top-strip")).toHaveCount(["explore","incident"].includes(task) ? 1 : 0);
-    if (task !== "explore") {
+    if (task === "district" || task === "recommend") {
       await tools.getByRole("button", { name: action, exact: true }).click();
-      if (task === "works") await expect(tools.getByRole("button", {name: action})).toHaveAttribute("aria-pressed", "true");
-      else await expect(page.getByRole("dialog")).toBeVisible();
+      await expect(page.getByRole("dialog")).toBeVisible();
     }
     await page.screenshot({path: "../board/shots/P8-10/" + task + ".png"});
   }
