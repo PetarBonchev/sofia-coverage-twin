@@ -65,11 +65,11 @@ test("mark works on a street: closed in both directions, then partly closed in o
   await page.getByRole("button", { name: "Run a scenario" }).click();
   await expect.poll(() => asked.length).toBe(1);
 
+  // the Works task always picks: a click closes the street (closed, both directions by default)
   await page.getByTestId("task-works").click();
-  await page.getByRole("button", { name: "Works", exact: true }).click();
   await page.mouse.click(s.x, s.y);
-  const editor = page.getByTestId("works-editor");
-  await expect(editor).toBeVisible();
+  const state = page.getByTestId("works-state"), direction = page.getByTestId("works-direction");
+  await expect(state).toHaveAccessibleName("Works: Closed");
   const list = page.getByTestId("scenario-list");
   await expect(list).toContainText("Works");
   await expect(list).toContainText(/Segment \d+, closed/);
@@ -84,23 +84,23 @@ test("mark works on a street: closed in both directions, then partly closed in o
   await expect(page.getByTestId("headline-ambulance")).toBeVisible();
   await page.screenshot({ path: "../board/shots/P6-07/closed.png" });
 
-  // partly closed, one direction
-  await editor.getByRole("radio", { name: "Partly closed" }).click();
-  await editor.getByRole("radiogroup", { name: "Direction" }).getByRole("radio").nth(2).click();
+  // the buttons move to the next value: partly closed, then one direction
+  await state.click();
+  await expect(state).toHaveAccessibleName("Works: Partly closed");
+  await direction.click();
+  await direction.click();
+  await expect(direction).toHaveAccessibleName(/Direction: Towards/);
   await expect(list).toContainText(/partly closed/);
   await expect.poll(() => asked.at(-1)?.works[0]).toMatchObject({ state: "partial", direction: "one" });
   expect([s.id, s.rev]).toContain(asked.at(-1)!.works[0].segment);
 
-  // a second click on the same street selects it instead of adding another
+  // a second click on the same street opens it again
   await page.mouse.click(s.x, s.y);
-  await expect(page.getByTestId("change-count")).toHaveText("1 change");
-
-  await editor.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.getByTestId("change-count")).toHaveText("0 changes");
   await expect(page.getByTestId("works-legend")).toBeHidden();
-  await page.keyboard.press("Escape");
+  // the next street closed takes the last choices: partly closed, one direction
   await page.mouse.click(s.x, s.y);
-  await expect(page.getByTestId("change-count")).toHaveText("0 changes");
+  await expect.poll(() => asked.at(-1)?.works[0]).toMatchObject({ state: "partial", direction: "one" });
 });
 
 // A real coverage run with works on a main street. Opt in with SCT_E2E_WORKS_FILE (the coverage result)
@@ -130,7 +130,6 @@ test("real coverage with a main street closed", async ({ page }) => {
   await idle(page);
   const s = (await aStreet(page, at))!;
   await page.getByTestId("task-works").click();
-  await page.getByRole("button", { name: "Works", exact: true }).click();
   await page.mouse.click(s.x, s.y);
   await expect(list).toContainText(/Segment \d+, closed/);
   console.log("works on", JSON.stringify(s));

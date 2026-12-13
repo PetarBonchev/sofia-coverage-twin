@@ -13,7 +13,7 @@ import { PopulationLayer, PopulationProvider } from "../map/PopulationView";
 import { StationDraft, StationEditor, StationLayer } from "../map/StationLayer";
 import { useStations } from "../scenario/StationsContext";
 import { useWorks } from "../scenario/WorksContext";
-import { WorksEditor, WorksLayer, WorksLegend } from "../map/WorksLayer";
+import { WorksLayer, WorksLegend, WorksOptions } from "../map/WorksLayer";
 import { MapFocus } from "../map/FocusContext";
 import { DispatchProvider, IncidentEditor, IncidentLayer, RoutesLayer } from "../map/RoutesView";
 import { useIncidents } from "../scenario/IncidentsContext";
@@ -54,10 +54,11 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
     st.select(null); inc.select(null); wk.select(null); dis.select(null);
     if (task === "works" || task === "incident" || task === "recommend" || (task !== "explore" && view === "routes")) setView("streets");
   }, [task]);
-  // the Stations task is always adding (a moved station hands back to adding)
+  // the Stations task is always adding (a moved station hands back to adding); the Works task always picks
   useEffect(() => {
     if (task === "stations" && st.mode === null && st.base) st.setMode({ kind: "add", ...st.draft });
   }, [task, st.mode, st.base]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (task === "works" && !wk.picking) wk.setPicking(true); }, [task, wk.picking]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [map, setMap] = useState<MapLibreMap | null>(null);
   // Tiles always name their data version, so a cached tile of an older version is never shown.
   // A pinned version (an opened link) is used when it is still here; otherwise the newest.
@@ -114,8 +115,6 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
       {shown && <RecommendForm />}
       {shown && !rec.formOpen && !st.selected && st.mode === null && <IncidentEditor />}
       {shown && !st.selected && st.mode === null && inc.selected === null && inc.mode === null && <DistrictEditor />}
-      {shown && !st.selected && st.mode === null && inc.selected === null && inc.mode === null
-        && dis.selected === null && dis.mode === null && <WorksEditor />}
       {shown && <div className="map-legends">
         <CompareLegend /><WorksLegend /><DistrictLegend />
         <div className="feedback"><ChangeFeedback /><Activity /></div>
@@ -142,9 +141,7 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
       {shown && (
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">
           {task === "stations" && <StationDraft />}
-          {task === "works" && <button type="button" className={wk.picking ? "btn on" : "btn"} aria-label={t("actions.works")} title={t("actions.works")}
-            aria-pressed={wk.picking} onClick={() => { const was = wk.picking; stopAll(); st.select(null); inc.select(null); wk.setPicking(!was); }}>
-            <Glyph name="works" /> <span className="btn-label">{t("actions.works")}</span></button>}
+          {task === "works" && <WorksOptions />}
           {task === "district" && <button type="button" className={dis.mode ? "btn on" : "btn"} aria-label={t("actions.district")} title={t("actions.district")}
             aria-pressed={dis.mode !== null} disabled={!dis.presets?.length}
             onClick={() => { const was = dis.mode !== null; stopAll(); st.select(null); wk.select(null); inc.select(null); dis.select(null);

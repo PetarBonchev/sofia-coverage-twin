@@ -11,11 +11,14 @@ export function worksIndex(works: Works[], seg: Segment, reverse: Segment | null
   return works.findIndex((w) => w.segment === seg.id || (reverse !== null && w.segment === reverse.id));
 }
 
-/** Clicking a street marks it closed in both directions, or selects the works already on it. */
-export function markWorks(works: Works[], seg: Segment, reverse: Segment | null): { works: Works[]; index: number } {
+export type WorksDraft = { state: WorksState; direction: "both" | "one" };
+
+/** Clicking a street toggles it: a street with works is opened again, any other gets works as the draft says.
+ * `index` is the new works, or null when the click removed them. */
+export function toggleWorks(works: Works[], seg: Segment, reverse: Segment | null, draft: WorksDraft): { works: Works[]; index: number | null } {
   const i = worksIndex(works, seg, reverse);
-  if (i >= 0) return { works, index: i };
-  return { works: [...works, { segment: seg.id, state: "full", direction: "both" }], index: works.length };
+  if (i >= 0) return { works: removeWorks(works, i), index: null };
+  return { works: [...works, { segment: seg.id, state: draft.state, direction: draft.direction }], index: works.length };
 }
 
 export function setState(works: Works[], i: number, state: WorksState): Works[] {

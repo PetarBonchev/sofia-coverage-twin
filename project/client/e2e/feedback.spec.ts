@@ -65,7 +65,6 @@ test("actions acknowledge edits on map and panel before jobs finish", async ({pa
   await immediate(page, () => canvas.click({position:{x:270,y:340}}), "Incidents");
   await expect(page.locator("[data-incident]")).toHaveCount(1);
   await page.getByTestId("task-works").click();
-  await button("Works").click();
   await idle();
   const at = await page.evaluate(() => {
     const m = (window as unknown as W).__sctMap;

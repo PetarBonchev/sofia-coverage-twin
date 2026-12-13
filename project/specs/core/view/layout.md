@@ -22,7 +22,7 @@
    |---|---|---|
    | Explore | All changes | View, service, limit, legend and scenario picker |
    | Stations | All changes | Ambulance, Fire station and crews for the next station; a map click adds it, a station click edits it |
-   | Works | All changes | Pick a street and edit closure and direction |
+   | Works | All changes | Closure and direction buttons that move to their next value; a street click closes it, a second click opens it |
    | District | All changes | Choose, turn and place a layout |
    | Incident | All changes | Set crew needs, place an incident and switch between Streets and Routes |
    | Recommend | All changes | Choose a service and constraints, then run the search |

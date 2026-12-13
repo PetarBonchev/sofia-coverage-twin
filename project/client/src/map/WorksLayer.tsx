@@ -85,7 +85,7 @@ export function WorksLayer() {
     const click = (e: MapMouseEvent) => {
       const box: [[number, number], [number, number]] = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
       const feats = map.queryRenderedFeatures(box, { layers: ["streets"] }).map(toSegment).filter((s): s is Segment => s !== null);
-      if (!feats.length) return;
+      if (!feats.length) { w.select(null); return; }       // off the streets: let go of the chosen works
       // the street whose line passes closest to the click
       const dist = (sg: Segment) => {
         let best = Infinity;
@@ -119,42 +119,40 @@ export function WorksLegend() {
   );
 }
 
-export function WorksEditor() {
+/** The two works options in the action bar. Each click moves to the next value. They set the next works
+ * and edit the chosen ones (just placed, or picked from the list). */
+export function WorksOptions() {
   const { t } = useTranslation();
   const { scenario } = useScenario();
   const w = useWorks();
   const i = w.selected;
+  const x = i === null ? null : scenario.works[i] ?? null;
   useEffect(() => {
-    if (i === null) return;
-    const id = scenario.works[i]?.segment;
-    if (id === undefined || w.segments[id]) return;
-    loadSegment(id).then(([s, r]) => w.remember(r ? [s, r] : [s])).catch(() => {});
-  }, [i, scenario.works, w]);
-  if (i === null) return null;
-  const x = scenario.works[i];
-  const seg = w.segments[x.segment];
-  const rev = seg ? Object.values(w.segments).find((o) => o.from === seg.to && o.to === seg.from) ?? null : null;
-  const dirs: { key: string; label: string; on: boolean; set: () => void }[] = [
-    { key: "both", label: t("works.both"), on: x.direction === "both", set: () => w.setDirection(i, "both", x.segment) },
-  ];
-  for (const s of [seg, rev]) if (s) dirs.push({ key: String(s.id), label: t("works.heading", { to: t(`compass.${heading(s.coords)}`) }),
-    on: x.direction === "one" && x.segment === s.id, set: () => w.setDirection(i, "one", s.id) });
+    if (!x || w.segments[x.segment]) return;
+    loadSegment(x.segment).then(([s, r]) => w.remember(r ? [s, r] : [s])).catch(() => {});
+  }, [x, w]);
+  const state = x ? x.state : w.draft.state;
+  const nextState = state === "full" ? "partial" : "full";
+  // directions in a fixed order (both, then the two one-way segments by id), so the cycle reaches every one
+  const seg = x ? w.segments[x.segment] : undefined;
+  const rev = seg ? Object.values(w.segments).find((o) => o.from === seg.to && o.to === seg.from) : undefined;
+  const ways = [seg, rev].filter((o): o is Segment => !!o).sort((a, b) => a.id - b.id);
+  const dirs: { label: string; direction: "both" | "one"; id?: number }[] = [{ label: t("works.both"), direction: "both" },
+    ...(x ? ways.map((o) => ({ label: t("works.heading", { to: t(`compass.${heading(o.coords)}`) }), direction: "one" as const, id: o.id }))
+      : [{ label: t("works.one_way"), direction: "one" as const }])];
+  const at = x ? (x.direction === "both" ? 0 : Math.max(0, dirs.findIndex((d) => d.id === x.segment))) : (w.draft.direction === "both" ? 0 : 1);
+  const next = dirs[(at + 1) % dirs.length];
   return (
-    <div className="station-editor box" role="dialog" aria-label={t("works.title")} data-testid="works-editor">
-      <strong><Glyph name="works" size={12} /> {t("works.segment", { id: x.segment })}</strong>
-      <div className="segmented" role="radiogroup" aria-label={t("works.state")}>
-        {(["partial", "full"] as const).map((s) => (
-          <button key={s} type="button" role="radio" aria-checked={x.state === s} className={x.state === s ? "on" : ""}
-            onClick={() => w.setState(i, s)}>{t(`works.${s}`)}</button>
-        ))}
-      </div>
-      <div className="segmented" role="radiogroup" aria-label={t("works.direction")}>
-        {dirs.map((d) => (
-          <button key={d.key} type="button" role="radio" aria-checked={d.on} className={d.on ? "on" : ""} onClick={d.set}>{d.label}</button>
-        ))}
-      </div>
-      <button type="button" className="btn" onClick={() => w.remove(i)}>{t("works.remove")}</button>
-      <button type="button" className="btn btn-plain" aria-label={t("works.close")} onClick={() => w.select(null)}><Glyph name="close" size={12} /></button>
-    </div>
+    <>
+      <button type="button" className="btn" aria-label={`${t("works.state")}: ${t(`works.${state}`)}`} data-testid="works-state"
+        onClick={() => { w.setDraft({ ...w.draft, state: nextState }); if (i !== null) w.setState(i, nextState); }}>
+        <Glyph name="works" /> <span className="btn-label">{t(`works.${state}`)}</span>
+      </button>
+      <button type="button" className="btn" aria-label={`${t("works.direction")}: ${dirs[at].label}`} data-testid="works-direction"
+        disabled={dirs.length < 2}
+        onClick={() => { w.setDraft({ ...w.draft, direction: next.direction }); if (i !== null && x) w.setDirection(i, next.direction, next.id ?? x.segment); }}>
+        <Glyph name="routes" /> <span className="btn-label">{dirs[at].label}</span>
+      </button>
+    </>
   );
 }
