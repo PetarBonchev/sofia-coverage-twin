@@ -30,7 +30,7 @@ function rowText(r: Row, s: ScenarioBody, t: TFunction, lang: Lang, nameOf: (id:
     }
     case "station": {
       const c = s.stations[r.index];
-      const title = t(`scenario.row.station_${c.action}`);
+      const title = t(`scenario.row.station_${c.action}`) + (c.origin === "recommend" ? ` · ${t("scenario.row.from_recommend")}` : "");
       if (c.action === "add") return [title, t("stations.add_detail", { service: t(`service.${c.service}`), crews: c.crews })];
       const name = nameOf(c.id) ?? t("stations.new_name", { id: c.id.replace("new", "") });
       if (c.action === "set_crews") return [title, t("stations.crews_detail", { name, crews: c.crews, busy: c.busy })];

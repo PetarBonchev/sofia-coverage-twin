@@ -1,6 +1,6 @@
 // scenarios/data `stations`: add, move, remove, set crews, applied in list order.
 import { describe, expect, it } from "vitest";
-import { addStation, effectiveStations, lastAddedId, moveStation, removeStation, setCrews, type BaseStation } from "./stations";
+import { addStation, effectiveStations, lastAddedId, moveStation, removeStation, setCrews, withoutRecommended, type BaseStation, type StationChange } from "./stations";
 
 const base: BaseStation[] = [
   { id: "a1", service: "ambulance", name: "Center", location: [23.32, 42.69], crews_total: 3 },
@@ -54,4 +54,22 @@ describe("station changes", () => {
       { action: "set_crews", id: "new1", crews: 2, busy: 1 }]);
     expect(effectiveStations(base, c).find((s) => s.id === "new1")).toMatchObject({ service: "ambulance", busy: 1 });
   });
+
+  it("taking back a recommendation drops its adds, moves and changes to them; the user's own adds move down", () => {
+    const rec = { origin: "recommend" as const };
+    const changes: StationChange[] = [
+      { action: "add", service: "fire", location: [23.3, 42.7], crews: 1 },                 // new1, the user's
+      { action: "add", service: "fire", location: [23.31, 42.7], crews: 1, ...rec },        // new2
+      { action: "move", id: "a01", location: [23.32, 42.7], ...rec },
+      { action: "set_crews", id: "new2", crews: 3, busy: 1 },                                // the user edited new2: goes with it
+      { action: "add", service: "ambulance", location: [23.33, 42.7], crews: 2 },            // new3, the user's: becomes new2
+      { action: "set_crews", id: "new3", crews: 4, busy: 0 },
+    ];
+    expect(withoutRecommended(changes)).toEqual([
+      { action: "add", service: "fire", location: [23.3, 42.7], crews: 1 },
+      { action: "add", service: "ambulance", location: [23.33, 42.7], crews: 2 },
+      { action: "set_crews", id: "new2", crews: 4, busy: 0 },
+    ]);
+  });
 });
+

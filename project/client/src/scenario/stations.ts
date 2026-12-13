@@ -1,11 +1,12 @@
 // Station changes of a scenario (scenarios/data `stations`): add, move, remove, set crews.
 // The list is applied in order, as the server's apply_stations does; added stations get ids new1, new2, …
 export type ServiceName = "ambulance" | "fire";
-export type StationChange =
+/** `origin: "recommend"` marks a change a recommendation made (recommend/view); the server ignores it. */
+export type StationChange = (
   | { action: "add"; service: ServiceName; location: [number, number]; crews: number }
   | { action: "move"; id: string; location: [number, number] }
   | { action: "remove"; id: string }
-  | { action: "set_crews"; id: string; crews: number; busy: number };
+  | { action: "set_crews"; id: string; crews: number; busy: number }) & { origin?: "recommend" };
 
 export type BaseStation = { id: string; service: ServiceName; name: string; location: [number, number]; crews_total: number };
 export type Station = { id: string; service: ServiceName; name: string | null; location: [number, number];
@@ -93,4 +94,16 @@ export function removeStation(changes: StationChange[], id: string): StationChan
       .map((c) => ("id" in c ? { ...c, id: renum(c.id) } : c));
   }
   return [...changes.filter((c) => !("id" in c && c.id === id)), { action: "remove", id }];
+}
+
+/** Takes back what a recommendation put in: its added stations with every change to them (later new ids
+ * move down, as for any removed add) and its moves. The user's own changes stay. */
+export function withoutRecommended(changes: StationChange[]): StationChange[] {
+  let out = changes;
+  for (;;) {
+    const i = out.findIndex((c) => c.action === "add" && c.origin === "recommend");
+    if (i < 0) break;
+    out = removeStation(out, `new${out.slice(0, i + 1).filter((c) => c.action === "add").length}`);
+  }
+  return out.filter((c) => c.origin !== "recommend");
 }

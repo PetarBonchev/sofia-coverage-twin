@@ -105,6 +105,7 @@ test("ask for two new ambulance stations; see the points, their real spots and w
   // use the best real spots: they become station changes and the recommendation closes
   await panel.getByRole("button", { name: "Use best real spots" }).click();
   await expect(page.getByTestId("change-count")).toHaveText("2 changes");
+  await expect(page.getByTestId("scenario-list")).toContainText("New station · from Recommend");   // marked as the recommendation's
   await expect(page.getByTestId("recommend-panel")).toHaveCount(0);
   await expect(page.locator(".recommend-point[data-recommend]")).toHaveCount(0);
 });

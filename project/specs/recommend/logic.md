@@ -38,6 +38,10 @@
 10. **Text**: one sentence per station from translation keys filled with the numbers, e.g. "A station at Lyulin 7 adds 18,000 people within 8 min and removes 4,200 from white spots; the best real spot is a parking lot 400 m away." Target T1 (kpis/logic) is stated with the achieved cut.
    Readings (P3-06): gains are in people (people present for ambulance, residents for fire), from the full model. The weakest chosen station (rule 8) is the one whose removal loses the fewest people; runner-ups are ranked with the optimiser's coverage. Rule 9 compares the recommended scenario with the scenario as given (the unchanged twin when the user made no other changes, so the user's own changes stay on both sides). The text is sent as `message_key` + `params` (core/api/conventions rule 6); `place` is the district the station is in; the summary states T1 with the achieved cut.
 
+## Using a result
+11. The user takes a result with "Use ideal points" or "Use best real spots". Its station changes go into the scenario after the user's own, each marked as coming from Recommend (`origin: "recommend"` on the change; the server ignores it) and listed as "… · from Recommend".
+12. A recommendation replaces the last one: it is asked on the scenario without the changes the last one put in, and using it takes those back first (an added station with every change made to it since; later added stations are renumbered). The user's own changes stay.
+
 ## Examples
 - `add`, ambulance, `k = 2` → two ideal points, e.g. "+18,000 people", with real spots "parking 400 m away: +16,500".
 

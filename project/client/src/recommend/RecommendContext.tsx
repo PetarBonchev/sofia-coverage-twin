@@ -6,7 +6,11 @@ import { useMapView } from "../map/MapViewContext";
 import { runJob, runsApi } from "../run/runs";
 import { useScenario } from "../scenario/ScenarioContext";
 import type { ScenarioBody } from "../scenario/model";
+import { withoutRecommended } from "../scenario/stations";
 import { DEFAULT_FORM, recommendInputs, stationsToUse, type RecForm, type RecResult } from "./recommend";
+
+/** A new recommendation replaces the last one: it is asked on the scenario without what the last one put in. */
+const ownChanges = (s: ScenarioBody): ScenarioBody => ({ ...s, stations: withoutRecommended(s.stations) });
 
 type Status = "idle" | "queued" | "running" | "done" | "failed";
 type Ctx = {
@@ -38,7 +42,8 @@ export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { c
     setFormOpen(true);
   }, [service, status, result]);
   const setForm = useCallback((f: Partial<RecForm>) => setFormState((x) => ({ ...x, ...f })), []);
-  const start = useCallback((form: RecForm, scenario: ScenarioBody) => {
+  const start = useCallback((form: RecForm, whole: ScenarioBody) => {
+    const scenario = ownChanges(whole);
     const mine = ++seq.current;
     setStatus("queued"); setProgress(0); setError(null); select(null);
     setAsked(JSON.stringify(scenario));
@@ -70,10 +75,13 @@ export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { c
   useEffect(() => { if (session.n > 0) clear(); }, [session.n, clear]);
   const use = useCallback((at: "ideal" | "spots") => {
     if (!result) return;
-    edit({ stations: stationsToUse(result, at) });
+    // the server answers with the asked changes followed by its own: keep the user's, add the new ones marked
+    const askedCount = asked ? (JSON.parse(asked) as ScenarioBody).stations.length : 0;
+    const added = stationsToUse(result, at).slice(askedCount).map((c) => ({ ...c, origin: "recommend" as const }));
+    edit({ stations: [...withoutRecommended(scenario.stations), ...added] });
     clear();
-  }, [result, edit, clear]);
-  const outOfDate = !!result && asked !== null && asked !== JSON.stringify(scenario);
+  }, [result, edit, clear, asked, scenario.stations]);
+  const outOfDate = !!result && asked !== null && asked !== JSON.stringify(ownChanges(scenario));
   const ctx = useMemo<Ctx>(() => ({
     formOpen, openForm, closeForm: () => setFormOpen(false), form, setForm, status, progress, result, jobId, error, outOfDate,
     run, runWith, stop, clear, use, selected, select,
