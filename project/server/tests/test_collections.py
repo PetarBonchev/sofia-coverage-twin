@@ -97,3 +97,15 @@ def test_far_street_tiles_leave_out_the_end_nodes(town):
     near, far = tile(14), tile(12)
     assert b"from_node" in near and b"road_type" in near
     assert far and b"road_type" in far and b"from_node" not in far
+
+
+def test_far_street_tiles_leave_out_service_roads(town):
+    """core/view/map: below zoom 13 service roads are not in the street tiles; from 13 they are."""
+    _, db, v = town
+    db.execute("UPDATE data.road_segment SET road_type = 'service' WHERE data_version = %s", (v,))
+    def tile(z):
+        x, y = db.execute("SELECT floor((23.318 + 180) / 360 * 2 ^ %s)::int, "
+                          "floor((1 - ln(tan(radians(42.643)) + 1 / cos(radians(42.643))) / pi()) / 2 * 2 ^ %s)::int", (z, z)).fetchone()
+        return db.execute("SELECT public.streets(%s, %s, %s, '{}'::json)", (z, x, y)).fetchone()[0]
+    assert b"service" in bytes(tile(13))
+    assert not tile(12)                                           # only service roads here: an empty tile

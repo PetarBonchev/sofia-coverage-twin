@@ -353,6 +353,8 @@
 .station-marker[data-service=fire] { background: var(--station-fire); color: white; border: 2px solid white; border-radius: 6px; }
 .station-marker.added { outline: 3px dashed var(--station-added); outline-offset: 1px; }
 .station-marker.selected { outline: 3px solid var(--color-text); outline-offset: 2px; }
+.station-marker[data-size=large] { width: 36px; height: 36px; border-width: 2.5px; }
+.station-marker[data-size=large] svg { width: 20px; height: 20px; }
 .station-marker[data-size=small] { width: 17px; height: 17px; border-width: 1.5px; }
 .station-marker[data-size=small] svg { width: 10px; height: 10px; }
 .station-marker[data-size=dot] { width: 10px; height: 10px; border-width: 1.5px; }
