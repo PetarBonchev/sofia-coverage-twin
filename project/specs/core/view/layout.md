@@ -24,7 +24,7 @@
    | Stations | All changes | Ambulance, Fire station and crews for the next station; a map click adds it, a station click edits it |
    | Works | All changes | Closure and direction buttons that move to their next value; a street click closes it, a second click opens it |
    | District | All changes | Choose and turn a layout; it stays chosen and each map click places it on open ground |
-   | Incident | All changes | Set crew needs, place an incident and switch between Streets and Routes |
+   | Incident | All changes | Crews needed for the next incident; a map click places it, an incident click edits it; switch between Streets and Routes |
    | Recommend | All changes | Choose a service and constraints, then run the search |
 
 5. **View controls**. Show the top strip in Explore and Incident. Explore offers Streets, Areas, Population and Routes. Mark the current view and service in their lists. The street outlines toggle sits at the bottom of the View list. On coverage maps edit the service limit in minutes and store the change in `limit_s`. Population and Routes have their own legend controls. A view with nothing to draw yet blurs the map under the map buttons and says in large centred text what it needs: Areas before the first coverage result ("Calculating coverage…" while it computes), Routes before an incident is placed. Works and Recommend open on Streets.

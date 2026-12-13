@@ -49,10 +49,9 @@ test("place an incident; the routes view draws who goes, labelled; all stations 
 
   // place it: crews needed, then a click on the map
   await page.getByTestId("task-incident").click();
-  await page.getByRole("button", { name: "Incident", exact: true }).click();
-  const editor = page.getByTestId("incident-editor");
-  await editor.getByRole("button", { name: "Fewer: Ambulance crews needed" }).click();
-  for (let k = 0; k < 3; k++) await editor.getByRole("button", { name: "More: Fire crews needed" }).click();
+  const draft = page.getByTestId("incident-draft");                                  // the needs sit in the action bar
+  await draft.getByRole("button", { name: "Fewer: Ambulance crews needed" }).click();
+  for (let k = 0; k < 3; k++) await draft.getByRole("button", { name: "More: Fire crews needed" }).click();
   const at = await px(page, INC);
   await page.mouse.click(at.x, at.y);
   const ring = page.locator('[data-incident="0"]');
@@ -83,7 +82,9 @@ test("place an incident; the routes view draws who goes, labelled; all stations 
   await page.waitForFunction(() => (window as unknown as W).__sctRoutes === "C~,A,B");
   await expect(page.locator(".route-label.faded")).toHaveText(["8 min"]);
 
-  // edit the incident (placing it chose it): more ambulance, then remove; the view goes empty
+  // edit the incident: click it, more ambulance, then remove; the view goes empty
+  await ring.click();
+  const editor = page.getByTestId("incident-editor");
   await expect(editor).toContainText("Incident 1");
   await editor.getByRole("button", { name: "More: Ambulance crews needed" }).click();
   await expect(list).toContainText("1 ambulance · 3 fire");
@@ -113,10 +114,9 @@ test("real routes to an incident in Sofia", async ({ page }) => {
   await page.evaluate((c) => (window as unknown as W).__sctMap.jumpTo({ center: c, zoom: 12.4 }), where);
   await idle(page);
   await page.getByTestId("task-incident").click();
-  await page.getByRole("button", { name: "Incident", exact: true }).click();
-  const editor = page.getByTestId("incident-editor");
-  await editor.getByRole("button", { name: "More: Ambulance crews needed" }).click();
-  for (let k = 0; k < 3; k++) await editor.getByRole("button", { name: "More: Fire crews needed" }).click();
+  const draft = page.getByTestId("incident-draft");
+  await draft.getByRole("button", { name: "More: Ambulance crews needed" }).click();
+  for (let k = 0; k < 3; k++) await draft.getByRole("button", { name: "More: Fire crews needed" }).click();
   const at = await px(page, where);
   await page.mouse.click(at.x, at.y);
   await page.getByRole("button", { name: "View: Streets" }).click();

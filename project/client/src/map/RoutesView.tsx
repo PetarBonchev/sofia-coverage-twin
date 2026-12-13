@@ -59,10 +59,12 @@ export function IncidentLayer() {
   const markers = useMarkers(map, items, "incident-marker-host");
   useEffect(() => {
     if (!map) return;
-    const placing = inc.mode !== null;
-    map.getCanvas().style.cursor = placing ? "crosshair" : map.getCanvas().style.cursor;
-    if (!placing) return;
-    const click = (e: maplibregl.MapMouseEvent) => inc.place([e.lngLat.lng, e.lngLat.lat]);
+    if (inc.mode === null) return;
+    map.getCanvas().style.cursor = "crosshair";
+    const click = (e: maplibregl.MapMouseEvent) => {
+      if (inc.mode?.kind === "add" && inc.selected !== null) { inc.select(null); return; }   // a click first lets go of the open one
+      inc.place([e.lngLat.lng, e.lngLat.lat]);
+    };
     map.on("click", click);
     return () => { map.off("click", click); map.getCanvas().style.cursor = ""; };
   }, [map, inc.mode, inc]);
@@ -74,7 +76,7 @@ export function IncidentLayer() {
         return createPortal(
           <button type="button" className={inc.selected === i ? "incident-marker selected" : "incident-marker"} data-incident={i} title={t("incidents.marker", { n: i + 1, ambulance: x.ambulance, fire: x.fire })}
             aria-label={t("incidents.marker", { n: i + 1, ambulance: x.ambulance, fire: x.fire })} aria-pressed={inc.selected === i}
-            onClick={(e) => { e.stopPropagation(); if (inc.mode) return; inc.select(inc.selected === i ? null : i); }}>
+            onClick={(e) => { e.stopPropagation(); if (inc.mode?.kind === "move") return; inc.select(inc.selected === i ? null : i); }}>
             <Rings size={30} count={3} />
           </button>, el, `inc-${i}`);
       })}
@@ -96,22 +98,24 @@ function Need({ label, glyph, value, onChange }: { label: string; glyph: "ambula
   );
 }
 
+/** The crews the next incident needs, always on show in the Incident task. */
+export function IncidentDraft() {
+  const { t } = useTranslation();
+  const inc = useIncidents();
+  const d = inc.draft;
+  return (
+    <div className="btn station-crews" data-testid="incident-draft">
+      <Need label={t("incidents.ambulance")} glyph="ambulance" value={d.ambulance} onChange={(n) => inc.setDraft({ ...d, ambulance: n })} />
+      <Need label={t("incidents.fire")} glyph="fire" value={d.fire} onChange={(n) => inc.setDraft({ ...d, fire: n })} />
+    </div>
+  );
+}
+
 export function IncidentEditor() {
   const { t } = useTranslation();
   const { scenario } = useScenario();
   const inc = useIncidents();
   const amb = t("incidents.ambulance"), fire = t("incidents.fire");
-  if (inc.mode?.kind === "add") {
-    const m = inc.mode;
-    return (
-      <div className="station-editor box" role="dialog" aria-label={t("incidents.new")} data-testid="incident-editor">
-        <strong>{t("incidents.new")}</strong>
-        <Need label={amb} glyph="ambulance" value={m.ambulance} onChange={(n) => inc.setMode({ ...m, ambulance: n })} />
-        <Need label={fire} glyph="fire" value={m.fire} onChange={(n) => inc.setMode({ ...m, fire: n })} />
-        <button type="button" className="btn" onClick={inc.cancel}>{t("ui.cancel")}</button>
-      </div>
-    );
-  }
   const i = inc.selected;
   if (i === null) return null;
   const x = scenario.incidents[i];

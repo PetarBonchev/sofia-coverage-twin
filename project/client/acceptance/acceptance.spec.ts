@@ -199,10 +199,9 @@ test("A7: an incident needing 3 fire crews: routes from the stations that send t
   await start(page, false);
   await jump(page, CENTRE, 12.5);
   await page.getByTestId("task-incident").click();
-  await page.getByRole("button", { name: "Incident", exact: true }).click();
-  const editor = page.getByTestId("incident-editor");
-  await editor.getByRole("button", { name: "Fewer: Ambulance crews needed" }).click();
-  for (let k = 0; k < 3; k++) await editor.getByRole("button", { name: "More: Fire crews needed" }).click();
+  const draft = page.getByTestId("incident-draft");                                  // the needs sit in the action bar
+  await draft.getByRole("button", { name: "Fewer: Ambulance crews needed" }).click();
+  for (let k = 0; k < 3; k++) await draft.getByRole("button", { name: "More: Fire crews needed" }).click();
   const p = await px(page, CENTRE);
   await page.mouse.click(p.x, p.y);
   await expect(page.getByTestId("scenario-list")).toContainText("0 ambulance · 3 fire");

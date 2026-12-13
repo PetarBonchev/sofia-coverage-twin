@@ -62,7 +62,6 @@ test("actions acknowledge edits on map and panel before jobs finish", async ({pa
   await page.locator('[data-station="new1"]').click();
   await immediate(page, () => button("More: Busy").click(), "Crews changed");
   await page.getByTestId("task-incident").click();
-  await button("Incident").click();
   await immediate(page, () => canvas.click({position:{x:270,y:340}}), "Incidents");
   await expect(page.locator("[data-incident]")).toHaveCount(1);
   await page.getByTestId("task-works").click();

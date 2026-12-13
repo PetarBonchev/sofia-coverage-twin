@@ -93,7 +93,6 @@ test("a change against its unchanged twin: KPIs, the difference map, white spots
   expect(ids.length).toBeGreaterThan(100);
   // a change: one incident
   await page.getByTestId("task-incident").click();
-  await page.getByRole("button", { name: "Incident", exact: true }).click();
   const at = await px(page, [23.3219, 42.6977]);
   await page.mouse.click(at.x, at.y);
   await expect(page.getByTestId("change-count")).toHaveText("1 change");
@@ -165,7 +164,6 @@ test("a real closed street against its unchanged twin", async ({ page }) => {
   await page.goto("/");
   await idle(page);
   await page.getByTestId("task-incident").click();
-  await page.getByRole("button", { name: "Incident", exact: true }).click();
   const p = await px(page, at);
   await page.mouse.click(p.x, p.y);
   await page.keyboard.press("Escape");

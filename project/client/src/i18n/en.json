@@ -32,7 +32,7 @@
     "hint_stations": "Click the map to add a station; click a station to edit its crews.",
     "hint_works": "Click a street to close it, click it again to open it. The buttons below set closure and direction.",
     "hint_district": "Choose a layout below; each map click then places it. Built-up places are refused.",
-    "hint_incident": "Choose Incident, set crew needs and click the location.",
+    "hint_incident": "Set the crews needed below; each map click then places an incident. Click an incident to change it.",
     "hint_recommend": "Choose Recommend, then set the service and number of stations.",
     "outlines": "Street outlines",
     "within": "Within",

@@ -15,7 +15,7 @@ import { useStations } from "../scenario/StationsContext";
 import { useWorks } from "../scenario/WorksContext";
 import { WorksLayer, WorksLegend, WorksOptions } from "../map/WorksLayer";
 import { MapFocus } from "../map/FocusContext";
-import { DispatchProvider, IncidentEditor, IncidentLayer, RoutesLayer } from "../map/RoutesView";
+import { DispatchProvider, IncidentEditor, IncidentLayer, RoutesLayer, IncidentDraft } from "../map/RoutesView";
 import { useIncidents } from "../scenario/IncidentsContext";
 import { useDistrict } from "../scenario/DistrictContext";
 import { DistrictEditor, DistrictLayer, DistrictLegend } from "../map/DistrictLayer";
@@ -59,6 +59,7 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
     if (task === "stations" && st.mode === null && st.base) st.setMode({ kind: "add", ...st.draft });
   }, [task, st.mode, st.base]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (task === "works" && !wk.picking) wk.setPicking(true); }, [task, wk.picking]);
+  useEffect(() => { if (task === "incident" && inc.mode === null) inc.setMode({ kind: "add" }); }, [task, inc.mode]);   // eslint-disable-line react-hooks/exhaustive-deps
   // once a layout is chosen, the District task keeps placing it
   useEffect(() => { if (task === "district" && dis.mode === null && dis.last) dis.choose(dis.last); }, [task, dis.mode, dis.last]);   // eslint-disable-line react-hooks/exhaustive-deps   // eslint-disable-line react-hooks/exhaustive-deps
   const [map, setMap] = useState<MapLibreMap | null>(null);
@@ -149,11 +150,7 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
             onClick={() => { const was = dis.mode?.kind === "choose"; stopAll(); st.select(null); wk.select(null); inc.select(null); dis.select(null);
               if (was) { if (dis.last) dis.choose(dis.last); } else dis.setMode({ kind: "choose" }); }}>
             <Glyph name="district" /> <span className="btn-label">{dis.last ? t(`district.types.${dis.last.type}`) : t("actions.district")}</span></button>}
-          {task === "incident" && <button type="button" className={inc.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.incident")}
-            title={t("actions.incident")} aria-pressed={inc.mode?.kind === "add"}
-            onClick={() => { const was = inc.mode?.kind === "add"; stopAll(); st.select(null); wk.select(null); inc.select(null);
-              inc.setMode(was ? null : { kind: "add", ambulance: 1, fire: 0 }); }}>
-            <Glyph name="incident" /> <span className="btn-label">{t("actions.incident")}</span></button>}
+          {task === "incident" && <IncidentDraft />}
           {task === "recommend" && <button type="button" className={rec.formOpen ? "btn btn-primary on" : "btn btn-primary"} aria-pressed={rec.formOpen}
             onClick={() => { if (rec.formOpen) { rec.closeForm(); return; } stopAll(); st.select(null); wk.select(null); inc.select(null); dis.select(null); rec.openForm(); }}>
             {t("actions.recommend")}</button>}
