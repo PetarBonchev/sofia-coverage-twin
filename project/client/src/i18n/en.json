@@ -140,6 +140,7 @@
     "restore": "Show panels",
     "view": "View",
     "service": "Service",
+    "hint": {"areas": "Run a scenario to view areas", "computing": "Calculating coverage…", "routes": "Place an incident to view routes", "routes_task": "Place an incident in the Incidents task to view routes"},
     "views": {"streets": "Streets", "areas": "Areas", "population": "Population", "routes": "Routes"},
     "limit": "Limit",
     "limit_edit": "Change the time limit",

@@ -32,3 +32,18 @@ test("full screen hides the side panels only; the map buttons have their own tog
   fireEvent.click(screen.getByRole("button", { name: "Show map buttons" }));
   expect(screen.getByTestId("top-strip")).toBeInTheDocument();
 });
+
+test("Areas and Routes say what they need before there is anything to draw", () => {
+  render(<App />);
+  expect(screen.queryByTestId("view-hint")).toBeNull();
+  const choose = (name: string) => {
+    fireEvent.click(screen.getByRole("button", { name: /^View: / }));
+    fireEvent.click(screen.getByRole("option", { name: new RegExp(name) }).querySelector("button")!);
+  };
+  choose("Areas");
+  expect(screen.getByTestId("view-hint")).toHaveTextContent("Run a scenario to view areas");
+  choose("Routes");
+  expect(screen.getByTestId("view-hint")).toHaveTextContent("Place an incident in the Incidents task to view routes");
+  choose("Streets");
+  expect(screen.queryByTestId("view-hint")).toBeNull();
+});

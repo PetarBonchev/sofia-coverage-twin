@@ -318,6 +318,10 @@
 .map-legends > :not(.feedback) { pointer-events: auto; }
 .dropdown-extra { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 8px 12px 4px; border-top: 1px solid var(--color-border); font-size: 13px; cursor: pointer; white-space: nowrap; }
 .place-popup { min-width: 205px; color: var(--color-text); font: 13px/1.65 var(--font-sans); }
+/* over the map, under every map button; the map behind it still pans and zooms */
+.view-hint { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  background: rgb(255 255 255 / 35%); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.view-hint p { margin: 0; max-width: 28ch; text-align: center; font: 600 22px/1.35 var(--font-sans); color: var(--color-text); text-wrap: balance; }
 .place-popup-pending { visibility: hidden; }
 .place-popup .error { color: var(--color-error); }
 .place-popup .link { float: right; padding: 0 2px 0 10px; font-size: 18px; }

@@ -26,6 +26,7 @@ import { LinkOpener } from "../export/LinkOpener";
 import { onPinned, pinnedVersion } from "../api/pin";
 import { StreetColours } from "../map/StreetColours";
 import { TopStrip } from "../map/TopStrip";
+import { ViewHint } from "../map/ViewHint";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
 import { Glyph, GlyphButton } from "../style/glyphs";
 
@@ -91,6 +92,7 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
     <MapDetails />
     <main className="map-area" aria-label={t("map.label")}>
       {version !== undefined ? <BaseMap dataVersion={version} /> : <div className="map-canvas" data-testid="map-canvas" />}
+      <ViewHint />
       {shown && (task === "explore" || task === "incident") && <TopStrip />}
       {shown && <StationEditor />}
       {shown && <RecommendForm />}
