@@ -46,8 +46,7 @@ test("the population view shows the heat map with its legend, and switches to re
   const box = page.getByTestId("population-box");
   await expect(box).toBeVisible();
   await expect(page.getByTestId("limit-box")).toBeHidden();                         // the limit belongs to coverage views
-  await expect(page.getByRole("button", { name: "Show: People present" })).toBeVisible();     // instead of Service
-  await expect(page.getByTestId("service-dropdown")).toBeHidden();
+  await expect(page.getByRole("button", { name: "View: Population · People present" })).toBeVisible();   // instead of the service
   await expect(box.locator(".pop-legend li")).toHaveCount(10);                         // rule 7
   await expect(box.locator(".pop-legend li").last()).toHaveAttribute("aria-label", "256–512");
   await expect(box.locator(".pop-edges span")).toHaveCount(11);
@@ -55,7 +54,7 @@ test("the population view shows the heat map with its legend, and switches to re
   expect(await page.evaluate(() => (window as unknown as W).__sctMap.getLayoutProperty("population", "visibility"))).toBe("visible");
   await page.screenshot({ path: "../board/shots/P6-03/population.png" });
 
-  await page.getByRole("button", { name: "Show: People present" }).click();             // rule 2
+  await page.getByRole("button", { name: "View: Population · People present" }).click();   // rule 2: in the View list
   await page.getByRole("listbox", { name: "Show" }).getByRole("option", { name: /Residents/ }).click();
   await page.waitForFunction(() => (window as unknown as W).__sctPopulation === "residents|true|14");
   await page.getByRole("button", { name: "View: Population" }).click();

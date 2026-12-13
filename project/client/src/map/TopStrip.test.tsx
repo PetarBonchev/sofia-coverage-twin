@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ScenarioProvider, useScenario } from "../scenario/ScenarioContext";
 import { RunProvider } from "../run/RunContext";
 import { MapViewProvider, useMapView } from "./MapViewContext";
+import { PopulationProvider } from "./PopulationView";
 import { TopStrip } from "./TopStrip";
 
 const api = { list: async () => [], save: async () => { throw new Error("no"); }, get: async () => { throw new Error("no"); },
@@ -16,14 +17,14 @@ function Probe() {
 }
 
 function setup() {
-  render(<ScenarioProvider api={api}><RunProvider><MapViewProvider><TopStrip /><Probe /></MapViewProvider></RunProvider></ScenarioProvider>);
+  render(<ScenarioProvider api={api}><RunProvider><MapViewProvider><PopulationProvider><TopStrip /><Probe /></PopulationProvider></MapViewProvider></RunProvider></ScenarioProvider>);
   return () => screen.getByTestId("probe").textContent;
 }
 
 describe("top strip", () => {
   it("shows each dropdown's label and current value; the open list marks the selected item", () => {
     const probe = setup();
-    const view = screen.getByRole("button", { name: "View: Streets" });
+    const view = screen.getByRole("button", { name: "View: Streets · Ambulance" });
     expect(view).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(view);
     const list = screen.getByRole("listbox", { name: "View" });
@@ -33,25 +34,26 @@ describe("top strip", () => {
     expect(opts[0].querySelector("svg")).not.toBeNull();                 // a glyph per item
     fireEvent.click(within(opts[1]).getByRole("button"));
     expect(screen.queryByRole("listbox")).toBeNull();
-    expect(screen.getByRole("button", { name: "View: Areas" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "View: Areas · Ambulance" })).toBeInTheDocument();
     expect(probe()).toMatch(/^areas\|ambulance/);
   });
 
   it("switches the service, and the limit follows the service", () => {
     const probe = setup();
     expect(screen.getByTestId("limit-box")).toHaveTextContent("8 min");
-    fireEvent.click(screen.getByRole("button", { name: "Service: Ambulance" }));
+    fireEvent.click(screen.getByRole("button", { name: "View: Streets · Ambulance" }));   // the service sits in the View list
     fireEvent.click(within(screen.getByRole("listbox", { name: "Service" })).getByText("Fire"));
     expect(probe()).toMatch(/\|fire\|/);
+    expect(screen.getByRole("button", { name: "View: Streets · Fire" })).toBeInTheDocument();
     expect(screen.getByTestId("limit-box")).toHaveTextContent("10 min");
   });
 
   it("Escape and a click outside close a list", () => {
     setup();
-    fireEvent.click(screen.getByRole("button", { name: "Service: Ambulance" }));
+    fireEvent.click(screen.getByRole("button", { name: "View: Streets · Ambulance" }));
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("listbox")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "View: Streets" }));
+    fireEvent.click(screen.getByRole("button", { name: "View: Streets · Ambulance" }));
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole("listbox")).toBeNull();
   });

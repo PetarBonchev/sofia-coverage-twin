@@ -41,7 +41,7 @@ test("after a run the panel shows the KPIs and lowest districts; expand shows th
   await expect(panel.getByTestId("lowest-districts").getByRole("listitem").first()).toContainText("Sredets");
 
   // the panel follows the Service dropdown
-  await page.getByRole("button", { name: "Service: Ambulance" }).click();
+  await page.getByRole("button", { name: /^View: .* · Ambulance$/ }).click();
   await page.getByRole("listbox", { name: "Service" }).getByRole("option", { name: /Fire/ }).click();
   await expect(panel.getByTestId("headline-fire")).toContainText("71.2%");
   await expect(panel.getByTestId("lowest-districts").getByRole("listitem").first()).toContainText("District 8");

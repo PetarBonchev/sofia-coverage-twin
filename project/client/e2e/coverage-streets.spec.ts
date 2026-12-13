@@ -46,7 +46,7 @@ test("a coverage result colours every street by its time; switching service reco
   await expect(page.getByTestId("progress-line")).toBeHidden();
   await page.screenshot({ path: "../board/shots/P6-01/streets.png" });
 
-  await page.getByRole("button", { name: "Service: Ambulance" }).click();
+  await page.getByRole("button", { name: /^View: .* · Ambulance$/ }).click();
   await page.getByRole("listbox", { name: "Service" }).getByRole("option", { name: /Fire/ }).click();
   await page.waitForFunction(() => (window as unknown as W).__sctPainted?.includes("|fire|"));
   // fire has half the time and a 10 min limit: 20 min × 0.5 = 10 min is at the limit (step 9)

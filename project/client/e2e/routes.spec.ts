@@ -64,7 +64,7 @@ test("place an incident; the routes view draws who goes, labelled; all stations 
   // the routes view
   await page.getByRole("button", { name: "View: Streets" }).click();
   await page.getByRole("listbox", { name: "View" }).getByRole("option", { name: /Routes/ }).click();
-  await expect(page.getByTestId("service-dropdown")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "View: Routes", exact: true })).toBeVisible();   // both services: no second choice
   const box = page.getByTestId("routes-box");
   await expect(box).toContainText("Ambulance");                                         // legend (usability rule 14)
   await expect(box).toContainText("Fire");

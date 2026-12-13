@@ -45,9 +45,9 @@ test("actions acknowledge edits on map and panel before jobs finish", async ({pa
   const canvas = page.locator("canvas.maplibregl-canvas");
   await immediate(page, () => button("Run a scenario").click(), "Street times", true);
   await expect(page.locator(".map-area .activity")).toContainText("45%");
-  await button("Service: Ambulance").click();
+  await page.getByRole("button",{name:/^View: Streets · Ambulance$/}).click();
   await immediate(page, () => page.getByRole("option",{name:/Fire/}).click(), "Fire");
-  await button("View: Streets").click();
+  await page.getByRole("button",{name:/^View: Streets/}).click();
   await immediate(page, () => page.getByRole("option",{name:/Areas/}).click(), "Areas");
   const rows = page.getByTestId("scenario-list");
   await rows.getByRole("button").first().click();

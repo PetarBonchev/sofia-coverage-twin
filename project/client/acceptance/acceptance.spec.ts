@@ -107,7 +107,7 @@ test("A1: open the app: map, KPIs and data age show for now", async ({ page }) =
 test("A2: switch service, view and limit: the map and legend change", async ({ page }) => {
   await start(page);
   await page.waitForFunction(() => (window as unknown as W).__sctPainted?.includes("|ambulance|"), undefined, { timeout: 120_000 });
-  await page.getByRole("button", { name: "Service: Ambulance" }).click();
+  await page.getByRole("button", { name: /^View: .* · Ambulance$/ }).click();
   await page.getByRole("listbox", { name: "Service" }).getByRole("option", { name: /Fire/ }).click();
   await expect(page.getByTestId("limit-box")).toContainText("10 min");
   await page.waitForFunction(() => (window as unknown as W).__sctPainted?.includes("|fire|"), undefined, { timeout: 120_000 });

@@ -1,4 +1,4 @@
-// Top strip on the map (core/view/layout rule 4): View and Service dropdowns on
+// Top strip on the map (core/view/layout rule 4): the View dropdown (with the service inside) on
 // the left; the limit with the time scale (core/view/time-scale) on the right.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,31 +27,50 @@ function useOutside(open: boolean, close: () => void) {
   return ref;
 }
 
-export function Dropdown<T extends string>({ label, value, items, glyph, name, onChange, testId, footer }: {
+/** A second choice inside a dropdown, under its own small heading (the service of the Streets view, say). */
+export type DropdownSection = { label: string; value: string; items: readonly string[]; glyph: (v: string) => GlyphName;
+  name: (v: string) => string; onChange: (v: string) => void };
+
+function Options<T extends string>({ label, value, items, glyph, name, onChange }: {
+  label: string; value: T; items: readonly T[]; glyph: (v: T) => GlyphName; name: (v: T) => string; onChange: (v: T) => void }) {
+  return (
+    <ul role="listbox" aria-label={label}>
+      {items.map((v) => (
+        <li key={v} role="option" aria-selected={v === value}>
+          <button type="button" onClick={() => onChange(v)}>
+            <Glyph name={glyph(v)} /> <span>{name(v)}</span>
+            {v === value && <span className="check-mark" aria-hidden="true">✓</span>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Dropdown<T extends string>({ label, value, items, glyph, name, onChange, testId, footer, section }: {
   label: string; value: T; items: readonly T[]; glyph: (v: T) => GlyphName; name: (v: T) => string;
-  onChange: (v: T) => void; testId: string; footer?: ReactNode;
+  onChange: (v: T) => void; testId: string; footer?: ReactNode; section?: DropdownSection;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, () => setOpen(false));
+  const shown = section ? `${name(value)} · ${section.name(section.value)}` : name(value);
   return (
     <div className="dropdown" ref={ref} data-testid={testId}>
       <button type="button" className="btn box dropdown-button" aria-haspopup="listbox" aria-expanded={open}
-        aria-label={`${label}: ${name(value)}`} onClick={() => setOpen(!open)}>
-        <span className="muted">{label}</span> <span className="dropdown-value">{name(value)}</span> <Glyph name="chevronDown" />
+        aria-label={`${label}: ${shown}`} onClick={() => setOpen(!open)}>
+        <span className="muted">{label}</span> <span className="dropdown-value">{shown}</span> <Glyph name="chevronDown" />
       </button>
       {open && (
         <div className="dropdown-list box">
-        <ul role="listbox" aria-label={label}>
-          {items.map((v) => (
-            <li key={v} role="option" aria-selected={v === value}>
-              <button type="button" onClick={() => { onChange(v); setOpen(false); }}>
-                <Glyph name={glyph(v)} /> <span>{name(v)}</span>
-                {v === value && <span className="check-mark" aria-hidden="true">✓</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
-        {footer}
+          <Options label={label} value={value} items={items} glyph={glyph} name={name} onChange={(v) => { onChange(v); setOpen(false); }} />
+          {section && (
+            <div className="dropdown-section" data-testid={`${testId}-section`}>
+              <div className="dropdown-heading">{section.label}</div>
+              <Options label={section.label} value={section.value} items={section.items} glyph={section.glyph} name={section.name}
+                onChange={(v) => { section.onChange(v); setOpen(false); }} />
+            </div>
+          )}
+          {footer}
         </div>
       )}
     </div>
@@ -107,29 +126,24 @@ export function LimitBox() {
   );
 }
 
-/** population/view rule 2: people present or residents; it takes the Service dropdown's place in this view. */
-function ShowDropdown() {
-  const { t } = useTranslation();
-  const { mode, setMode } = usePopulation();
-  return (
-    <Dropdown<PopMode> testId="show-dropdown" label={t("population.mode")} value={mode} items={["present", "residents"]}
-      glyph={(x) => (x === "present" ? "people" : "station")} name={(x) => t(`population.${x}`)} onChange={setMode} />
-  );
-}
 
 export function TopStrip() {
   const { t } = useTranslation();
   const v = useMapView();
   const { computing, progress } = useRun();
+  const pop = usePopulation();
+  // the second choice of the view sits in the same dropdown: the service, or people present or residents
+  // (population/view rule 2); the Routes view shows both services and has none
+  const section: DropdownSection | undefined = v.view === "routes" ? undefined : v.view === "population"
+    ? { label: t("population.mode"), value: pop.mode, items: ["present", "residents"] as PopMode[],
+        glyph: (x) => (x === "present" ? "people" : "station"), name: (x) => t(`population.${x}`), onChange: (x) => pop.setMode(x as PopMode) }
+    : { label: t("map.service"), value: v.service, items: SERVICES, glyph: (x) => SERVICE_GLYPH[x as Service],
+        name: (x) => t(`service.${x}`), onChange: (x) => v.setService(x as Service) };
   return (
     <div className="top-strip" data-testid="top-strip">
       <div className="top-left" data-testid="top-strip-left">
         <Dropdown testId="view-dropdown" label={t("map.view")} value={v.view} items={v.task === "incident" ? ["streets", "routes"] : VIEWS} glyph={(x) => VIEW_GLYPH[x]}
-          name={(x) => t(`map.views.${x}`)} onChange={v.setView} footer={<OutlinesToggle />} />
-        {v.view === "routes" ? null : v.view === "population" ? <ShowDropdown /> : (
-          <Dropdown testId="service-dropdown" label={t("map.service")} value={v.service} items={SERVICES}
-            glyph={(x) => SERVICE_GLYPH[x]} name={(x) => t(`service.${x}`)} onChange={v.setService} />
-        )}
+          name={(x) => t(`map.views.${x}`)} onChange={v.setView} footer={<OutlinesToggle />} section={section} />
       </div>
       <div className="top-right" data-testid="top-strip-right">
         {v.view === "population" ? <PopulationBox /> : v.view === "routes" ? <RoutesBox /> : <LimitBox />}
