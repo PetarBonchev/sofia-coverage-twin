@@ -24,8 +24,8 @@ test("Sofia job, transport and draw timings", async ({page}) => {
   await idle();
   await page.evaluate(() => (window as any).__sctMap.jumpTo({center:[23.34,42.676],zoom:14}));
   await idle();
-  const mode = page.getByTestId("task-mode");
-  if (await mode.count()) await mode.selectOption("district");
+  const district = page.getByTestId("task-district");
+  if (await district.count()) await district.click();
   await page.getByRole("button",{name:"District",exact:true}).click();
   await page.getByTestId("district-picker").getByRole("option").filter({hasText:"Block quarter"}).click();
   await page.locator("canvas.maplibregl-canvas").click();

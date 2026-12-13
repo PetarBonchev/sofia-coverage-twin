@@ -65,7 +65,7 @@ test("mark works on a street: closed in both directions, then partly closed in o
   await page.getByRole("button", { name: "Run a scenario" }).click();
   await expect.poll(() => asked.length).toBe(1);
 
-  await page.getByTestId("task-mode").selectOption("works");
+  await page.getByTestId("task-works").click();
   await page.getByRole("button", { name: "Works", exact: true }).click();
   await page.mouse.click(s.x, s.y);
   const editor = page.getByTestId("works-editor");
@@ -129,7 +129,7 @@ test("real coverage with a main street closed", async ({ page }) => {
   await page.evaluate((c) => (window as unknown as W).__sctMap.jumpTo({ center: c, zoom: 16 }), at);
   await idle(page);
   const s = (await aStreet(page, at))!;
-  await page.getByTestId("task-mode").selectOption("works");
+  await page.getByTestId("task-works").click();
   await page.getByRole("button", { name: "Works", exact: true }).click();
   await page.mouse.click(s.x, s.y);
   await expect(list).toContainText(/Segment \d+, closed/);

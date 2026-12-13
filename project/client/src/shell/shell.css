@@ -300,8 +300,13 @@
 .live-table summary { cursor: pointer; color: var(--color-muted); font-size: 12px; }
 .activity { font-size: 12px; font-weight: 500; background: var(--color-accent); color: white; padding: 6px 10px; border-radius: 6px; }
 .task-choice { margin: 12px; padding: 12px; background: var(--color-accent-light); color: var(--color-text); border-radius: 8px; font-size: 12px; line-height: 1.45; }
-.task-choice label { font-weight: 600; }
-.task-choice select { width: 100%; padding: 7px 4px; margin: 4px 0 8px; border: 1px solid var(--color-map-box-border); background: white; color: var(--color-accent); border-radius: 4px; font: inherit; }
+.task-title { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--color-muted); }
+.task-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.task-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px;
+  background: none; color: var(--color-text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.task-item:hover { background: rgb(255 255 255 / 60%); }
+.task-item.selected { background: white; border-color: var(--color-map-box-border); color: var(--color-accent); font-weight: 600; }
+.task-hint { color: var(--color-muted); }
 .left:not(.left-collapsed) { width: 236px; }
 .nav-item { padding-block: 6px; }
 .nav-item.selected { box-shadow: inset 3px 0 var(--color-accent); }

@@ -92,7 +92,7 @@ test("a change against its unchanged twin: KPIs, the difference map, white spots
     .querySourceFeatures("streets", { sourceLayer: "streets" }).map((f) => Number(f.id)))]);
   expect(ids.length).toBeGreaterThan(100);
   // a change: one incident
-  await page.getByTestId("task-mode").selectOption("incident");
+  await page.getByTestId("task-incident").click();
   await page.getByRole("button", { name: "Incident", exact: true }).click();
   const at = await px(page, [23.3219, 42.6977]);
   await page.mouse.click(at.x, at.y);
@@ -132,7 +132,7 @@ test("a change against its unchanged twin: KPIs, the difference map, white spots
   await page.screenshot({ path: "../board/shots/P6-11/compare.png" });
 
   // a change to A compares again
-  await page.getByTestId("task-mode").selectOption("explore");
+  await page.getByTestId("task-explore").click();
   await page.getByTestId("scenario-list").getByRole("button", { name: /Live weather/ }).click();
   await page.getByRole("radio", { name: "Snow" }).check();
   await expect.poll(() => asked.length).toBe(2);
@@ -164,7 +164,7 @@ test("a real closed street against its unchanged twin", async ({ page }) => {
   await mockCompare(page, () => result);
   await page.goto("/");
   await idle(page);
-  await page.getByTestId("task-mode").selectOption("incident");
+  await page.getByTestId("task-incident").click();
   await page.getByRole("button", { name: "Incident", exact: true }).click();
   const p = await px(page, at);
   await page.mouse.click(p.x, p.y);

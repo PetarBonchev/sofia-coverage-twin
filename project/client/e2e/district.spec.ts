@@ -55,7 +55,7 @@ test("choose a preset, turn it, place it; its gates connect; turn, move and remo
   const asked = await mockDistrict(page, PRESETS, answer);
   await page.goto("/");
   await idle(page);
-  await page.getByTestId("task-mode").selectOption("district");
+  await page.getByTestId("task-district").click();
   await page.getByRole("button", { name: "District", exact: true }).click();
   const picker = page.getByTestId("district-picker");
   const options = picker.getByRole("option");
@@ -106,7 +106,7 @@ test("choose a preset, turn it, place it; its gates connect; turn, move and remo
   await page.waitForFunction(() => (window as unknown as W).__sctDistrict?.startsWith("0|"));
 
   // Esc cancels placing
-  await page.getByTestId("task-mode").selectOption("district");
+  await page.getByTestId("task-district").click();
   await page.getByRole("button", { name: "District", exact: true }).click();
   await picker.getByRole("option").first().click();
   await page.keyboard.press("Escape");
@@ -127,7 +127,7 @@ test("a real block quarter placed and connected", async ({ page }) => {
   await idle(page);
   await page.evaluate((c) => (window as unknown as W).__sctMap.jumpTo({ center: c, zoom: 14.6 }), at);
   await idle(page);
-  await page.getByTestId("task-mode").selectOption("district");
+  await page.getByTestId("task-district").click();
   await page.getByRole("button", { name: "District", exact: true }).click();
   await page.getByTestId("district-picker").getByRole("option").filter({ hasText: "Block quarter" }).click();
   const p = await px(page, at);

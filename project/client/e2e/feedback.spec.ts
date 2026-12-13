@@ -40,7 +40,6 @@ test("actions acknowledge edits on map and panel before jobs finish", async ({pa
     return m?.loaded() && !m.isMoving();
   });
   await idle();
-  const mode = page.getByTestId("task-mode");
   const button = (name:string) => page.getByRole("button",{name,exact:true});
   const canvas = page.locator("canvas.maplibregl-canvas");
   await immediate(page, () => button("Run a scenario").click(), "Street times", true);
@@ -56,16 +55,16 @@ test("actions acknowledge edits on map and panel before jobs finish", async ({pa
   await immediate(page, () => hour.selectOption(selected), selected + ":00");
   await rows.getByRole("button",{name:/Live weather/}).click();
   await immediate(page, () => page.getByRole("radio",{name:"Snow"}).check(), "Snow");
-  await mode.selectOption("stations");
+  await page.getByTestId("task-stations").click();
   await button("Station").click();
   await immediate(page, () => canvas.click(), "New station");
   await expect(page.locator('[data-station="new1"]')).toBeVisible();
   await immediate(page, () => button("More: Busy").click(), "Crews changed");
-  await mode.selectOption("incident");
+  await page.getByTestId("task-incident").click();
   await button("Incident").click();
   await immediate(page, () => canvas.click({position:{x:270,y:340}}), "Incidents");
   await expect(page.locator("[data-incident]")).toHaveCount(1);
-  await mode.selectOption("works");
+  await page.getByTestId("task-works").click();
   await button("Works").click();
   await idle();
   const at = await page.evaluate(() => {
@@ -78,13 +77,13 @@ test("actions acknowledge edits on map and panel before jobs finish", async ({pa
     throw new Error("Missing Sofia street");
   });
   await immediate(page, () => canvas.click({position:at}), "Street works");
-  await mode.selectOption("district");
+  await page.getByTestId("task-district").click();
   await button("District").click();
   await page.getByTestId("district-picker").getByRole("option").filter({hasText:"Block quarter"}).click();
   await immediate(page, () => canvas.click({position:{x:400,y:310}}), "Future districts");
   await expect(page.locator(".district-loading")).toBeVisible();
   await page.screenshot({path:"../board/shots/P8-05/feedback.png"});
-  await mode.selectOption("recommend");
+  await page.getByTestId("task-recommend").click();
   await button("Recommend").click();
   await immediate(page, () => page.getByTestId("recommend-form").getByRole("button",{name:"Recommend",exact:true}).click(), "Finding stations", true);
 });

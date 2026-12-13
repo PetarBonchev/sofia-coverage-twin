@@ -48,7 +48,7 @@ test("place an incident; the routes view draws who goes, labelled; all stations 
   await idle(page);
 
   // place it: crews needed, then a click on the map
-  await page.getByTestId("task-mode").selectOption("incident");
+  await page.getByTestId("task-incident").click();
   await page.getByRole("button", { name: "Incident", exact: true }).click();
   const editor = page.getByTestId("incident-editor");
   await editor.getByRole("button", { name: "Fewer: Ambulance crews needed" }).click();
@@ -112,7 +112,7 @@ test("real routes to an incident in Sofia", async ({ page }) => {
   await list.getByRole("button", { name: /Clear/ }).click();
   await page.evaluate((c) => (window as unknown as W).__sctMap.jumpTo({ center: c, zoom: 12.4 }), where);
   await idle(page);
-  await page.getByTestId("task-mode").selectOption("incident");
+  await page.getByTestId("task-incident").click();
   await page.getByRole("button", { name: "Incident", exact: true }).click();
   const editor = page.getByTestId("incident-editor");
   await editor.getByRole("button", { name: "More: Ambulance crews needed" }).click();

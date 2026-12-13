@@ -10,17 +10,16 @@ test("first-use walkthrough, every task, station and place inspection", async ({
   await page.goto("/");
   await idle(page);
   await expect(page.getByTestId("results-empty")).toContainText("Choose a task");
-  const mode = page.getByTestId("task-mode");
   const tools = page.getByTestId("action-bar");
   const guide = page.getByTestId("guide");
   for (const [task, action, hint] of [
     ["explore", "Scenario", "weather"], ["works", "Works", "street"], ["district", "District", "layout"],
     ["incident", "Incident", "crew"], ["recommend", "Recommend", "service"], ["stations", "Station", "Crews"],
   ]) {
-    await mode.selectOption(task);
+    await page.getByTestId("task-" + task).click();
     await expect(guide).toContainText(hint);
     await expect(tools.getByRole("button", { name: new RegExp("^" + action) }).first()).toBeEnabled();
-    await expect(tools.getByRole("button")).toHaveCount(task === "stations" ? 3 : 2);
+    await expect(tools.getByRole("button")).toHaveCount(task === "stations" ? 2 : 1);
     await expect(page.getByTestId("top-strip")).toHaveCount(["explore","incident"].includes(task) ? 1 : 0);
     if (task !== "explore") {
       await tools.getByRole("button", { name: action, exact: true }).click();
@@ -29,7 +28,7 @@ test("first-use walkthrough, every task, station and place inspection", async ({
     }
     await page.screenshot({path: "../board/shots/P8-10/" + task + ".png"});
   }
-  await mode.selectOption("explore");
+  await page.getByTestId("task-explore").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   const marker = page.locator('[data-station="a01"]');
   await expect(marker).toHaveAttribute("title", /Ambulance/);

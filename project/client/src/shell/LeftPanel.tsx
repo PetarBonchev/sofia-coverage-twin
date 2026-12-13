@@ -6,6 +6,11 @@ import { ScenarioSection } from "../scenario/ScenarioSection";
 import { tasks, useMapView, type Task } from "../map/MapViewContext";
 import type { Screen } from "./useShell";
 
+// The tasks are always listed, so every way of changing the scenario is in sight (layout rule 2).
+const TASK_GLYPH: Record<Task, GlyphName> = {
+  explore: "search", stations: "station", works: "works", district: "district", incident: "incident", recommend: "layers",
+};
+
 const NAV: { id: Screen; glyph: GlyphName }[] = [
   { id: "map", glyph: "layers" },
   { id: "results", glyph: "district" },
@@ -46,12 +51,16 @@ export function LeftPanel({ collapsed, onToggle, screen, onNavigate }: {
         ))}
       </nav>
       {!collapsed && screen === "map" && <div className="task-choice">
-        <label>{t("guide.task")}
-          <select data-testid="task-mode" value={task} onChange={e => setTask(e.target.value as Task)}>
-            {tasks.map(x => <option key={x} value={x}>{t("guide." + x)}</option>)}
-          </select>
-        </label>
-        <div data-testid="guide">{t("guide.hint_" + task)}</div>
+        <h2 id="task-title" className="task-title">{t("guide.task")}</h2>
+        <div role="radiogroup" aria-labelledby="task-title" className="task-list" data-testid="task-mode">
+          {tasks.map(x => (
+            <button key={x} type="button" role="radio" aria-checked={x === task} data-testid={`task-${x}`}
+              className={x === task ? "task-item selected" : "task-item"} onClick={() => setTask(x)}>
+              <Glyph name={TASK_GLYPH[x]} /> <span>{t("guide." + x)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="task-hint" data-testid="guide">{t("guide.hint_" + task)}</div>
       </div>}
       {!collapsed && <ScenarioSection task={screen === "map" ? task : "explore"} />}
       {!collapsed && (task === "explore" || screen !== "map") && <DataSection />}

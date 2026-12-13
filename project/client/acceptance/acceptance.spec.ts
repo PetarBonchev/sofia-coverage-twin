@@ -146,7 +146,7 @@ test("A4: close a street: times behind it get worse; the unchanged twin shows th
   await start(page, false);
   await jump(page, STREET, 16);
   const s = (await aStreet(page, STREET))!;
-  await page.getByTestId("task-mode").selectOption("works");
+  await page.getByTestId("task-works").click();
   await page.getByRole("button", { name: "Works", exact: true }).click();
   await page.mouse.click(s.x, s.y);
   await expect(page.getByTestId("scenario-list")).toContainText(/Segment \d+, closed/);
@@ -164,7 +164,7 @@ test("A4: close a street: times behind it get worse; the unchanged twin shows th
 test("A5: add a station and set its crews: coverage around it improves", async ({ page }) => {
   await start(page, false);
   await jump(page, [23.3, 42.66], 12);
-  await page.getByTestId("task-mode").selectOption("stations");
+  await page.getByTestId("task-stations").click();
   await page.getByRole("button", { name: "Station", exact: true }).click();
   const editor = page.getByTestId("station-editor");
   await editor.getByRole("radio", { name: "Ambulance" }).click();
@@ -184,7 +184,7 @@ test("A5: add a station and set its crews: coverage around it improves", async (
 test("A6: make crews busy: coverage drops where they were", async ({ page }) => {
   await start(page, false);
   await jump(page, [23.332168, 42.704408], 12);
-  await page.getByTestId("task-mode").selectOption("stations");
+  await page.getByTestId("task-stations").click();
   await page.getByRole("button", { name: "Crews", exact: true }).click();
   await page.locator('[data-station="a01"]').click();
   const editor = page.getByTestId("station-editor");
@@ -203,7 +203,7 @@ test("A6: make crews busy: coverage drops where they were", async ({ page }) => 
 test("A7: an incident needing 3 fire crews: routes from the stations that send them show", async ({ page }) => {
   await start(page, false);
   await jump(page, CENTRE, 12.5);
-  await page.getByTestId("task-mode").selectOption("incident");
+  await page.getByTestId("task-incident").click();
   await page.getByRole("button", { name: "Incident", exact: true }).click();
   const editor = page.getByTestId("incident-editor");
   await editor.getByRole("button", { name: "Fewer: Ambulance crews needed" }).click();
@@ -237,7 +237,7 @@ test("A8: place a future district: it connects and its people appear in the KPIs
   const before = await total();
   await idle(page);
   await jump(page, [23.34, 42.676], 14);
-  await page.getByTestId("task-mode").selectOption("district");
+  await page.getByTestId("task-district").click();
   await page.getByRole("button", { name: "District", exact: true }).click();
   await page.getByTestId("district-picker").getByRole("option").filter({ hasText: "Block quarter" }).click();
   const p = await px(page, [23.34, 42.676]);
@@ -272,7 +272,7 @@ test("A8: place a future district: it connects and its people appear in the KPIs
 
 test("A9: recommend 2 ambulance stations: points, real spots and explanations show; T1 is reported", async ({ page }) => {
   await start(page, false);
-  await page.getByTestId("task-mode").selectOption("recommend");
+  await page.getByTestId("task-recommend").click();
   await page.getByRole("button", { name: "Recommend", exact: true }).click();
   const form = page.getByTestId("recommend-form");
   await expect(form.getByRole("group", { name: "Stations to add" })).toContainText("2");
