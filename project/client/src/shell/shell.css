@@ -37,7 +37,7 @@
 /* map */
 .map-area { position: relative; min-width: 0; container-type: inline-size; }
 @container (max-width: 860px) { .action-bar .btn-label { display: none; } }
-.map-canvas { position: absolute; inset: 0; background: #E3E0D9; }
+.map-canvas { position: absolute; inset: 0; background: #E9EFF3; }
 .top-strip { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
 .top-strip > * { pointer-events: auto; display: flex; gap: 8px; }
 .map-controls { position: absolute; top: 66px; right: 14px; display: flex; flex-direction: column; }
@@ -297,4 +297,38 @@
 .live-tip { position: absolute; top: 18px; transform: translateX(-50%); padding: 3px 6px; font-size: 12px; white-space: nowrap; pointer-events: none; }
 .live-table summary { cursor: pointer; color: var(--color-muted); font-size: 12px; }
 .activity { font-size: 12px; font-weight: 500; background: var(--color-accent); color: white; padding: 6px 10px; border-radius: 6px; }
-.map-area > .activity { position: absolute; top: 62px; left: 14px; pointer-events: none; z-index: 2; }
+.task-choice { margin: 12px; padding: 12px; background: var(--color-accent-light); color: var(--color-text); border-radius: 8px; font-size: 12px; line-height: 1.45; }
+.task-choice label { font-weight: 600; }
+.task-choice select { width: 100%; padding: 7px 4px; margin: 4px 0 8px; border: 1px solid var(--color-map-box-border); background: white; color: var(--color-accent); border-radius: 4px; font: inherit; }
+.left:not(.left-collapsed) { width: 236px; }
+.nav-item { padding-block: 6px; }
+.nav-item.selected { box-shadow: inset 3px 0 var(--color-accent); }
+.box, .action-bar .btn { box-shadow: 0 2px 6px #172b421a; border-radius: 7px; }
+.action-bar .btn-label { display: inline; }
+.scale-labels { display: flex; justify-content: space-between; font-size: 10px; padding-top: 2px; }
+.scale { height: 10px; border-radius: 3px; overflow: hidden; }
+.scale-step.at-limit { margin-right: 3px; box-shadow: none; }
+.station-marker[data-service=ambulance] { background: var(--station-ambulance); color: white; border: 2px solid white; }
+.station-marker[data-service=fire] { background: var(--station-fire); color: white; border: 2px solid white; border-radius: 6px; }
+.station-marker.added { outline: 3px dashed var(--station-added); outline-offset: 1px; }
+.station-marker.selected { outline: 3px solid var(--color-text); outline-offset: 2px; }
+.map-legends, .map-legends .feedback { pointer-events: none; }
+.map-legends > :not(.feedback) { pointer-events: auto; }
+.map-area:has(.station-editor) .outlines { bottom: auto; top: 204px; }
+.outlines { position: absolute; right: 12px; bottom: 56px; padding: 5px 8px; display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.place-popup { min-width: 205px; color: var(--color-text); font: 13px/1.65 var(--font-sans); }
+.place-popup .link { float: right; padding: 0 2px 0 10px; font-size: 18px; }
+.district-label { display:none; pointer-events:none; font: 600 12px var(--font-sans); text-shadow: 0 0 3px white, 0 0 4px white, 0 1px 2px white; color:var(--color-text); }
+.show-districts .district-label { display:block; }
+.district-loading { pointer-events: none; z-index: 1; background: var(--color-accent); color: white; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+.district-notices summary { cursor: pointer; color: var(--color-warning); font-weight: 600; }
+.district-notices ul { max-height: 100px; overflow-y: auto; margin: 4px; text-align: left; }
+.feedback:empty { display: none; }
+.feedback { display: grid; gap: 3px; }
+.change-feedback { font-size: 13px; padding: 6px 10px; background: var(--color-accent-light); color: var(--color-text); border-radius: 6px; }
+.results-body > .feedback { margin: 8px 12px; }
+.place-popup .btn { padding: 4px 6px; font-size: 12px; margin: 6px 4px 0 0; }
+.empty { text-align: center; }
+.station-marker[data-muted=true]:not(.selected):not(:hover) { background: white; color: var(--color-muted); border-color: var(--color-muted); }
+.station-marker[data-muted=true][data-service=fire]:not(.selected):not(:hover) { color: var(--station-fire); border-color: var(--station-fire); }
+.station-marker[data-muted=true][data-service=ambulance]:not(.selected):not(:hover) { color: var(--station-ambulance); border-color: var(--station-ambulance); }

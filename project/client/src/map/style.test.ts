@@ -8,15 +8,15 @@ const layer = (id: string) => style.layers.find((l) => l.id === id)!;
 
 describe("base map style", () => {
   it("uses the spec's background and park colours", () => {
-    expect(layer("background").paint).toEqual({ "background-color": "#E3E0D9" });
-    expect((layer("parks").paint as Record<string, unknown>)["fill-color"]).toBe("#D6DCC8");
+    expect(layer("background").paint).toEqual({ "background-color": "#E9EFF3" });
+    expect((layer("parks").paint as Record<string, unknown>)["fill-color"]).toContain("#B9DDCB");
   });
 
   it("draws a thin dark edge under every street, slightly wider", () => {
     const ids = style.layers.map((l) => l.id);
     expect(ids.indexOf("street-edges")).toBeLessThan(ids.indexOf("streets"));
     const edge = layer("street-edges") as LineLayerSpecification;
-    expect(edge.paint?.["line-color"]).toBe("#24211D");
+    expect(edge.paint?.["line-color"]).toBe("#172B42");
     expect(edge.paint?.["line-opacity"]).toBe(0.38);
     expect(JSON.stringify(edge.paint?.["line-width"])).toContain(String(streetWidth(ROAD_RANK.primary)[1] + EDGE_EXTRA_PX));
   });
@@ -33,7 +33,7 @@ describe("base map style", () => {
     expect(Object.keys(style.sources).sort()).toEqual(["buildings", "parks", "streets", "trees"]);
     expect((style.sources.streets as { tiles: string[] }).tiles).toEqual(["/tiles/streets/{z}/{x}/{y}"]);
     expect((style.sources.streets as { promoteId?: string }).promoteId).toBeUndefined();  // the tile's feature id is the street id
-    expect(tileUrl("/tiles/", "buildings", "2026-12-07")).toBe("/tiles/buildings/{z}/{x}/{y}?data_version=2026-12-07");
+    expect(tileUrl("/tiles/", "buildings", "2026-12-07")).toBe("/tiles/buildings/{z}/{x}/{y}?data_version=2026-12-07&style=2");
   });
 
   it("does not draw streets white before a result (white is a white spot)", () => {
@@ -61,14 +61,14 @@ describe("3D view (rule 2)", () => {
     expect(h({})).toBe(DEFAULT_LEVELS * LEVEL_HEIGHT_M);
   });
 
-  it("draws flat-toned blocks above the streets, with ground edges and trees", async () => {
+  it("draws shaded blocks above the streets, with ground edges and trees", async () => {
     const { COLOURS_3D } = await import("./style");
     const ids = style.layers.map((l) => l.id);
     expect(ids).toEqual(["background", "parks", "buildings", "street-edges", "streets", "building-edges", "buildings-3d",
-      "tree-trunks", "tree-crowns"]);
+      "roof-edges", "tree-trunks", "tree-crowns"]);
     const b = layer("buildings-3d").paint as Record<string, unknown>;
-    expect(b["fill-extrusion-color"]).toBe("#F6F2EA");
-    expect(b["fill-extrusion-vertical-gradient"]).toBe(false);          // no gradient: flat tones
+    expect(b["fill-extrusion-color"]).toBe("#F9FBFF");
+    expect(b["fill-extrusion-vertical-gradient"]).toBe(true);
     expect((layer("building-edges").paint as Record<string, unknown>)["line-color"]).toBe(COLOURS_3D.edge);
     expect((layer("tree-trunks").paint as Record<string, unknown>)["fill-extrusion-color"]).toBe("#786955");
     expect((layer("tree-crowns").paint as Record<string, unknown>)["fill-extrusion-color"]).toBe("#96AA78");

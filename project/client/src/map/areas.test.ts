@@ -12,9 +12,9 @@ describe("areas view", () => {
   it("paints each cell with the time scale; outside is transparent, not reached is white", () => {
     const px = areaPixels(new Uint16Array([0, 480, 540, 65535, 65534]), 480, 2400, 65534, 65535);
     const at = (i: number) => [...px.slice(i * 4, i * 4 + 4)];
-    expect(at(0)).toEqual([0xFC, 0xFD, 0xBF, 255]);         // step 0
-    expect(at(1)).toEqual([0xFE, 0xA1, 0x6E, 255]);         // at the limit
-    expect(at(2)).toEqual([0x96, 0x96, 0x96, 255]);         // first grey step
+    expect(at(0)).toEqual([0x12, 0x63, 0x88, 255]);         // step 0
+    expect(at(1)).toEqual([0x8A, 0xDA, 0xD6, 255]);         // at the limit
+    expect(at(2)).toEqual([0xFF, 0xCA, 0x62, 255]);         // first grey step
     expect(at(3)).toEqual([255, 255, 255, 255]);            // white spot
     expect(at(4)[3]).toBe(0);                               // outside the city
   });

@@ -41,6 +41,7 @@ test("add, set crews, move and remove stations; each change is a row and goes to
   const list = page.getByTestId("scenario-list");
 
   // add: service and crews, then a click on the map
+  await page.getByTestId("task-mode").selectOption("stations");
   await page.getByRole("button", { name: "Station", exact: true }).click();
   const editor = page.getByTestId("station-editor");
   await editor.getByRole("radio", { name: "Fire" }).click();
@@ -55,6 +56,7 @@ test("add, set crews, move and remove stations; each change is a row and goes to
   await expect(editor).toContainText("New station 1");                                // the new station is selected
 
   // set crews on a station from the list: Crews, then click it
+  await page.getByTestId("task-mode").selectOption("stations");
   await page.getByRole("button", { name: "Crews", exact: true }).click();
   await at(page, "a01").click();
   await expect(editor).toContainText("Ambulance Centre");
@@ -83,6 +85,7 @@ test("add, set crews, move and remove stations; each change is a row and goes to
   // undo brings it back; Esc cancels placing
   await page.keyboard.press("Control+z");
   await expect(at(page, "a01")).toBeVisible();
+  await page.getByTestId("task-mode").selectOption("stations");
   await page.getByRole("button", { name: "Station", exact: true }).click();
   await expect(editor).toBeVisible();
   await page.keyboard.press("Escape");

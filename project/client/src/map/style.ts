@@ -3,29 +3,30 @@
 import type { StyleSpecification, ExpressionSpecification } from "maplibre-gl";
 
 export const MAP_COLOURS = {
-  background: "#E3E0D9",
-  park: "#D6DCC8",
-  streetEdge: "#24211D",
+  background: "#E9EFF3",
+  water: "#8DC9ED",
+  park: "#B9DDCB",
+  streetEdge: "#172B42",
   streetEdgeOpacity: 0.38,
   // Reading (P5-03): before a result arrives streets have no time; they take the
   // 3D top tone, not white, because white means a white spot (core/view/time-scale rule 4).
-  streetNoResult: "#F6F2EA",
+  streetNoResult: "#F9FBFF",
   // Reading (P5-03): flat footprints use the 3D side tone and edge colour (rule 2);
   // the lighter side tone is too close to the background to be seen.
-  buildingFill: "#D4CDC1",
-  buildingEdge: "#968E82",
+  buildingFill: "#CAD5E1",
+  buildingEdge: "#53677F",
 } as const;
 
-// 3D view (rule 2). Starting values: tilt from street zoom 15 to 50°; 3 m per level;
+// 3D view (rule 2). Starting values: tilt from street zoom 15 to 56°; 3 m per level;
 // 1.5 levels when a building has neither `height` nor `building:levels`
 // (as future-district/data uses for a missing floor count).
-export const VIEW_3D = { zoom: 15, pitch: 50 };
+export const VIEW_3D = { zoom: 15, pitch: 56 };
 export const LEVEL_HEIGHT_M = 3;
 export const DEFAULT_LEVELS = 1.5;
 
 export const COLOURS_3D = {
-  top: "#F6F2EA", sideLight: "#E2DCD1", sideDark: "#D4CDC1", edge: "#968E82",
-  trunk: "#786955", crown: "#96AA78", crownOutline: "#6E8058",
+  top: "#F9FBFF", edge: "#53677F",
+  trunk: "#786955", crown: "#96AA78",
 } as const;
 
 /** Building height in metres: OSM `height`, else levels × level height. */
@@ -61,7 +62,9 @@ export function width(extra = 0): ExpressionSpecification {
 
 export function tileUrl(base: string, source: string, dataVersion?: string | null): string {
   const q = dataVersion ? `?data_version=${encodeURIComponent(dataVersion)}` : "";
-  return `${base.replace(/\/$/, "")}/${source}/{z}/{x}/{y}${q}`;
+  // These vector tile schemas changed without a change of OSM version.
+  const schema = source === "buildings" || source === "parks" ? (q ? "&" : "?") + "style=2" : "";
+  return `${base.replace(/\/$/, "")}/${source}/{z}/{x}/{y}${q}${schema}`;
 }
 
 export function baseStyle(tilesBase: string, dataVersion?: string | null): StyleSpecification {
@@ -70,11 +73,11 @@ export function baseStyle(tilesBase: string, dataVersion?: string | null): Style
     version: 8,
     // street features carry the segment id as their feature id (ST_AsMVT), for colouring by id
     sources: { streets: src("streets"), buildings: src("buildings"), parks: src("parks"), trees: src("trees") },
-    // Flat tones by facing (rule 2): the top keeps its colour, the light only sets the side tones.
-    light: { anchor: "map", position: [1.5, 210, 40], intensity: 0.22, color: "#FFFFFF" },
+    // Map-relative lighting keeps the shaded faces consistent as the camera moves.
+    light: { anchor: "map", position: [1.5, 210, 40], intensity: 0.52, color: "#FFFFFF" },
     layers: [
       { id: "background", type: "background", paint: { "background-color": MAP_COLOURS.background } },
-      { id: "parks", type: "fill", source: "parks", "source-layer": "parks", paint: { "fill-color": MAP_COLOURS.park } },
+      { id: "parks", type: "fill", source: "parks", "source-layer": "parks", paint: { "fill-color": ["case", ["==", ["get", "kind"], "water"], MAP_COLOURS.water, MAP_COLOURS.park] } },
       {
         id: "buildings", type: "fill", source: "buildings", "source-layer": "buildings", minzoom: 13, maxzoom: VIEW_3D.zoom,
         paint: { "fill-color": MAP_COLOURS.buildingFill, "fill-outline-color": MAP_COLOURS.buildingEdge },
@@ -95,14 +98,19 @@ export function baseStyle(tilesBase: string, dataVersion?: string | null): Style
       },
       {
         id: "building-edges", type: "line", source: "buildings", "source-layer": "buildings", minzoom: VIEW_3D.zoom,
-        paint: { "line-color": COLOURS_3D.edge, "line-width": 0.6 },
+        paint: { "line-color": COLOURS_3D.edge, "line-width": 2.4 },
       },
       {
         id: "buildings-3d", type: "fill-extrusion", source: "buildings", "source-layer": "buildings", minzoom: VIEW_3D.zoom,
         paint: {
           "fill-extrusion-color": COLOURS_3D.top, "fill-extrusion-height": buildingHeight, "fill-extrusion-base": 0,
-          "fill-extrusion-opacity": 1, "fill-extrusion-vertical-gradient": false,
+          "fill-extrusion-opacity": 1, "fill-extrusion-vertical-gradient": true,
         },
+      },
+      {
+        id: "roof-edges", type: "fill-extrusion", source: "buildings", "source-layer": "rims", minzoom: VIEW_3D.zoom,
+        paint: { "fill-extrusion-color": COLOURS_3D.edge, "fill-extrusion-base": buildingHeight,
+          "fill-extrusion-height": ["+", buildingHeight, 0.18] },
       },
       {
         id: "tree-trunks", type: "fill-extrusion", source: "trees", "source-layer": "trees", minzoom: VIEW_3D.zoom,

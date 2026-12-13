@@ -6,11 +6,13 @@ import { useTranslation } from "react-i18next";
 import { Glyph } from "../style/glyphs";
 import { useStations } from "../scenario/StationsContext";
 import { MAX_CREWS, type ServiceName } from "../scenario/stations";
+import { useMapView } from "./MapViewContext";
 import { useMap } from "./MapContext";
 
 /** One HTML marker per station; its button is drawn with React through a portal. */
 export function StationLayer() {
   const map = useMap();
+  const { service, view, task } = useMapView();
   const { t } = useTranslation();
   const s = useStations();
   const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLDivElement }>());
@@ -32,7 +34,7 @@ export function StationLayer() {
     }
     rerender((n) => n + 1);
   }, [map, s.stations]);
-  useEffect(() => () => { for (const { m } of markers.current.values()) m.remove(); markers.current.clear(); }, []);
+  useEffect(() => () => { for (const { m } of markers.current.values()) m.remove(); markers.current.clear(); }, [map]);
 
   // placing: the next map click puts the station there
   useEffect(() => {
@@ -54,7 +56,9 @@ export function StationLayer() {
         const cls = ["station-marker", st.added ? "added" : "", st.moved || st.crewsChanged ? "changed" : "",
           s.selected?.id === st.id ? "selected" : ""].join(" ");
         return createPortal(
-          <button type="button" className={cls} data-station={st.id}
+          <button type="button" className={cls} data-muted={task === "explore" && (view === "areas" || view === "streets") && st.service !== service}
+            data-station={st.id} data-service={st.service}
+            title={t("stations.marker", { name, service: t(`service.${st.service}`), crews: st.crews })}
             aria-label={t("stations.marker", { name, service: t(`service.${st.service}`), crews: st.crews })}
             aria-pressed={s.selected?.id === st.id}
             onClick={(e) => { e.stopPropagation(); if (s.mode?.kind === "add" || s.mode?.kind === "move") return;
@@ -71,10 +75,10 @@ function Stepper({ label, value, min, max, onChange }: { label: string; value: n
   return (
     <div className="stepper" role="group" aria-label={label}>
       <span className="muted">{label}</span>
-      <button type="button" className="btn" aria-label={t("stations.less", { what: label })} disabled={value <= min}
+      <button type="button" className="btn" id={label === t("stations.crews") && value >= max ? "edit-station-crews" : undefined} aria-label={t("stations.less", { what: label })} disabled={value <= min}
         onClick={() => onChange(value - 1)}><Glyph name="minus" size={12} /></button>
       <output className="num" aria-label={label}>{value}</output>
-      <button type="button" className="btn" aria-label={t("stations.more", { what: label })} disabled={value >= max}
+      <button type="button" className="btn" id={label === t("stations.crews") && value < max ? "edit-station-crews" : undefined} aria-label={t("stations.more", { what: label })} disabled={value >= max}
         onClick={() => onChange(value + 1)}><Glyph name="plus" size={12} /></button>
     </div>
   );

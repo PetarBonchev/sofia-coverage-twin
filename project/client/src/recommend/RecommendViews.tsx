@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import type { GeoJSONSource } from "maplibre-gl";
+import { colors } from "../style/tokens";
 import { useTranslation } from "react-i18next";
 import { Glyph, GlyphButton } from "../style/glyphs";
 import { useMap, whenReady } from "../map/MapContext";
@@ -90,7 +91,7 @@ export function RecommendLayer() {
       if (!map.getSource("recommend-links")) {
         map.addSource("recommend-links", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({ id: "recommend-links", type: "line", source: "recommend-links",
-          paint: { "line-color": "#4A55A2", "line-width": 1.5, "line-dasharray": [2, 2] } });
+          paint: { "line-color": colors.accent, "line-width": 1.5, "line-dasharray": [2, 2] } });
       }
       const data: FC = { type: "FeatureCollection", features: res ? res.stations.flatMap((s) => (s.spots ?? []).map((q) => ({
         type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: [s.location, q.location] } }))) : [] };
@@ -104,7 +105,7 @@ export function RecommendLayer() {
       {res.stations.map((s, i) => {
         const el = markers.get(`p${i}`)?.el;
         return el ? createPortal(
-          <button type="button" className={r.selected === i ? "recommend-point selected" : "recommend-point"} data-recommend={i}
+          <button type="button" className={r.selected === i ? "recommend-point selected" : "recommend-point"} data-recommend={i} title={t("recommend.point", { n: stationLabel(i) })}
             aria-label={t("recommend.point", { n: stationLabel(i) })} aria-pressed={r.selected === i}
             onClick={(e) => { e.stopPropagation(); r.select(r.selected === i ? null : i); }}>{stationLabel(i)}</button>, el, `p${i}`) : null;
       })}

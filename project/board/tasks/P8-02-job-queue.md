@@ -8,5 +8,4 @@ owner: codex
 updated: 2026-12-13
 ---
 Owner: jobs stack on each other; runs sit at 0%.
-Shared jobs, per-tab supersession and worker progress in both panels.
-Profile target: queue the district preview ahead of area work and start progress on claim.
+Shared jobs, superseded obsolete requests per tab and showed worker progress in both panels. The district preview queue fell to 47 ms.

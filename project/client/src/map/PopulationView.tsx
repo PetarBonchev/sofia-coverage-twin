@@ -59,8 +59,10 @@ export function PopulationLayer() {
   const on = view === "population";
   useEffect(() => {
     if (!map) return;
+    let obsolete = false;
     whenReady(map, () => {
-      if (grid) {
+      if (obsolete) return;
+      if (grid && on) {
         const canvas = document.createElement("canvas");
         canvas.width = grid.width;
         canvas.height = grid.height;
@@ -80,6 +82,7 @@ export function PopulationLayer() {
       if (map.getLayer("population")) map.setLayoutProperty("population", "visibility", on ? "visible" : "none");
       (window as unknown as { __sctPopulation?: string }).__sctPopulation = `${mode}|${on}|${grid ? grid.hour : "-"}`;
     });
+    return () => { obsolete = true; };
   }, [map, grid, mode, on]);
   return null;
 }

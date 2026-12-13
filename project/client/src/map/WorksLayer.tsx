@@ -9,7 +9,9 @@ import { useWorks } from "../scenario/WorksContext";
 import { heading, type Segment } from "../scenario/works";
 import { useMap, whenReady } from "./MapContext";
 
-export const WORKS_COLOURS = { full: "#B3261E", partial: "#A86B0C" };    // status error and warning (core/view/style)
+import { colors } from "../style/tokens";
+
+export const WORKS_COLOURS = { full: colors.error, partial: colors.warning };    // status error and warning (core/view/style)
 
 const toSegment = (f: GeoJSONFeature): Segment | null => {
   const g = f.geometry;

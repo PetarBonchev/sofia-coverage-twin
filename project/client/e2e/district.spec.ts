@@ -55,6 +55,7 @@ test("choose a preset, turn it, place it; its gates connect; turn, move and remo
   const asked = await mockDistrict(page, PRESETS, answer);
   await page.goto("/");
   await idle(page);
+  await page.getByTestId("task-mode").selectOption("district");
   await page.getByRole("button", { name: "District", exact: true }).click();
   const picker = page.getByTestId("district-picker");
   const options = picker.getByRole("option");
@@ -82,13 +83,17 @@ test("choose a preset, turn it, place it; its gates connect; turn, move and remo
   await expect(list).toContainText("Block quarter");
   await page.waitForFunction(() => (window as unknown as W).__sctDistrict === "1|3|1");   // 3 access roads, 1 gate left
   await expect(page.getByTestId("district-legend")).toBeVisible();                     // usability rule 14
-  await expect(page.getByTestId("district-notices")).toHaveText("Gate 2 has no street within reach and stays unconnected.");
+  const summary = page.getByTestId("district-notices").locator("summary");
+  await expect(summary).toHaveText("1 of 4 gates not connected");
+  await summary.click();
+  await expect(page.getByTestId("district-notices").locator("li")).toHaveText("Gate 2 has no street within reach and stays unconnected.");
   await page.screenshot({ path: "../board/shots/P6-09/placed.png" });
 
   // turn the placed one: the server is asked again
   await editor.getByRole("button", { name: "Turn left" }).click();
   await expect.poll(() => asked.at(-1)?.[0].rotation).toBe(15);
   // move it
+  await idle(page);
   await editor.getByRole("button", { name: "Move", exact: true }).click();
   await expect(editor.getByRole("button", { name: "Move", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(p.x + 100, p.y - 60);
@@ -101,6 +106,7 @@ test("choose a preset, turn it, place it; its gates connect; turn, move and remo
   await page.waitForFunction(() => (window as unknown as W).__sctDistrict?.startsWith("0|"));
 
   // Esc cancels placing
+  await page.getByTestId("task-mode").selectOption("district");
   await page.getByRole("button", { name: "District", exact: true }).click();
   await picker.getByRole("option").first().click();
   await page.keyboard.press("Escape");
@@ -121,6 +127,7 @@ test("a real block quarter placed and connected", async ({ page }) => {
   await idle(page);
   await page.evaluate((c) => (window as unknown as W).__sctMap.jumpTo({ center: c, zoom: 14.6 }), at);
   await idle(page);
+  await page.getByTestId("task-mode").selectOption("district");
   await page.getByRole("button", { name: "District", exact: true }).click();
   await page.getByTestId("district-picker").getByRole("option").filter({ hasText: "Block quarter" }).click();
   const p = await px(page, at);

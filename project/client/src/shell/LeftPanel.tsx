@@ -3,6 +3,7 @@ import { Glyph, GlyphButton, type GlyphName } from "../style/glyphs";
 import { Rings } from "../style/Rings";
 import { DataSection } from "./DataSection";
 import { ScenarioSection } from "../scenario/ScenarioSection";
+import { tasks, useMapView, type Task } from "../map/MapViewContext";
 import type { Screen } from "./useShell";
 
 const NAV: { id: Screen; glyph: GlyphName }[] = [
@@ -18,6 +19,7 @@ export function LeftPanel({ collapsed, onToggle, screen, onNavigate }: {
   collapsed: boolean; onToggle: () => void; screen: Screen; onNavigate: (s: Screen) => void;
 }) {
   const { t } = useTranslation();
+  const { task, setTask } = useMapView();
   return (
     <aside className={collapsed ? "left left-collapsed" : "left"} data-testid="left-panel">
       <div className="brand">
@@ -43,8 +45,16 @@ export function LeftPanel({ collapsed, onToggle, screen, onNavigate }: {
           </button>
         ))}
       </nav>
-      {!collapsed && <ScenarioSection />}
-      {!collapsed && <DataSection />}
+      {!collapsed && screen === "map" && <div className="task-choice">
+        <label>{t("guide.task")}
+          <select data-testid="task-mode" value={task} onChange={e => setTask(e.target.value as Task)}>
+            {tasks.map(x => <option key={x} value={x}>{t("guide." + x)}</option>)}
+          </select>
+        </label>
+        <div data-testid="guide">{t("guide.hint_" + task)}</div>
+      </div>}
+      {!collapsed && <ScenarioSection task={screen === "map" ? task : "explore"} />}
+      {!collapsed && (task === "explore" || screen !== "map") && <DataSection />}
     </aside>
   );
 }

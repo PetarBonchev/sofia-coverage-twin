@@ -45,7 +45,7 @@ test("switching to the areas view paints every cell by its time and back", async
     return { visible: m.getLayoutProperty("areas", "visibility"), below: ids.indexOf("areas") < ids.indexOf("street-edges"),
       streets: m.getPaintProperty("streets", "line-color") };
   });
-  expect(layer).toEqual({ visible: "visible", below: true, streets: "#F6F2EA" });
+  expect(layer).toEqual({ visible: "visible", below: true, streets: "#F9FBFF" });
   await page.screenshot({ path: "../board/shots/P6-02/areas.png" });
 
   await page.getByRole("button", { name: "View: Areas" }).click();

@@ -1,3 +1,4 @@
+import { ChangeFeedback } from "../run/ChangeFeedback";
 import { Activity } from "../run/activity";
 // core/view/layout rule 7: the results panel and the full Results screen (kpis/logic).
 import { useTranslation } from "react-i18next";
@@ -128,7 +129,7 @@ export function ResultsPanel({ onExpand, onCompare }: { onExpand: () => void; on
         </span>
       </header>
       <div className="results-body">
-        <Activity />
+        <div className="feedback"><ChangeFeedback /><Activity /></div>
         {!cmp.active && !rec.result && <LiveBlock />}
         {cmp.active ? <ComparePanel onExpand={onCompare ?? onExpand} /> : rec.result ? <RecommendPanel /> : result ? (
           <div className="kpis" aria-busy={loading}>
@@ -141,6 +142,7 @@ export function ResultsPanel({ onExpand, onCompare }: { onExpand: () => void; on
         ) : (
           <div className="empty" data-testid="results-empty">
             <Rings size={64} count={4} />
+            <span className="muted">{t("guide.run")}</span>
             <button type="button" className="btn btn-primary" onClick={r.run} disabled={r.computing || loading}>
               {r.computing || loading ? t("ui.computing") : t("results.empty")}
             </button>

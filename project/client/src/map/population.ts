@@ -1,12 +1,11 @@
 // population/view: 10 bands with fixed quantile edges, in the population scale of core/view/style.
-import { mix } from "./timeScale";
+import { map } from "../style/tokens";
+import { mixStops } from "../style/color";
 
-export const POP_SCALE = ["#FBEEDD", "#F0A060", "#8A4A1C"] as const;   // cream → orange (middle) → brown
+export const POP_SCALE = map.populationStops;
 
-/** Step k (0–9) takes the mix at k/9 along cream → orange → brown (style rule 8). */
 export function bandColour(k: number): string {
-  const t = k / 9;
-  return t <= 0.5 ? mix(POP_SCALE[0], POP_SCALE[1], t / 0.5) : mix(POP_SCALE[1], POP_SCALE[2], (t - 0.5) / 0.5);
+  return mixStops([...POP_SCALE], k / 9);
 }
 
 /** The band of a value: edges are the 11 quantile edges (rule 5); below the first is band 0, above the last band 9. */

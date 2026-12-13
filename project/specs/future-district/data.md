@@ -93,11 +93,15 @@
 7. The user places a preset by location and rotation. Everything in it moves and rotates together.
 8. Real buildings and roads under a placed preset stay; the preset is added on top.
 
+The map zooms in to at least 14.5 on placement. This starting value makes roads readable while keeping a flat view. The preset stores centres, areas and levels. Draw a schematic square of equivalent area at each centre, rotated with the layout, with 3 m per level in 3D. Missing attributes fall back to 100 m² and 1.5 levels. These display defaults do not change population or routing.
+
 ### Connecting
 9. Each gate is joined to the nearest point on a road segment (real or added earlier in the scenario) within `gate_radius` (parameter, default 200 m) by a new two-way segment of type `residential`.
 10. That segment is split at that point; the new node has `node_type = intersection`. Both directions of a two-way street are split at the same point. A point within 1 m of a segment's end uses the end node instead. Works on a split street apply to all its pieces.
 11. A gate with no road within `gate_radius` stays unconnected, and the user is told (notice `gate_unconnected`, with the addition and gate number).
 12. If no gate is connected, the preset is unreachable, and the user is told (notice `addition_unreachable`).
+
+Show the count of unconnected gates out of the total for that addition. Expand for individual notices. A site with few streets can miss many gates. Keep the configured search radius and let the planner move or rotate the district.
 
 ### Single buildings and roads
 13. A single building has a location, `building_type` and a number of residents typed by the user. It is snapped to streets like any building. Its residents get `day_ratio` 1.

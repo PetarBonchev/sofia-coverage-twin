@@ -36,9 +36,9 @@ test("a coverage result colours every street by its time; switching service reco
   const colour = (id: number) => page.evaluate((i) => (window as unknown as W).__sctMap
     .getFeatureState({ source: "streets", sourceLayer: "streets", id: i })?.colour as string | undefined, id);
   const pick = (want: (t: number | null) => boolean) => ids.find((id) => want(timeOf(id)))!;
-  expect(await colour(pick((t) => t === 0))).toBe("#FCFDBF");               // step 0
-  expect(await colour(pick((t) => t === 480))).toBe("#FEA16E");             // at the 8 min limit: step 9
-  expect(await colour(pick((t) => t === 540))).toBe("#969696");             // 9 min: first grey step
+  expect(await colour(pick((t) => t === 0))).toBe("#126388");               // step 0
+  expect(await colour(pick((t) => t === 480))).toBe("#8ADAD6");             // at the 8 min limit: step 9
+  expect(await colour(pick((t) => t === 540))).toBe("#FFCA62");             // 9 min: first grey step
   expect(await colour(pick((t) => t === null))).toBe("#FFFFFF");            // unreachable: white spot
   const rendered = await page.evaluate(() => (window as unknown as W).__sctMap.queryRenderedFeatures({ layers: ["streets"] })
     .filter((f) => f.state?.colour).length);
@@ -50,7 +50,7 @@ test("a coverage result colours every street by its time; switching service reco
   await page.getByRole("listbox", { name: "Service" }).getByRole("option", { name: /Fire/ }).click();
   await page.waitForFunction(() => (window as unknown as W).__sctPainted?.includes("|fire|"));
   // fire has half the time and a 10 min limit: 20 min × 0.5 = 10 min is at the limit (step 9)
-  expect(await colour(pick((t) => t === 1200))).toBe("#FEA16E");
+  expect(await colour(pick((t) => t === 1200))).toBe("#8ADAD6");
   expect(await colour(pick((t) => t === 540))).toBe(colourFor(270, 600, 2400));   // 4.5 min of 10: step 4
 });
 

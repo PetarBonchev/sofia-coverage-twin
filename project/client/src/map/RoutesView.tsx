@@ -35,7 +35,7 @@ export function DispatchProvider({ children, api = runsApi, pollMs = 400 }: { ch
   const key = JSON.stringify(scenario);
   useEffect(() => {
     if (view !== "routes") return;
-    if (!scenario.incidents.length) { setResult(null); asked.current = ""; return; }
+    if (!scenario.incidents.length) { ++seq.current; setLoading(false); setResult(null); asked.current = ""; return; }
     if (asked.current === key) return;
     asked.current = key;
     const mine = ++seq.current;
@@ -72,7 +72,7 @@ export function IncidentLayer() {
         const el = markers.get(String(i))?.el;
         if (!el) return null;
         return createPortal(
-          <button type="button" className={inc.selected === i ? "incident-marker selected" : "incident-marker"} data-incident={i}
+          <button type="button" className={inc.selected === i ? "incident-marker selected" : "incident-marker"} data-incident={i} title={t("incidents.marker", { n: i + 1, ambulance: x.ambulance, fire: x.fire })}
             aria-label={t("incidents.marker", { n: i + 1, ambulance: x.ambulance, fire: x.fire })} aria-pressed={inc.selected === i}
             onClick={(e) => { e.stopPropagation(); if (inc.mode) return; inc.select(inc.selected === i ? null : i); }}>
             <Rings size={30} count={3} />

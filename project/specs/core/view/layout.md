@@ -14,23 +14,21 @@
    - Desktop browser is the target, from 1366×768 up to 4K.
    - Tablet: view only (map and results), no editing.
    - Phone: a notice asks for a larger screen.
-2. **Left panel**, top to bottom:
-   - App name with the ring motif.
-   - Navigation: Map, Results, Scenarios, Compare, Data sources, Settings. The language switch is in Settings.
-   - **This scenario**: the scenario name, the number of changes, and one list with a row per part of the scenario: time, weather, then every change (station, crews, works, district, incident) with a short detail line. Clicking the time or weather row opens its editor; clicking a change shows it on the map. Under the list: undo, redo, save.
-   - **Data**: one row per data group with its age (e.g. "Roads 9 days old"). The age is in the warning colour when it is past the source's sync interval.
-   - The panel collapses to an icon strip.
-3. **Centre: map**. The map is the main view and takes all space the panels leave.
-4. **Top strip on the map**
-   - Left: a **View** dropdown and a **Service** dropdown. Each shows its label and the current value with a ▾. The open list has a glyph and name per item and marks the selected one; the list can grow.
-   - Right: the limit and the time scale (core/view/time-scale) in one box.
-   - Each item is its own box, with a gap between them.
-   - Time and weather are not repeated here (they are in the left panel).
-   Readings (P5-05): the views are Streets, Areas and Population; routes can join later. Clicking the limit opens a minutes field, and a new limit is stored as the scenario's `limit_s` for the selected service, so it is an undoable change. The scale shows the 20 time-scale steps with a line at the limit and max at its end; each step's tooltip gives the minutes it reaches.
-5. **Map controls**: one box split by thin lines, at the right under the top strip: zoom in, zoom out, north, locate, full screen.
-6. **Bottom action bar on the map**
-   - Separate buttons with a gap between them: station, crews, works, district, incident; then recommend (primary); then the scenario picker; then the button that hides the bar.
-   - The scale bar sits at the bottom right, above the action bar.
+2. **Left panel**. Keep the brand and navigation to Map, Results, Scenarios, Compare, Data sources and Settings. On Map, show a task selector and a one-line instruction. Start in Explore. The scenario name, change count, undo, redo and save apply to the whole scenario. The panel collapses to an icon strip.
+3. **Map**. Fill the space between the panels. Keep placed features visible across tasks. Switching tasks cancels unfinished placement and clears the active editor while retaining completed changes.
+4. **Task controls**. Show only the relevant tools in the map action bar. Hide unrelated change rows. Show data ages in Explore, warning when a source is past its sync interval.
+
+   | Task | Left panel | Map tools |
+   |---|---|---|
+   | Explore | Time, weather and all changes | View, service, limit, legend and scenario picker |
+   | Stations | Station changes | Add a station or select crews to edit |
+   | Works | Road changes | Pick a street and edit closure and direction |
+   | District | Future districts | Choose, turn and place a layout |
+   | Incident | Incidents | Set crew needs, place an incident and switch between Streets and Routes |
+   | Recommend | Scenario summary | Choose a service and constraints, then run the search |
+
+5. **View controls**. Show the top strip in Explore and Incident. Explore offers Streets, Areas, Population and Routes. Mark the current view and service in their lists. On coverage maps edit the service limit in minutes and store the change in `limit_s`. Population and Routes have their own legend controls. Works and Recommend open on Streets.
+6. **Map controls**. Keep zoom, north, locate, full screen and scale available. Allow the task bar to collapse and reopen. Remember street outlines per view (core/view/map).
 7. **Right: results panel**
    - Header: "Results", an export icon and an expand icon. Export appears only there.
    - The headline KPI, the other KPIs, and the lowest districts.
@@ -42,7 +40,7 @@
    - Only the map and its controls stay, plus one button that brings everything back.
 
 ## Examples
-- Reference picture: `design/mockup-map.png` (the view list is shown open).
+- A planner chooses District, selects a preset and clicks the placement point. Switching to Works leaves the district on the map.
 - A presenter hides everything: only the map, the map controls and the restore button are visible.
 - A planner clicks "Works · Tsarigradsko shose" in the left panel: the map moves to the works.
 - Roads synced weekly, last sync 9 days ago: "Roads 9 days old" in the warning colour.

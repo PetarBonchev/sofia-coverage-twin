@@ -38,9 +38,9 @@ test("the flat map shows streets, buildings and parks in the spec's colours", as
   await idle(page);
   let p = await probe(page);
   const paint = (id: string) => p.style.layers.find((l) => l.id === id)!.paint!;
-  expect(paint("background")["background-color"]).toBe("#E3E0D9");
-  expect(paint("parks")["fill-color"]).toBe("#D6DCC8");
-  expect(paint("street-edges")["line-color"]).toBe("#24211D");
+  expect(paint("background")["background-color"]).toBe("#E9EFF3");
+  expect(paint("parks")["fill-color"]).toContain("#B9DDCB");
+  expect(paint("street-edges")["line-color"]).toBe("#172B42");
   expect(paint("street-edges")["line-opacity"]).toBe(0.38);
   expect(p.style.layers.map((l) => l.id).slice(0, 5)).toEqual(["background", "parks", "buildings", "street-edges", "streets"]);
   expect(p.streets).toBeGreaterThan(0);
@@ -80,7 +80,7 @@ test("zooming past the 3D level tilts the map and raises buildings and trees; zo
   await page.waitForFunction(() => (window as unknown as { __sctMap: import("maplibre-gl").Map }).__sctMap.getPitch() > 49);
   await idle(page);
   const v = await view();
-  expect(v.pitch).toBeCloseTo(50, 0);
+  expect(v.pitch).toBeCloseTo(56, 0);
   expect(v.blocks).toBeGreaterThan(0);
   expect(v.trees).toBeGreaterThan(0);
   await page.screenshot({ path: "../board/shots/P5-04/3d.png" });

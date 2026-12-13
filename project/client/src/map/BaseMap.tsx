@@ -18,7 +18,7 @@ export function BaseMap({ dataVersion }: { dataVersion?: string | null }) {
       if (gone || !ref.current) return;
       try {
         map = new Map({
-          container: ref.current, style: baseStyle(tilesBase(), dataVersion), center: SOFIA.center, zoom: SOFIA.zoom,
+          maxPitch: 60, container: ref.current, style: baseStyle(tilesBase(), dataVersion), center: SOFIA.center, zoom: SOFIA.zoom,
           attributionControl: { compact: true, customAttribution: "© OpenStreetMap contributors" },
         });
       } catch {
@@ -26,10 +26,12 @@ export function BaseMap({ dataVersion }: { dataVersion?: string | null }) {
       }
       // rule 2: past the 3D zoom the map tilts; back below it, it lies flat again
       const m = map;
-      m.on("zoomend", () => {
+      const tilt = () => {
         const want = pitchFor(m.getZoom());
-        if ((want === 0) !== (m.getPitch() === 0)) m.easeTo({ pitch: want, duration: 600 });
-      });
+        if (Math.abs(want - m.getPitch()) > 0.1) m.easeTo({ pitch: want, duration: 600 });
+      };
+      m.on("zoomend", tilt);
+      m.on("pitchend", tilt);
       // the attribution starts closed as its (i), so it never covers the action bar
       m.once("load", () => m.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
       (window as unknown as { __sctMap?: unknown }).__sctMap = map;
@@ -39,6 +41,7 @@ export function BaseMap({ dataVersion }: { dataVersion?: string | null }) {
       gone = true;
       setMap(null);
       map?.remove();
+      delete (window as unknown as { __sctMap?: unknown }).__sctMap;
     };
   }, [dataVersion, setMap]);
   return <div ref={ref} className="map-canvas" data-testid="map-canvas" />;

@@ -1,16 +1,21 @@
 // Future districts on the map: the square following the pointer while placing, the placed presets
 // with their roads, access roads and gates, the picker and the editor (future-district/data).
-import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { useMapView } from "./MapViewContext";
+import { useMarkers } from "./markers";
+import { useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "../style/glyphs";
 import { useScenario } from "../scenario/ScenarioContext";
 import { useDistrict } from "../scenario/DistrictContext";
-import { PRESET_SIZE_M, presetSquare, type PresetAddition, type PresetType } from "../scenario/additions";
+import { PRESET_SIZE_M, presetSquare, square, type PresetAddition, type PresetType } from "../scenario/additions";
 import { largeNumber } from "../ui/format";
 import { useMap, whenReady } from "./MapContext";
 
-export const DISTRICT_COLOURS = { road: "#3B3833", link: "#4A55A2", gateOk: "#2E7D4F", gateOff: "#B3261E", outline: "#4A55A2" };
+import { map as palette } from "../style/tokens";
+
+export const DISTRICT_COLOURS = palette.district;
 const STEP_DEG = 15;
 type Feature = { type: "Feature"; properties: Record<string, unknown>; geometry: { type: string; coordinates: unknown } };
 type FC = { type: "FeatureCollection"; features: Feature[] };
@@ -22,8 +27,14 @@ function setData(map: MapLibreMap, id: string, data: FC) {
 
 export function DistrictLayer() {
   const map = useMap();
+  const { task } = useMapView();
   const { scenario } = useScenario();
   const d = useDistrict();
+  const { t } = useTranslation();
+  const [drawn, setDrawn] = useState(d.added);
+  const pending = scenario.additions.flatMap((a, i) =>
+    a.kind === "preset" && (!d.added || drawn !== d.added) ? [{ key: String(i), at: a.location }] : []);
+  const markers = useMarkers(map, pending, "district-loading");
   const ghostAt = useRef<[number, number] | null>(null);
 
   // layers once
@@ -37,12 +48,19 @@ export function DistrictLayer() {
         paint: { "fill-color": DISTRICT_COLOURS.outline, "fill-opacity": ["case", ["get", "selected"], 0.14, 0.07] as never } });
       map.addLayer({ id: "district-squares-line", type: "line", source: "district-squares",
         paint: { "line-color": DISTRICT_COLOURS.outline, "line-width": 1.5, "line-dasharray": [2, 1.5] } });
-      map.addLayer({ id: "district-roads", type: "line", source: "district-roads", layout: { "line-cap": "round" },
-        paint: { "line-color": ["case", ["get", "link"], DISTRICT_COLOURS.link, DISTRICT_COLOURS.road] as never,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1.5, 16, 4] as never,
-          "line-dasharray": ["case", ["get", "link"], ["literal", [1.5, 1]], ["literal", [1, 0]]] as never } });
-      map.addLayer({ id: "district-buildings", type: "circle", source: "district-buildings",
-        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 1.5, 16, 4] as never, "circle-color": DISTRICT_COLOURS.road } });
+      for (const link of [false, true]) {
+        map.addLayer({ id: link ? "district-links" : "district-roads", type: "line", source: "district-roads",
+          filter: ["==", ["get", "link"], link], layout: { "line-cap": "round" },
+          paint: { "line-color": link ? DISTRICT_COLOURS.link : DISTRICT_COLOURS.road,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1.5, 16, 4],
+            ...(link ? { "line-dasharray": [1.5, 1] } : {}) } });
+      }
+      map.addLayer({ id: "district-buildings", type: "fill", source: "district-buildings", maxzoom: 15,
+        paint: { "fill-color": DISTRICT_COLOURS.block, "fill-outline-color": DISTRICT_COLOURS.edge } });
+      map.addLayer({ id: "district-blocks", type: "fill-extrusion", source: "district-buildings", minzoom: 15,
+        paint: { "fill-extrusion-height": ["get", "height"], "fill-extrusion-color": DISTRICT_COLOURS.block } });
+      map.addLayer({ id: "district-edges", type: "line", source: "district-buildings",
+        paint: { "line-color": DISTRICT_COLOURS.edge, "line-width": 1.5 } });
       map.addLayer({ id: "district-gates", type: "circle", source: "district-gates",
         paint: { "circle-radius": 5, "circle-color": "#FFFFFF", "circle-stroke-width": 2.5,
           "circle-stroke-color": ["case", ["get", "connected"], DISTRICT_COLOURS.gateOk, DISTRICT_COLOURS.gateOff] as never } });
@@ -54,7 +72,10 @@ export function DistrictLayer() {
   // the placed presets' squares, and what the server made of them
   useEffect(() => {
     if (!map) return;
+    let stale = false;
+    const finish = () => { if (!stale) setDrawn(d.added); };
     whenReady(map, () => {
+      if (stale) return;
       const squares = scenario.additions.map((a, i) => a.kind === "preset" ? {
         type: "Feature" as const, properties: { index: i, selected: d.selected === i },
         geometry: { type: "Polygon" as const, coordinates: [presetSquare(a.type, a.location, a.rotation)] } } : null)
@@ -63,13 +84,20 @@ export function DistrictLayer() {
       const ad = d.added;
       setData(map, "district-roads", fc((ad?.roads ?? []).map((r) => ({ type: "Feature", properties: { link: r.link, addition: r.addition },
         geometry: { type: "LineString", coordinates: r.line } }))));
-      setData(map, "district-buildings", fc((ad?.buildings ?? []).map((b) => ({ type: "Feature", properties: {},
-        geometry: { type: "Point", coordinates: b.location } }))));
+      // Presets store centres and areas. Rotate equivalent-area squares with the layout.
+      setData(map, "district-buildings", fc((ad?.buildings ?? []).map(b => {
+        const a = scenario.additions[b.addition];
+        const ring = square(b.location, Math.sqrt(b.footprint_m2 || 100), a?.kind === "preset" ? a.rotation : 0);
+        return { type: "Feature", properties: { height: (b.levels || 1.5) * 3 },
+          geometry: { type: "Polygon", coordinates: [ring] } };
+      })));
+      if (ad) map.once("idle", finish);
       setData(map, "district-gates", fc((ad?.gates ?? []).map((g) => ({ type: "Feature", properties: { connected: g.connected },
         geometry: { type: "Point", coordinates: [g.lon, g.lat] } }))));
       (window as unknown as { __sctDistrict?: string }).__sctDistrict =
         `${squares.length}|${ad?.roads.filter((r) => r.link).length ?? "-"}|${ad?.gates.filter((g) => !g.connected).length ?? "-"}`;
     });
+    return () => { stale = true; map.off("idle", finish); };
   }, [map, scenario.additions, d.added, d.selected]);
 
   // placing or moving: the square follows the pointer; a click puts it there
@@ -92,7 +120,11 @@ export function DistrictLayer() {
     map.getCanvas().style.cursor = "crosshair";
     ghost(ghostAt.current ?? [map.getCenter().lng, map.getCenter().lat]);
     const moveH = (e: MapMouseEvent) => { ghostAt.current = [e.lngLat.lng, e.lngLat.lat]; ghost(ghostAt.current); };
-    const click = (e: MapMouseEvent) => d.place([e.lngLat.lng, e.lngLat.lat]);
+    const click = (e: MapMouseEvent) => {
+      const centre: [number, number] = [e.lngLat.lng, e.lngLat.lat];
+      d.place(centre);
+      if (map.getZoom() < 14.5) map.easeTo({ center: centre, zoom: 14.5, duration: 450 });
+    };
     map.on("mousemove", moveH);
     map.on("click", click);
     return () => { map.off("mousemove", moveH); map.off("click", click); map.getCanvas().style.cursor = ""; ghost(null); };
@@ -102,14 +134,17 @@ export function DistrictLayer() {
   useEffect(() => {
     if (!map) return;
     const click = (e: MapMouseEvent) => {
-      if (d.mode) return;
+      if (d.mode || task !== "district") return;
       const f = map.queryRenderedFeatures(e.point, { layers: ["district-squares"] })[0];
       if (f) d.select(Number(f.properties.index));
     };
     map.on("click", click);
     return () => { map.off("click", click); };
-  }, [map, d]);
-  return null;
+  }, [map, d, task]);
+  return <>{pending.map(({key}) => {
+    const el = markers.get(key)?.el;
+    return el ? createPortal(<span role="status">{t(d.failed ? "error.server" : "guide.drawing")}</span>, el, key) : null;
+  })}</>;
 }
 
 function Figures({ type }: { type: PresetType }) {
@@ -188,9 +223,12 @@ export function DistrictEditor() {
         onClick={() => d.setMode(moving ? null : { kind: "move", index: i })}>{t("stations.move")}</button>
       <button type="button" className="btn" onClick={() => d.remove(i)}>{t("stations.remove")}</button>
       {notices.length > 0 && (
-        <p className="error-line district-notices" data-testid="district-notices">
-          {notices.map((n) => t(`district.${n.code}`, { gate: (n.params.gate ?? 0) + 1 })).join(" ")}
-        </p>
+        <details className="district-notices" data-testid="district-notices">
+          <summary>{t("guide.gates", { n: notices.filter(n => n.code === "gate_unconnected").length,
+            total: d.added?.gates.filter(g => g.addition === i).length })}</summary>
+          {t("guide.radius", { radius: scenario.parameters.gate_radius ?? 200 })}
+          <ul>{notices.map((n, k) => <li key={k}>{t(`district.${n.code}`, { gate: (n.params.gate ?? 0) + 1 })}</li>)}</ul>
+        </details>
       )}
     </div>
   );

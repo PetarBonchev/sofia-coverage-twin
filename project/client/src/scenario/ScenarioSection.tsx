@@ -44,7 +44,7 @@ function rowText(r: Row, s: ScenarioBody, t: TFunction, lang: Lang, nameOf: (id:
       const a = s.additions[r.index];
       return [t("scenario.row.addition"), a.kind === "preset" ? t(`district.types.${a.type}`) : undefined];
     }
-    case "parameter": return [t("scenario.row.parameter"), r.name];
+    case "parameter": return [t("scenario.row.parameter"), r.name === "limit_s" ? t("map.limit") : r.name];
   }
 }
 
@@ -89,7 +89,7 @@ function WeatherEditor() {
   );
 }
 
-export function ScenarioSection() {
+export function ScenarioSection({ task = "explore" }: { task?: string }) {
   const { t, i18n } = useTranslation();
   const lang: Lang = i18n.language === "bg" ? "bg" : "en";
   const s = useScenario();
@@ -139,7 +139,8 @@ export function ScenarioSection() {
       <input className="scenario-name" aria-label={t("scenario.name")} placeholder={t("scenario.unnamed")}
         value={s.name} onChange={(e) => s.setName(e.target.value)} />
       <ul className="list scenario-rows" data-testid="scenario-list">
-        {rows(s.scenario).map((r, i) => {
+        {rows(s.scenario).filter(r => task === "explore" ||
+          r.kind === (task === "stations" ? "station" : task === "district" ? "addition" : task)).map((r, i) => {
           const [title, detail] = rowText(r, s.scenario, t, lang, st.nameOf);
           const editable = r.kind === "time" || r.kind === "weather";
           return (

@@ -81,12 +81,13 @@ export function LimitBox() {
         onClick={() => { setDraft(String(minutes(limit))); setEditing(!editing); }}>
         <span className="muted">{t("map.limit")}</span> <strong>{t("map.minutes", { n: minutes(limit) })}</strong>
       </button>
-      <div className="scale" role="img" aria-label={t("map.scale", { limit: minutes(limit), max: maxMin })}>
+      <div className="scale-key"><div className="scale" role="img" aria-label={t("map.scale", { limit: minutes(limit), max: maxMin })}>
         {steps.map((s, i) => (
           <span key={i} className={`scale-step${i === 9 ? " at-limit" : ""}`} style={{ background: s.colour }}
             title={t("map.up_to", { n: minutes(s.upTo) })} data-testid="scale-step" />
         ))}
       </div>
+      <div className="scale-labels"><span>{t("guide.within")}</span><span>{t("guide.near")}</span><span>{t("guide.beyond")}</span></div></div>
       <span className="scale-max mono">{maxMin}</span>
       {editing && (
         <form className="limit-editor box" onSubmit={(e) => { e.preventDefault(); apply(); }}>
@@ -119,7 +120,7 @@ export function TopStrip() {
   return (
     <div className="top-strip" data-testid="top-strip">
       <div className="top-left" data-testid="top-strip-left">
-        <Dropdown testId="view-dropdown" label={t("map.view")} value={v.view} items={VIEWS} glyph={(x) => VIEW_GLYPH[x]}
+        <Dropdown testId="view-dropdown" label={t("map.view")} value={v.view} items={v.task === "incident" ? ["streets", "routes"] : VIEWS} glyph={(x) => VIEW_GLYPH[x]}
           name={(x) => t(`map.views.${x}`)} onChange={v.setView} />
         {v.view === "routes" ? null : v.view === "population" ? <ShowDropdown /> : (
           <Dropdown testId="service-dropdown" label={t("map.service")} value={v.service} items={SERVICES}

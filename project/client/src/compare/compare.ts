@@ -38,7 +38,8 @@ export function savedOrder(list: SavedScenario[]): SavedScenario[] {
 }
 
 // core/view/style rule 8: a diverging scale from #5E3C99 (faster) through #F2F2F2 (no change) to #E66101 (slower)
-export const FASTER = "#5E3C99", SAME = "#F2F2F2", SLOWER = "#E66101";
+import { map as palette } from "../style/tokens";
+export const [FASTER, SAME, SLOWER] = palette.compareStops;
 /** Starting values: differences within ±SAME_S count as no change; the scale is full at ±FULL_S. */
 export const SAME_S = 10;
 export const FULL_S = 300;

@@ -2,17 +2,17 @@
 import { steps } from "./color";
 
 export const colors = {
-  background: "#FAF9F7",
+  background: "#F5F8FB",
   surface: "#FFFFFF",
-  border: "#E6E2DC",
-  muted: "#6B655C",
-  text: "#24211D",
-  accent: "#4A55A2",
-  accentLight: "#E3E5F4",
-  ok: "#2F7A4F",
-  warning: "#A86B0C",
-  error: "#A8322D",
-  mapBoxBorder: "#CFCAC1",
+  border: "#D8E1EA",
+  muted: "#506176",
+  text: "#172B42",
+  accent: "#234EA0",
+  accentLight: "#DFEBFF",
+  ok: "#176344",
+  warning: "#875400",
+  error: "#A42034",
+  mapBoxBorder: "#B7C7D7",
 } as const;
 
 export const fonts = {
@@ -24,12 +24,15 @@ export const radius = "4px";
 
 /** Map colours (rule 8). The time scale is core/view/time-scale (P5-05). */
 export const map = {
-  populationStops: ["#FBEEDD", "#F0A060", "#8A4A1C"],
-  routes: { ambulance: "#4A55A2", fire: "#C4502A" },
+  station: { ambulance: "#103A80", fire: "#AE350A", added: "#6B28A2" },
+  district: { road: colors.text, link: colors.accent, gateOk: colors.ok, gateOff: colors.error,
+    outline: colors.accent, block: "#BFA0DE", edge: "#562283" },
+  populationStops: ["#E9F5FB", "#7599DA", "#482779"],
+  routes: { ambulance: "#234EA0", fire: "#AE350A" },
   compareStops: ["#5E3C99", "#F2F2F2", "#E66101"], // faster → no change → slower
   timeScale: {
-    under: ["#FCFDBF", "#FEA16E"],
-    over: ["#969696", "#F2F2F2"],
+    under: ["#126388", "#8ADAD6"],
+    over: ["#FFCA62", "#933B23"],
     white: "#FFFFFF",
   },
 } as const;
@@ -48,6 +51,9 @@ const cssVars: Record<string, string> = {
   "--color-warning": colors.warning,
   "--color-error": colors.error,
   "--color-map-box-border": colors.mapBoxBorder,
+  "--station-ambulance": map.station.ambulance,
+  "--station-fire": map.station.fire,
+  "--station-added": map.station.added,
   "--font-sans": fonts.sans,
   "--font-mono": fonts.mono,
   "--radius": radius,

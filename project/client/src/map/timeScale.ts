@@ -1,20 +1,14 @@
 // core/view/time-scale: a colour is a share of the limit, never fixed minutes.
 
-export const UNDER = ["#FCFDBF", "#FEA16E"] as const;   // rule 2: step 0 → 9
-export const OVER = ["#969696", "#F2F2F2"] as const;    // rule 3: step 0 → 9, slower is lighter
-export const WHITE = "#FFFFFF";                         // rule 4: white spot
+import { map } from "../style/tokens";
+export const { under: UNDER, over: OVER, white: WHITE } = map.timeScale;
 
 // Defaults of the server parameters (sct/parameters.py): limit_s and cutoff.
 export const DEFAULT_LIMIT_S = { ambulance: 480, fire: 600 } as const;
 export const DEFAULT_CUTOFF_S = 2400;
 
-const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-
-/** Linear sRGB mix of two #RRGGBB colours at t in [0, 1]. */
-export function mix(a: string, b: string, t: number): string {
-  const [x, y] = [hex(a), hex(b)];
-  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("").toUpperCase();
-}
+import { mix } from "../style/color";
+export { mix };
 
 /** Which part and step a time falls in; null time = over the cutoff or unreachable. */
 export function stepOf(time: number | null | undefined, limit: number, max: number):

@@ -1,3 +1,6 @@
+import { MapDetails, Outlines, DistrictLabels } from "../map/MapDetails";
+import { useMapView } from "../map/MapViewContext";
+import { ChangeFeedback } from "../run/ChangeFeedback";
 import { Activity } from "../run/activity";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
@@ -41,6 +44,12 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
   useEffect(() => { if (wk.selected !== null) { st.select(null); inc.select(null); dis.select(null); } }, [wk.selected]);    // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (dis.selected !== null) { st.select(null); inc.select(null); wk.select(null); } }, [dis.selected]);   // eslint-disable-line react-hooks/exhaustive-deps
   const stopAll = () => { st.setMode(null); wk.setPicking(false); inc.setMode(null); dis.setMode(null); rec.closeForm(); };
+  const { task, setView, view } = useMapView();
+  useEffect(() => {
+    stopAll();
+    st.select(null); inc.select(null); wk.select(null); dis.select(null);
+    if (task === "works" || task === "incident" || task === "recommend" || (task !== "explore" && view === "routes")) setView("streets");
+  }, [task]);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   // Tiles always name their data version, so a cached tile of an older version is never shown.
   // A pinned version (an opened link) is used when it is still here; otherwise the newest.
@@ -77,16 +86,22 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
     <IncidentLayer />
     <StationLayer />
     <MapFocus />
+    <DistrictLabels version={version} />
+    {!fullScreen && <MapDetails />}
     <main className="map-area" aria-label={t("map.label")}>
       {version !== undefined ? <BaseMap dataVersion={version} /> : <div className="map-canvas" data-testid="map-canvas" />}
-      {!fullScreen && <><TopStrip /><Activity /></>}
+      {!fullScreen && (task === "explore" || task === "incident") && <TopStrip />}
       {!fullScreen && <StationEditor />}
       {!fullScreen && <RecommendForm />}
       {!fullScreen && !rec.formOpen && !st.selected && st.mode === null && <IncidentEditor />}
       {!fullScreen && !st.selected && st.mode === null && inc.selected === null && inc.mode === null && <DistrictEditor />}
       {!fullScreen && !st.selected && st.mode === null && inc.selected === null && inc.mode === null
         && dis.selected === null && dis.mode === null && <WorksEditor />}
-      {!fullScreen && <div className="map-legends"><CompareLegend /><WorksLegend /><DistrictLegend /></div>}
+      {!fullScreen && <div className="map-legends">
+        <CompareLegend /><WorksLegend /><DistrictLegend />
+        <div className="feedback"><ChangeFeedback /><Activity /></div>
+      </div>}
+      {!fullScreen && <Outlines />}
       <div className="map-controls box" role="group" aria-label={t("map.label")} data-testid="map-controls">
         <GlyphButton name="plus" label={t("map.zoom_in")} onClick={() => map?.zoomIn()} />
         <GlyphButton name="minus" label={t("map.zoom_out")} onClick={() => map?.zoomOut()} />
@@ -103,32 +118,32 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
       )}
       {!fullScreen && !actionBarHidden && (
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">
-          <button type="button" className={st.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.station")}
+          {task === "stations" && <button type="button" className={st.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.station")}
             title={t("actions.station")} aria-pressed={st.mode?.kind === "add"} disabled={!st.base}
             onClick={() => { const was = st.mode?.kind === "add"; stopAll(); st.select(null); wk.select(null); inc.select(null);
               st.setMode(was ? null : { kind: "add", service: "ambulance", crews: 1 }); }}>
-            <Glyph name="station" /> <span className="btn-label">{t("actions.station")}</span></button>
-          <button type="button" className={st.mode?.kind === "pick" ? "btn on" : "btn"} aria-label={t("actions.crews")}
+            <Glyph name="station" /> <span className="btn-label">{t("actions.station")}</span></button>}
+          {task === "stations" && <button type="button" className={st.mode?.kind === "pick" ? "btn on" : "btn"} aria-label={t("actions.crews")}
             title={t("actions.crews")} aria-pressed={st.mode?.kind === "pick"} disabled={!st.base}
             onClick={() => { const was = st.mode?.kind === "pick"; stopAll(); wk.select(null); inc.select(null); st.setMode(was ? null : { kind: "pick" }); }}>
-            <Glyph name="station" /> <span className="btn-label">{t("actions.crews")}</span></button>
-          <button type="button" className={wk.picking ? "btn on" : "btn"} aria-label={t("actions.works")} title={t("actions.works")}
+            <Glyph name="station" /> <span className="btn-label">{t("actions.crews")}</span></button>}
+          {task === "works" && <button type="button" className={wk.picking ? "btn on" : "btn"} aria-label={t("actions.works")} title={t("actions.works")}
             aria-pressed={wk.picking} onClick={() => { const was = wk.picking; stopAll(); st.select(null); inc.select(null); wk.setPicking(!was); }}>
-            <Glyph name="works" /> <span className="btn-label">{t("actions.works")}</span></button>
-          <button type="button" className={dis.mode ? "btn on" : "btn"} aria-label={t("actions.district")} title={t("actions.district")}
+            <Glyph name="works" /> <span className="btn-label">{t("actions.works")}</span></button>}
+          {task === "district" && <button type="button" className={dis.mode ? "btn on" : "btn"} aria-label={t("actions.district")} title={t("actions.district")}
             aria-pressed={dis.mode !== null} disabled={!dis.presets?.length}
             onClick={() => { const was = dis.mode !== null; stopAll(); st.select(null); wk.select(null); inc.select(null); dis.select(null);
               dis.setMode(was ? null : { kind: "choose" }); }}>
-            <Glyph name="district" /> <span className="btn-label">{t("actions.district")}</span></button>
-          <button type="button" className={inc.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.incident")}
+            <Glyph name="district" /> <span className="btn-label">{t("actions.district")}</span></button>}
+          {task === "incident" && <button type="button" className={inc.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.incident")}
             title={t("actions.incident")} aria-pressed={inc.mode?.kind === "add"}
             onClick={() => { const was = inc.mode?.kind === "add"; stopAll(); st.select(null); wk.select(null); inc.select(null);
               inc.setMode(was ? null : { kind: "add", ambulance: 1, fire: 0 }); }}>
-            <Glyph name="incident" /> <span className="btn-label">{t("actions.incident")}</span></button>
-          <button type="button" className={rec.formOpen ? "btn btn-primary on" : "btn btn-primary"} aria-pressed={rec.formOpen}
+            <Glyph name="incident" /> <span className="btn-label">{t("actions.incident")}</span></button>}
+          {task === "recommend" && <button type="button" className={rec.formOpen ? "btn btn-primary on" : "btn btn-primary"} aria-pressed={rec.formOpen}
             onClick={() => { if (rec.formOpen) { rec.closeForm(); return; } stopAll(); st.select(null); wk.select(null); inc.select(null); dis.select(null); rec.openForm(); }}>
-            {t("actions.recommend")}</button>
-          <ScenarioPicker />
+            {t("actions.recommend")}</button>}
+          {task === "explore" && <ScenarioPicker />}
           <GlyphButton name="chevronDown" label={t("actions.hide_bar")} onClick={onToggleActionBar} />
         </div>
       )}

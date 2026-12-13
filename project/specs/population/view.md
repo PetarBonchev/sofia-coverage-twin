@@ -21,6 +21,8 @@
 7. The legend lists each band with its range in people per 100 m point.
    Readings (P6-02/P6-03): the points are summed on the 100 m map grid of coverage/view (`area_cell_m`) and smoothed with a Gaussian of `population_smooth_cells` (starting value 1 cell: enough to join the 100 m points into a surface without blurring districts together). A cell under `population_min` people (starting value 0.5: less than one person is "no people") is not coloured. "All hours of the year" weighs each hour the same: weekdays follow `hour_curve`, weekends are night all day. In this view a Show dropdown (people present, residents) takes the Service dropdown's place in the top strip, and the legend is one row of 10 swatches with their 11 edges.
 
+8. Keep street outlines off by default and remember the choice independently of Areas. A place popup shows the underlying night and day totals in a 100 m square centred on the click. The heat map uses smoothed values, so the band can differ from these totals.
+
 ## Out of scope
 - The colour values (core/view/style).
 

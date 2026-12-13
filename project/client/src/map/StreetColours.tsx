@@ -1,6 +1,6 @@
 // coverage/view rule 1: every street coloured by its time (core/view/time-scale),
 // set as feature state on the street tiles, keyed by street id (core/stack rule 5).
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useRun } from "../run/RunContext";
 import type { StreetTimes } from "../run/runs";
@@ -15,7 +15,11 @@ import { diffColours } from "../compare/compare";
 export const COMPUTING_OPACITY = 0.35;
 
 export function streetColours(times: StreetTimes, limit: number, max: number): [number, string][] {
-  return Object.entries(times).map(([id, t]) => [Number(id), colourFor(t, limit, max)]);
+  const byTime = new Map<number | null, string>();
+  return Object.entries(times).map(([id, t]) => {
+    if (!byTime.has(t)) byTime.set(t, colourFor(t, limit, max));
+    return [Number(id), byTime.get(t)!];
+  });
 }
 
 export function paintStreets(map: MapLibreMap, colours: [number, string][]) {
@@ -27,42 +31,34 @@ export function paintStreets(map: MapLibreMap, colours: [number, string][]) {
 export function StreetColours() {
   const map = useMap();
   const { result, computing } = useRun();
-  const { service } = useMapView();
+  const { service, view } = useMapView();
   const { scenario } = useScenario();
   const { limit, max } = limitsOf(scenario.parameters, service);
-  const painted = useRef<string>("");
   const cmp = useCompare();
   const diff = cmp.active && cmp.result ? cmp.result.street_diff_s[service] : null;
 
-  // compare/logic: while compare is on, every street shows A − B on the difference scale (core/view/style rule 8)
+  // Idle callbacks can fire out of order on slow tiles. Only the current scenario may paint.
   useEffect(() => {
-    if (!map || !diff) return;
-    const key = `compare|${cmp.result?.data_version_b}|${service}|${Object.keys(diff).length}`;
+    if (!map || (!diff && !result)) return;
+    let stale = false;
     whenReady(map, () => {
-      if (!map.getSource("streets")) return;
-      paintStreets(map, diffColours(diff));
-      painted.current = key;
+      if (stale || !map.getSource("streets")) return;
+      const colours = diff ? diffColours(diff) : streetColours(result!.street_time_s[service], limit, max);
+      paintStreets(map, colours);
+      const key = diff ? `compare|${cmp.result?.data_version_b}|${service}|${colours.length}`
+        : `${result!.data_version}|${service}|${limit}|${max}|${colours.length}`;
       (window as unknown as { __sctPainted?: string }).__sctPainted = key;
     });
-  }, [map, diff, service, cmp.result]);
-
-  useEffect(() => {
-    if (!map || !result || diff) return;
-    const key = `${result.data_version}|${service}|${limit}|${max}|${Object.keys(result.street_time_s[service]).length}`;
-    const apply = () => {
-      if (!map.getSource("streets")) return;
-      paintStreets(map, streetColours(result.street_time_s[service], limit, max));
-      painted.current = key;
-      (window as unknown as { __sctPainted?: string }).__sctPainted = key;
-    };
-    whenReady(map, apply);
-  }, [map, result, service, limit, max, diff]);
+    return () => { stale = true; };
+  }, [map, result, service, limit, max, diff, cmp.result]);
 
   useEffect(() => {
     if (!map) return;
-    const set = () => map.getLayer("streets") && map.setPaintProperty("streets", "line-opacity", computing && result ? COMPUTING_OPACITY : 1);
+    let stale = false;
+    const set = () => !stale && map.getLayer("streets") && map.setPaintProperty("streets", "line-opacity", view === "areas" || view === "population" ? 0.24 : computing && result ? COMPUTING_OPACITY : 1);
     whenReady(map, set);
-  }, [map, computing, result]);
+    return () => { stale = true; };
+  }, [map, computing, result, view]);
 
   return null;
 }

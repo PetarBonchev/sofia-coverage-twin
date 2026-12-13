@@ -65,6 +65,7 @@ test("mark works on a street: closed in both directions, then partly closed in o
   await page.getByRole("button", { name: "Run a scenario" }).click();
   await expect.poll(() => asked.length).toBe(1);
 
+  await page.getByTestId("task-mode").selectOption("works");
   await page.getByRole("button", { name: "Works", exact: true }).click();
   await page.mouse.click(s.x, s.y);
   const editor = page.getByTestId("works-editor");
@@ -128,12 +129,12 @@ test("real coverage with a main street closed", async ({ page }) => {
   await page.evaluate((c) => (window as unknown as W).__sctMap.jumpTo({ center: c, zoom: 16 }), at);
   await idle(page);
   const s = (await aStreet(page, at))!;
+  await page.getByTestId("task-mode").selectOption("works");
   await page.getByRole("button", { name: "Works", exact: true }).click();
   await page.mouse.click(s.x, s.y);
   await expect(list).toContainText(/Segment \d+, closed/);
   console.log("works on", JSON.stringify(s));
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Run a scenario" }).click();
   await page.waitForFunction(() => (window as unknown as { __sctPainted?: string }).__sctPainted?.includes("|ambulance|"), undefined, { timeout: 30_000 });
   await page.evaluate((c) => (window as unknown as W).__sctMap.jumpTo({ center: c, zoom: 13.5 }), at);
   await idle(page);

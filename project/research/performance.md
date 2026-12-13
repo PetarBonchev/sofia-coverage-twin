@@ -83,3 +83,27 @@ A block quarter at 23.34, 42.676, rotation zero, had 24 connected gates of
 0.6–167.5 m for connected gates and 246.8 m for the remaining one. The
 200 m rule explains the gap. A site with few roads can miss many gates.
 The original 25-miss placement had no coordinates on the board.
+
+### Warm repeat and interaction budget
+
+The warm repeat after A1–A13 took 10.629 s to the last response, compared
+with 7.7 s in the earlier build. Startup took 2.299 s and the zoom took
+1.366 s. The mean of 36 tile requests was 15.87 ms and the slowest took
+29.96 ms. All seven jobs hit the result cache. Queue waits ranged from
+49 to 123 ms, and the two coverage jobs each spent under 0.29 s in the
+worker including storage. The district preview spent 49 ms in the queue
+and 3 ms in the worker. The cold run and the preview queue improved.
+The full warm browser flow was slower in this sample. Rendering,
+browser scheduling and tile load remain worth measuring separately.
+
+In Chromium with jobs deliberately held in progress, the longest observed
+interval from the captured input event to both visible DOM updates was
+6 ms. The eleven checks included Run, service, view, time, weather,
+placement of a station, a crew edit, incident, works, district and
+recommendation. This measures the acknowledgement in the document.
+It excludes display refresh and server completion.
+
+The final repeat on the released layout took 8.706 s to the last response.
+Startup took 1.785 s and the zoom took 1.303 s. The mean of 36 tile
+requests was 16.42 ms and the slowest took 28.42 ms. Both warm repeats
+exceeded the earlier 7.7 s observation, despite shorter district waits.

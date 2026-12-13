@@ -59,6 +59,7 @@ test("ask for two new ambulance stations; see the points, their real spots and w
   const asked = await mockRecommend(page, ANSWER);
   await page.goto("/");
   await idle(page);
+  await page.getByTestId("task-mode").selectOption("recommend");
   await page.getByRole("button", { name: "Recommend", exact: true }).click();
   const form = page.getByTestId("recommend-form");
   await expect(form.getByRole("group", { name: "Stations to add" })).toContainText("2");      // Input defaults
@@ -112,14 +113,17 @@ test("an edit after the answer marks it out of date; Esc closes the form", async
   await mockRecommend(page, ANSWER);
   await page.goto("/");
   await idle(page);
+  await page.getByTestId("task-mode").selectOption("recommend");
   await page.getByRole("button", { name: "Recommend", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("recommend-form")).toHaveCount(0);
+  await page.getByTestId("task-mode").selectOption("recommend");
   await page.getByRole("button", { name: "Recommend", exact: true }).click();
   await page.getByTestId("recommend-form").getByRole("button", { name: "More: Stations to add" }).click();
   await page.getByTestId("recommend-form").getByRole("button", { name: "Recommend", exact: true }).click();
   await expect(page.getByTestId("recommend-panel")).toBeVisible();
   await expect(page.getByTestId("recommend-out-of-date")).toHaveCount(0);
+  await page.getByTestId("task-mode").selectOption("explore");
   const list = page.getByTestId("scenario-list");
   await list.getByRole("button", { name: /Live weather/ }).click();
   await page.getByRole("radio", { name: "Snow" }).check();
@@ -136,6 +140,7 @@ test("a real recommendation for Sofia", async ({ page }) => {
   await mockRecommend(page, answer);
   await page.goto("/");
   await idle(page);
+  await page.getByTestId("task-mode").selectOption("recommend");
   await page.getByRole("button", { name: "Recommend", exact: true }).click();
   await page.getByTestId("recommend-form").getByRole("button", { name: "Recommend", exact: true }).click();
   await expect(page.getByTestId("recommend-panel")).toBeVisible();

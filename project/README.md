@@ -10,6 +10,8 @@ docker compose up -d --build
 docker compose ps           # every service should become "healthy"
 ```
 
+For the browser app, run `npm ci` and `npm run dev` from `project/client/` and open the local Vite URL. Choose a task in the left panel. Start with Explore to inspect a point, run a scenario or edit conditions. The first edit starts the calculation automatically.
+
 ## Services (core/stack rule 4)
 
 | Service | What it does | Port | Health check |
@@ -45,7 +47,8 @@ project/
 ## Tests
 
 - Server: `docker compose exec api pytest`
-- Client: `npm test` and `npx playwright test` in `client/`
+- In `client/` run `npm test`, `npm run build` and `npm run e2e`. Install Chromium once with `npx playwright install chromium`. Map checks need the tiles service. Optional real-result fixtures are described in the individual test files.
+- For release checks, use an isolated copy of the imported data. Point a separate API and worker at this copy. A13 inserts a historical comparison value and other checks save scenarios. Set `SCT_API_URL`, `SCT_TILES_URL` and `SCT_ACCEPTANCE_DB` to the corresponding services and database, then run `npm run acceptance` in `client/`. See [acceptance checks](specs/quality/acceptance.md) and [measured performance](research/performance.md).
 
 ## Travel-time validation
 

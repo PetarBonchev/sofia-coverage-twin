@@ -93,6 +93,22 @@ def main():
                    else f'<a class="edit" href="{esc(m["_edit"])}">Answer on GitHub</a>')
                 + "</div>")
 
+    def screenshots(m):
+        shots = shots_of(m)
+        if not shots:
+            return ""
+
+        def thumbnail(sh):
+            name = Path(sh).stem.replace("-", " ")
+            return (f'<a href="shots/{esc(sh)}"><img class="thumb" src="shots/{esc(sh)}" '
+                    f'loading="lazy" alt="{esc(m.get("id"))} {esc(name)}"></a>')
+
+        first = thumbnail(shots[0])
+        if len(shots) == 1:
+            return first
+        return (first + f'<details class="screens"><summary>More screens ({len(shots)-1})</summary>'
+                + "".join(thumbnail(sh) for sh in shots[1:]) + "</details>")
+
     cols = []
     for s in STATUSES:
         items = [(m, b) for m, b in tasks if col_of(m) == s]
@@ -100,7 +116,7 @@ def main():
             f'<div class="t"><div><span class="mono">{esc(m.get("id"))}</span> {esc(m.get("title"))}</div>'
             f'<div class="sub">{esc(m.get("owner") or "unassigned")} · {esc(m.get("updated"))}</div>'
             + (f'<div class="note">{esc(b)}</div>' if b and s in ("building", "blocked", "done") else "")
-            + "".join(f'<a href="shots/{esc(sh)}"><img class="thumb" src="shots/{esc(sh)}" loading="lazy" alt=""></a>' for sh in shots_of(m)[:1])
+            + screenshots(m)
             + "</div>"
             for m, b in items)
         cols.append(f'<details class="col {s}" open><summary class="ch"><span class="cap">{s}</span>'
@@ -144,6 +160,7 @@ h2{{margin:0 0 10px}}
 .shot{{display:block;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);text-decoration:none}}
 .shot img{{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--border)}}
 .shot > span{{display:block;padding:8px 10px}}
+.screens summary{{margin-top:8px;color:var(--accent);cursor:pointer}}
 .thumb{{display:block;width:100%;margin-top:8px;border:1px solid var(--border);border-radius:3px}}
 .list:empty{{display:none}}
 .ch .num::after{{content:' ▾';color:var(--muted)}} details:not([open]) .ch .num::after{{content:' ▸'}}

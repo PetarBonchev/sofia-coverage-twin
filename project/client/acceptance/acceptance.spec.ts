@@ -1,6 +1,6 @@
 // quality/acceptance A1–A13: each check runs the whole flow through the UI, from the real data to a result on screen.
 // Run with `npm run acceptance` (see playwright.acceptance.config.ts). Nothing here is mocked.
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -95,13 +95,13 @@ test("A1: open the app: map, KPIs and data age show for now", async ({ page }) =
   const streets = await page.evaluate(() => (window as unknown as W).__sctMap.querySourceFeatures("streets", { sourceLayer: "streets" }).length);
   expect(streets).toBeGreaterThan(1000);
   await expect(page.getByTestId("data-ages")).toContainText("Roads");
-  await expect(page.getByTestId("data-ages")).toContainText(/old/);
+  await expect(page.getByTestId("data-ages")).toContainText(/Roads\s*(up to date|\d+ (h|days?) old)/);
   await expect(page.getByTestId("scenario-list")).toContainText("Live weather");
   await page.getByRole("button", { name: "Run a scenario" }).click();
   await kpisReady(page);
   await expect(page.getByTestId("headline-ambulance")).toContainText(/\d+\.\d%/);
   await page.waitForFunction(() => (window as unknown as W).__sctPainted?.includes("|ambulance|"), undefined, { timeout: 120_000 });
-  await page.screenshot({ path: "../board/shots/P7-04/a1.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a1.png" });
 });
 
 test("A2: switch service, view and limit: the map and legend change", async ({ page }) => {
@@ -119,7 +119,9 @@ test("A2: switch service, view and limit: the map and legend change", async ({ p
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByTestId("limit-box")).toContainText("15 min");
   await page.waitForFunction(() => (window as unknown as W).__sctAreas?.startsWith("fire|900|true"), undefined, { timeout: 180_000 });
-  await page.screenshot({ path: "../board/shots/P7-04/a2.png" });
+  await kpisReady(page, "fire");
+  await idle(page);
+  await page.screenshot({ path: "../board/shots/P8-13/a2.png" });
 });
 
 test("A3: rush hour in snow: KPIs drop compared with empty roads", async ({ page }) => {
@@ -137,13 +139,14 @@ test("A3: rush hour in snow: KPIs drop compared with empty roads", async ({ page
   await kpisReady(page);
   await expect(headlineDiff(page)).toHaveAttribute("data-better", "worse", { timeout: 180_000 });
   await expect(headlineDiff(page)).toContainText("−");
-  await page.screenshot({ path: "../board/shots/P7-04/a3.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a3.png" });
 });
 
 test("A4: close a street: times behind it get worse; the unchanged twin shows the difference", async ({ page }) => {
   await start(page, false);
   await jump(page, STREET, 16);
   const s = (await aStreet(page, STREET))!;
+  await page.getByTestId("task-mode").selectOption("works");
   await page.getByRole("button", { name: "Works", exact: true }).click();
   await page.mouse.click(s.x, s.y);
   await expect(page.getByTestId("scenario-list")).toContainText(/Segment \d+, closed/);
@@ -155,12 +158,13 @@ test("A4: close a street: times behind it get worse; the unchanged twin shows th
   const c = await diffCounts(page);
   expect(c.slower).toBeGreaterThan(50);                                   // streets behind it are slower
   expect(c.slower).toBeGreaterThan(c.faster * 10);
-  await page.screenshot({ path: "../board/shots/P7-04/a4.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a4.png" });
 });
 
 test("A5: add a station and set its crews: coverage around it improves", async ({ page }) => {
   await start(page, false);
   await jump(page, [23.3, 42.66], 12);
+  await page.getByTestId("task-mode").selectOption("stations");
   await page.getByRole("button", { name: "Station", exact: true }).click();
   const editor = page.getByTestId("station-editor");
   await editor.getByRole("radio", { name: "Ambulance" }).click();
@@ -174,12 +178,13 @@ test("A5: add a station and set its crews: coverage around it improves", async (
   await page.waitForFunction(() => (window as unknown as W).__sctPainted?.startsWith("compare|"), undefined, { timeout: 120_000 });
   const c = await diffCounts(page);
   expect(c.faster).toBeGreaterThan(c.slower);
-  await page.screenshot({ path: "../board/shots/P7-04/a5.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a5.png" });
 });
 
 test("A6: make crews busy: coverage drops where they were", async ({ page }) => {
   await start(page, false);
   await jump(page, [23.332168, 42.704408], 12);
+  await page.getByTestId("task-mode").selectOption("stations");
   await page.getByRole("button", { name: "Crews", exact: true }).click();
   await page.locator('[data-station="a01"]').click();
   const editor = page.getByTestId("station-editor");
@@ -192,12 +197,13 @@ test("A6: make crews busy: coverage drops where they were", async ({ page }) => 
   await page.waitForFunction(() => (window as unknown as W).__sctPainted?.startsWith("compare|"), undefined, { timeout: 120_000 });
   const c = await diffCounts(page);
   expect(c.slower).toBeGreaterThan(c.faster);
-  await page.screenshot({ path: "../board/shots/P7-04/a6.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a6.png" });
 });
 
 test("A7: an incident needing 3 fire crews: routes from the stations that send them show", async ({ page }) => {
   await start(page, false);
   await jump(page, CENTRE, 12.5);
+  await page.getByTestId("task-mode").selectOption("incident");
   await page.getByRole("button", { name: "Incident", exact: true }).click();
   const editor = page.getByTestId("incident-editor");
   await editor.getByRole("button", { name: "Fewer: Ambulance crews needed" }).click();
@@ -213,7 +219,7 @@ test("A7: an incident needing 3 fire crews: routes from the stations that send t
   await expect.poll(() => sent.count(), { timeout: 180_000 }).toBeGreaterThanOrEqual(2);
   const crews = (await sent.allInnerTexts()).reduce((n, s) => n + Number(/^(\d+) crews?/.exec(s)?.[1] ?? 0), 0);
   expect(crews).toBe(3);
-  await page.screenshot({ path: "../board/shots/P7-04/a7.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a7.png" });
 });
 
 test("A8: place a future district: it connects and its people appear in the KPIs", async ({ page }) => {
@@ -229,23 +235,44 @@ test("A8: place a future district: it connects and its people appear in the KPIs
   };
   await start(page);
   const before = await total();
+  await idle(page);
   await jump(page, [23.34, 42.676], 14);
+  await page.getByTestId("task-mode").selectOption("district");
   await page.getByRole("button", { name: "District", exact: true }).click();
   await page.getByTestId("district-picker").getByRole("option").filter({ hasText: "Block quarter" }).click();
   const p = await px(page, [23.34, 42.676]);
   await page.mouse.move(p.x, p.y);
-  await page.mouse.click(p.x, p.y);
+  // Hold the real request until the placement marker is visible, even with a warm cache.
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/processes/additions/execution", async route => {
+    await ready;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await page.mouse.click(p.x, p.y);
+    await expect(page.locator(".district-loading")).toBeVisible({timeout: 5000});
+    await page.screenshot({path: "../board/shots/P8-06/loading.png"});
+  } finally { release(); }
   await page.waitForFunction(() => /^1\|\d+\|\d+$/.test((window as unknown as W).__sctDistrict ?? ""), undefined, { timeout: 180_000 });
   const [, links] = (await page.evaluate(() => (window as unknown as W).__sctDistrict!)).split("|").map(Number);
+  await idle(page);
+  await expect(page.locator(".district-loading")).toHaveCount(0);
+  const drawn = await page.evaluate(() => ["district-roads", "district-buildings", "district-links"].map(layer =>
+    (window as unknown as W).__sctMap.queryRenderedFeatures({ layers: [layer] }).length));
+  expect(drawn.every(n => n > 0)).toBe(true);
+  await expect(page.getByTestId("district-notices").locator("summary")).toContainText(/\d+ of \d+ gates not connected/);
   expect(links).toBeGreaterThan(0);                                       // it connects
-  await page.screenshot({ path: "../board/shots/P7-04/a8.png" });
   await kpisReady(page);
+  await idle(page);
+  await page.screenshot({ path: "../board/shots/P8-13/a8.png" });
   const after = await total();
   expect(after).toBeGreaterThan(before);                                  // its people are counted
 });
 
 test("A9: recommend 2 ambulance stations: points, real spots and explanations show; T1 is reported", async ({ page }) => {
   await start(page, false);
+  await page.getByTestId("task-mode").selectOption("recommend");
   await page.getByRole("button", { name: "Recommend", exact: true }).click();
   const form = page.getByTestId("recommend-form");
   await expect(form.getByRole("group", { name: "Stations to add" })).toContainText("2");
@@ -256,7 +283,7 @@ test("A9: recommend 2 ambulance stations: points, real spots and explanations sh
   expect(await page.locator(".recommend-spot[data-spot]").count()).toBeGreaterThan(0);
   await expect(page.getByTestId("recommend-station-0")).toContainText(/A station in .+ adds [\d,]+ people within/);
   await expect(page.getByTestId("recommend-summary")).toContainText("Target T1");
-  await page.screenshot({ path: "../board/shots/P7-04/a9.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a9.png" });
 });
 
 test("A10: compare two saved scenarios: tables and difference map show", async ({ page }) => {
@@ -290,7 +317,7 @@ test("A10: compare two saved scenarios: tables and difference map show", async (
   expect(c.faster + c.slower).toBeGreaterThan(100);                      // clear against snow: the map shows the difference
   await page.getByTestId("compare-panel").getByRole("button", { name: "Open full comparison" }).click();
   await expect(page.getByTestId("compare-district-table").locator("tbody tr")).toHaveCount(24);
-  await page.screenshot({ path: "../board/shots/P7-04/a10.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a10.png" });
 });
 
 test("A11: export PDF, CSV, link and GeoPackage; the link opens the same view", async ({ page }) => {
@@ -321,7 +348,7 @@ test("A11: export PDF, CSV, link and GeoPackage; the link opens the same view", 
   expect(v[0]).toBeCloseTo(23.35, 3);
   expect(v[1]).toBeCloseTo(42.68, 3);
   expect(v[2]).toBeCloseTo(13.4, 1);
-  await page.screenshot({ path: "../board/shots/P7-04/a11.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a11.png" });
 });
 
 test("A12: switch to Bulgarian: no English text is left on screen", async ({ page }) => {
@@ -346,7 +373,7 @@ test("A12: switch to Bulgarian: no English text is left on screen", async ({ pag
   }
   await page.getByRole("navigation").getByRole("button", { name: /Карта/ }).click();
   await idle(page);
-  await page.screenshot({ path: "../board/shots/P7-04/a12.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a12.png" });
 });
 
 test("A13: live: the 24-hour forecast line shows and an alert appears when it drops", async ({ page, request }) => {
@@ -362,7 +389,7 @@ test("A13: live: the 24-hour forecast line shows and an alert appears when it dr
     + "SELECT at - interval '7 days', at - interval '7 days', service, kpi, value + 20, 'clear', 0, 0, data_version FROM live_kpi "
     + "WHERE service = 'ambulance' AND run_at = (SELECT max(run_at) FROM live_kpi) AND at = (SELECT max(run_at) FROM live_kpi) + interval '12 hours' "
     + "ON CONFLICT DO NOTHING";
-  execSync(`docker compose -f ../docker-compose.yml exec -T db psql -U sct -d ${DB} -c "${sql}"`, { stdio: "pipe" });
+  execFileSync("docker", ["compose", "-f", "../docker-compose.yml", "exec", "-T", "db", "psql", "-U", "sct", "-d", DB, "-c", sql]);
   await runLive();
   await start(page, false);
   const block = page.getByTestId("live-block");
@@ -370,5 +397,5 @@ test("A13: live: the 24-hour forecast line shows and an alert appears when it dr
   await expect(block.getByTestId("live-forecast")).toHaveCount(1);
   await expect(block.getByTestId("live-alert")).toContainText(/Ambulance coverage at \d\d:00 (today|tomorrow) drops to/);
   await expect(block.getByTestId("live-alert-mark")).toHaveCount(1);
-  await page.screenshot({ path: "../board/shots/P7-04/a13.png" });
+  await page.screenshot({ path: "../board/shots/P8-13/a13.png" });
 });

@@ -70,7 +70,6 @@ test("real KPIs in the panel and the full screen", async ({ page }) => {
   await list.getByRole("button", { name: /Live weather/ }).click();
   await page.getByRole("radio", { name: "Clear" }).check();
   await list.getByRole("button", { name: /Clear/ }).click();
-  await page.getByRole("button", { name: "Run a scenario" }).click();
   await expect(page.getByTestId("headline-ambulance")).toBeVisible();
   await page.waitForFunction(() => (window as unknown as { __sctPainted?: string }).__sctPainted?.includes("|ambulance|"), undefined, { timeout: 30_000 });
   await page.waitForTimeout(1500);

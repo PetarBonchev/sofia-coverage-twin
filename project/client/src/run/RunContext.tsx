@@ -1,6 +1,6 @@
 import { begin } from "./activity";
 // The coverage result of the scenario being edited (usability rules 2 and 8).
-// The first run starts from the results panel; after that every scenario change runs again.
+// Start on Run or the first edit. Follow later edits and undo.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "../api/client";
 import { useScenario } from "../scenario/ScenarioContext";
@@ -19,7 +19,7 @@ const RunCtx = createContext<RunState | null>(null);
 export const POLL_MS = 150;
 
 export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { children: ReactNode; api?: typeof runsApi; pollMs?: number }) {
-  const { scenario } = useScenario();
+  const { scenario, canUndo } = useScenario();
   const [status, setStatus] = useState<RunState["status"]>("idle");
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<CoverageResult | null>(null);
@@ -66,7 +66,8 @@ export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { chi
   // once asked for, the result follows the scenario
   useEffect(() => {
     if (wanted) void start(scenario);
-  }, [wanted, scenario, start]);
+    else if (canUndo) setWanted(true);
+  }, [wanted, canUndo, scenario, start]);
 
   const run = useCallback(() => {
     if (wanted) void start(scenario);

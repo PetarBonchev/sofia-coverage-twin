@@ -23,6 +23,6 @@ export function useMarkers(map: maplibregl.Map | null, items: { key: string; at:
     rerender((n) => n + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, sig, cls]);
-  useEffect(() => () => { for (const { m } of markers.current.values()) m.remove(); markers.current.clear(); }, []);
+  useEffect(() => () => { for (const { m } of markers.current.values()) m.remove(); markers.current.clear(); }, [map]);
   return markers.current;
 }

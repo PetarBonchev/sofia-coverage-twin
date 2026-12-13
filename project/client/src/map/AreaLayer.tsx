@@ -27,22 +27,32 @@ export function AreaLayer({ api = runsApi, pollMs = 400 }: { api?: typeof runsAp
   // fetch the grid for the scenario of the current result, when the view is on
   useEffect(() => {
     if (!on || !result) return;
-    const key = JSON.stringify(scenario) + result.data_version;
+    // Changing the display limit does not change travel times.
+    const parameters = { ...scenario.parameters };
+    delete parameters.limit_s;
+    const key = JSON.stringify({ ...scenario, parameters }) + result.data_version;
     if (asked.current === key) return;
     asked.current = key;
+    setGrid(null);
     const mine = ++seq.current;
     runJob<AreaGrid>(api, "areas", { scenario }, () => {}, () => mine !== seq.current, pollMs)
       .then((g) => { if (g && mine === seq.current) setGrid(g); })
-      .catch(() => { asked.current = ""; });
+      .catch(() => { if (mine === seq.current) asked.current = ""; });
   }, [on, result, scenario, api, pollMs]);
 
   // paint it
   useEffect(() => {
     if (!map) return;
+    let obsolete = false;
     const apply = () => {
+      if (obsolete) return;
       // the coverage colours belong to the streets view; other views show neutral streets
       if (map.getLayer("streets")) map.setPaintProperty("streets", "line-color", view !== "streets" ? MAP_COLOURS.streetNoResult : STREET_COLOUR);
-      if (!grid) return;
+      if (!grid || !on) {
+        (window as unknown as { __sctAreas?: string }).__sctAreas = grid ? `${service}|${limit}|false` : undefined;
+        if (map.getLayer("areas")) map.setLayoutProperty("areas", "visibility", "none");
+        return;
+      }
       const canvas = document.createElement("canvas");
       canvas.width = grid.width;
       canvas.height = grid.height;
@@ -61,6 +71,7 @@ export function AreaLayer({ api = runsApi, pollMs = 400 }: { api?: typeof runsAp
       (window as unknown as { __sctAreas?: string }).__sctAreas = `${service}|${limit}|${on}`;
     };
     whenReady(map, apply);
+    return () => { obsolete = true; };
   }, [map, grid, on, view, service, limit, max]);
 
   return null;

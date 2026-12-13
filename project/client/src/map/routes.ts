@@ -1,4 +1,5 @@
 // scenarios/view: which routes are drawn and how they are labelled.
+import { map } from "../style/tokens";
 import type { Service } from "./MapViewContext";
 
 export type Route = { station: string; crews?: number; arrival_s?: number | null; time_s?: number | null;
@@ -9,7 +10,7 @@ export type ServiceDispatch = { assigned: { station: string; crews: number; arri
 export type Dispatch = { incident: number; location: [number, number]; ambulance: ServiceDispatch; fire: ServiceDispatch };
 export type DispatchResult = { dispatches: Dispatch[]; data_version: string };
 
-export const ROUTE_COLOURS: Record<Service, string> = { ambulance: "#4A55A2", fire: "#C4502A" };   // core/view/style
+export const ROUTE_COLOURS: Record<Service, string> = map.routes;   // core/view/style
 
 export type DrawnRoute = { key: string; service: Service; station: string; line: [number, number][]; faded: boolean;
   crews: number | null; time_s: number };

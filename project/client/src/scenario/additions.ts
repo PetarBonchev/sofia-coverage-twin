@@ -34,7 +34,11 @@ export function removeAddition(list: Addition[], i: number): Addition[] {
 
 /** Rule 7: the square of a placed preset, rotated clockwise about its centre (as the server places it). */
 export function presetSquare(type: PresetType, at: [number, number], rotation: number): [number, number][] {
-  const h = PRESET_SIZE_M[type] / 2;
+  return square(at, PRESET_SIZE_M[type], rotation);
+}
+
+export function square(at: [number, number], side: number, rotation: number): [number, number][] {
+  const h = side / 2;
   const r = (rotation * Math.PI) / 180, cos = Math.cos(r), sin = Math.sin(r);
   const mPerLat = 111_320, mPerLon = 111_320 * Math.cos((at[1] * Math.PI) / 180);
   const corner = (x: number, y: number): [number, number] => {

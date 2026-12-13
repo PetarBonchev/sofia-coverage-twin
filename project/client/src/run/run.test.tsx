@@ -82,6 +82,6 @@ describe("coverage run", () => {
 describe("street colours", () => {
   it("colour every street by its time with the time scale; unreachable is white", () => {
     expect(streetColours({ 1: 0, 2: 480, 3: 540, 4: null, 5: 2400 }, 480, 2400)).toEqual([
-      [1, "#FCFDBF"], [2, "#FEA16E"], [3, "#969696"], [4, "#FFFFFF"], [5, "#FFFFFF"]]);
+      [1, "#126388"], [2, "#8ADAD6"], [3, "#FFCA62"], [4, "#FFFFFF"], [5, "#FFFFFF"]]);
   });
 });

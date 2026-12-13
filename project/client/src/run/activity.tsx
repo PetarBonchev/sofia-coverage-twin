@@ -35,7 +35,8 @@ export function Activity() {
   return <div className="activity" role="status" data-testid="activity">
     {work.map(({ process, progress: p, status }) => {
       const stage = status === "queued" ? "waiting" : status === "done" ? "loading" :
-        p >= .95 ? "saving" : p >= .8 ? "finishing" : p >= .36 ? "routing" : "preparing";
+        p >= .95 ? "saving" : process === "recommend" && p >= .41 ? "optimizing"
+        : p >= .79 ? "finishing" : p >= .35 ? "routing" : "preparing";
       return <div key={process}>{t("work." + process, {defaultValue:t("ui.computing")})} · {t("work." + stage)}
         {status !== "queued" && <strong> {Math.round(100*p)}%</strong>}</div>;
     })}

@@ -11,14 +11,14 @@
 - How every screen behaves while loading, empty, failed or out of date; how numbers and dates look; how controls answer.
 
 ## Rules
-1. **No help text on the page**: no onboarding, no captions, no explaining sentences in empty states. Anything not obvious sits behind an `i` that opens a short explanation.
-2. **Computing**: the old result stays on the map, faded to grey; a thin line grows along the bottom edge of the top strip; KPI numbers stay muted until the new ones arrive.
-3. **Empty**: the ring motif and the one action that fills the screen.
+1. **First use**. Give each task a one-line next step. Label actions with verbs or familiar tool names. Map symbols have hover hints and accessible labels.
+2. **Computing**. Immediately show the queued state, then the active step and progress on the map and in Results. Mute old KPIs and fade previous street colours. Clear a superseded area grid and ignore late replies. A new district keeps a loading label at the placement point until its geometry draws.
+3. **Empty**. Show one useful next step. In Results explain how to choose a task or run the current scenario.
 4. **Error**: one sentence where it happened, saying what went wrong and what to do, in the error colour. No pop-up windows.
 5. **Out-of-date data**: shown as text in the Data section of the left panel (core/view/layout). No badges.
 6. **Status** is said in words, with a glyph only when needed (✓ !), never a coloured shape.
-7. **Not ready**: a control that cannot be used yet is shown greyed and takes no click, never hidden.
-8. **A click answers at once**: a toggle or choice shows its new state immediately; if saving it fails, it goes back and an error sentence says what did not stick. Long work shows as queued at once, with its progress where it runs.
+7. **Availability**. Hide tools outside the active task. Disable a visible control until its prerequisites are met.
+8. **Response time**. Every action must produce visible feedback within 100 ms. Update the selection, symbol or placement immediately. Acknowledge edits in the map and panel before waiting for a network reply. Show the pending step and progress for work that continues. If saving fails, restore the previous value and explain the failure.
 9. **Typed text is kept** when the user leaves a screen or closes a panel, until it is saved or the app is closed.
 10. **Undo and redo** for every scenario edit.
 11. **Confirmation** only for deleting, and it names exactly what is deleted.

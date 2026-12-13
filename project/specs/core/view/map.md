@@ -1,4 +1,4 @@
-# core/view/map — Base map and 3D view
+# core/view/map — Base map, buildings and inspection
 
 ## Dependencies
 - core/view/style
@@ -7,35 +7,20 @@
 - core/data/buildings
 
 ## Input
-- Streets with their times, buildings, trees and parks from OpenStreetMap.
-- The zoom level.
+- Versioned street, building, tree, water, park and district geometry, camera zoom and current scenario.
 
 ## Output
-- The map drawn under every map view.
+- A common map beneath the analysis layers, with one location or station popup.
 
 ## Rules
-1. **Flat map** (city zoom)
-   - Background `#E3E0D9`. Parks and grass `#D6DCC8`.
-   - Every coloured street has a thin dark edge: `#24211D` at 38% opacity, slightly wider than the street, drawn under it.
-   - Street width grows with road class (main roads widest).
-   Readings (P5-03): before a result arrives, streets are `#F6F2EA` (the 3D top tone), because white means a white spot (core/view/time-scale rule 4). Flat building footprints show from zoom 13 in `#D4CDC1` with `#968E82` edges; `#E2DCD1` is too close to the background to be seen. Parks and grass are OSM `leisure=park|garden|playground`, `landuse=grass|meadow|forest|recreation_ground|village_green` and `natural=wood|grassland|scrub`. Tiles always name their data version, so a cached tile of an older version is never shown.
-2. **3D view** (street zoom)
-   - Past a set zoom, the map tilts and buildings rise as plain blocks.
-   - Building height: the OSM `height` tag, else `building:levels` × a level height.
-   - Faces are flat tones, never shaded by a light: top `#F6F2EA`, sides `#E2DCD1` and `#D4CDC1` (by facing), edges `#968E82`.
-   - Trees from OSM tree points: a short trunk `#786955` with a round crown `#96AA78`, outline `#6E8058`.
-   - Streets keep their time colours and edges.
-   Starting values (P5-04): the map tilts to 50° from zoom 15 and lies flat again below it; a level is 3 m; a building with neither `height` nor levels gets 1.5 levels, as future-district/data uses for a missing floor count.
-   Readings (P5-04): MapLibre extrudes blocks with no vertical gradient, and a weak fixed light sets the two side tones by facing; the top keeps `#F6F2EA`. MapLibre draws edges only at ground level, as `#968E82` footprint lines. A tree is a trunk block (0–2.2 m, radius 0.35 m) with a crown block on it (2.2–6.5 m, radius 2.4 m); the crown outline is not drawn. Trees are OSM `natural=tree` points and are served only at zoom 14 and above.
-3. Stations and other placed things stay visible in both views.
+1. Draw water in `#8DC9ED` and green space in `#B9DDCB` against `#E9EFF3`. Show localized district names from zoom 11 to below 15 and footprints from zoom 13 in `#CAD5E1` with `#53677F` edges. Increase street width with importance. Streets start in `#F9FBFF`. Use the data version in tile URLs and change the style revision when the tile schema changes.
+   - Street outlines use `#172B42` at 38% opacity. Default to on for Streets and off elsewhere. Remember each view independently in browser storage. Reduce neutral streets to 24% opacity on Areas and Population.
+2. At zoom 15 and above, ease to 56° over 600 ms. Cap pitch at 60° and restore the target after a pitch gesture. Below 15 return to 0°.
+   - Use tagged height in metres, otherwise 3 m per level. Assume 1.5 levels when both tags are absent. Shade the extrusions with map-relative lighting and a vertical gradient. Draw the footprint edge and extrude a narrow dark rim at the roof. Raise the rim 0.18 m above the roof to keep it visible.
+   - Show tree trunks and crowns from OSM tree points. Keep station and scenario symbols above the map.
+3. A click outside placement tools opens one popup at the selected point. Show the district, both service times or their reachability, night and day population in the surrounding 100 m square and local changes. Include works on the clicked street, districts under the click and station edits or incidents within 75 m.
+4. A station click shows service, crews, free crews and the number of street nodes assigned to it within the limit. Offer Edit crews and Move station. Keep the selection visible while inspection loads. Report errors in the popup and discard late replies after a change of selection.
+5. Close with Escape, the close control or an outside click. A placement tool owns the next map click while active.
 
-## Examples
-- Reference picture: `design/mockup-3d.png`.
-- Zooming into the centre of Sofia: the street map tilts, buildings rise to their tagged heights, trees appear along boulevards.
-
-## Out of scope
-- The time colours (core/view/time-scale).
-
-## Open questions
-- Zoom level where the 3D view starts.
-- Level height and the height of a building with no tags.
+## Starting values
+The 56° pitch and 60° cap keep roofs and sides visible together. The 600 ms transition helps track orientation. A 75 m radius includes the corners of a 100 m square with a small allowance for selection. District labels stop at zoom 15 to leave room for building detail.

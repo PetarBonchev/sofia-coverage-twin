@@ -11,3 +11,6 @@ A digital twin of Sofia that combines the stations of both services, the road ne
 - **Sofia Municipality and Sofiaplan:** whether a new district needs a closer station, and how road works affect access.
 - **Dispatchers:** which zones lose coverage when some crews are busy.
 - **Residents:** a clear picture of their own area.
+
+## First use
+Choose a task in the left panel. Each task gives one next step and shows the tools for that step. Explore lets a first-time visitor inspect a street or station, change time or weather and run a scenario. The map and results panel acknowledge edits while the calculation runs.

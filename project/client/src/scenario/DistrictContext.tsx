@@ -9,14 +9,14 @@ import * as A from "./additions";
 export type DistrictMode = null | { kind: "choose" } | { kind: "place"; type: A.PresetType; rotation: number } | { kind: "move"; index: number };
 export type AddedMap = { roads: { addition: number; road_type: string; link: boolean; line: [number, number][] }[];
   gates: { addition: number; gate: number; lon: number; lat: number; connected: boolean }[];
-  buildings: { addition: number; building_type: string; location: [number, number] }[];
+  buildings: { addition: number; building_type: string; footprint_m2?: number; levels?: number; location: [number, number] }[];
   notices: { code: string; message_key: string; params: Record<string, number> }[] };
 
 type Ctx = {
   presets: A.PresetInfo[] | null; mode: DistrictMode; setMode: (m: DistrictMode) => void; cancel: () => void;
   selected: number | null; select: (i: number | null) => void;
   place: (at: [number, number]) => void; rotate: (i: number, deg: number) => void; remove: (i: number) => void;
-  added: AddedMap | null;
+  added: AddedMap | null; failed: boolean;
 };
 const DistrictCtx = createContext<Ctx | null>(null);
 
@@ -30,6 +30,7 @@ export function DistrictProvider({ children, load = loadPresets, jobs = runsApi,
   const [mode, setMode] = useState<DistrictMode>(null);
   const [selected, select] = useState<number | null>(null);
   const [added, setAdded] = useState<AddedMap | null>(null);
+  const [failed, setFailed] = useState(false);
   const seq = useRef(0);
   useEffect(() => {
     load().then((r) => {
@@ -39,13 +40,16 @@ export function DistrictProvider({ children, load = loadPresets, jobs = runsApi,
   }, [load]);
   const list = scenario.additions;
   // what the server made of them: access roads, gates and notices (rules 9-12)
-  const key = JSON.stringify(list);
+  const key = JSON.stringify([list, scenario.parameters.gate_radius]);
   useEffect(() => {
-    if (!list.length) { setAdded(null); return; }
     const mine = ++seq.current;
+    setAdded(null);
+    setFailed(false);
+    if (!list.length) return;
     runJob<AddedMap>(jobs, "additions", { scenario }, () => {}, () => mine !== seq.current, pollMs)
       .then((r) => { if (r && mine === seq.current) setAdded(r); })
-      .catch(() => {});
+      .catch(() => { if (mine === seq.current) setFailed(true); });
+    return () => { seq.current++; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, jobs, pollMs]);
   const place = useCallback((at: [number, number]) => {
@@ -59,8 +63,8 @@ export function DistrictProvider({ children, load = loadPresets, jobs = runsApi,
   const remove = useCallback((i: number) => { edit({ additions: A.removeAddition(list, i) }); select(null); }, [list, edit]);
   const cancel = useCallback(() => setMode(null), []);
   const ctx = useMemo(() => ({ presets, mode, setMode, cancel, selected: selected !== null && selected < list.length ? selected : null,
-    select, place, rotate, remove, added: list.length ? added : null }),
-  [presets, mode, cancel, selected, list.length, place, rotate, remove, added]);
+    select, place, rotate, remove, failed, added: list.length ? added : null }),
+  [presets, mode, cancel, selected, list.length, place, rotate, remove, added, failed]);
   return <DistrictCtx.Provider value={ctx}>{children}</DistrictCtx.Provider>;
 }
 
