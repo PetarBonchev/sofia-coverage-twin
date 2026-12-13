@@ -18,7 +18,7 @@
 2. At zoom 15 and above, ease to 56° over 600 ms. Cap pitch at 60° and restore the target after a pitch gesture. Below 15 return to 0°.
    - Use tagged height in metres, otherwise 3 m per level. Assume 1.5 levels when both tags are absent. Shade the extrusions with map-relative lighting and a vertical gradient. Draw the footprint edge and extrude a narrow dark rim at the roof. Raise the rim 0.18 m above the roof to keep it visible.
    - Show tree trunks and crowns from OSM tree points. Keep station and scenario symbols above the map.
-3. A click outside placement tools opens one popup at the selected point. Show the district, both service times or their reachability, night and day population in the surrounding 100 m square and local changes. Include works on the clicked street, districts under the click and station edits or incidents within 75 m.
+3. A click outside placement tools opens one popup at the selected point. Show the district, both service times or their reachability, night and day population in the surrounding 100 m square and local changes. Include works on the clicked street, districts under the click and station edits or incidents within 75 m. The popup opens at its full size, with placeholders until the reply, on the side of the point where it fits, so it neither grows nor moves.
 4. A station click shows service, crews, free crews and the number of street nodes assigned to it within the limit. Offer Edit crews and Move station. Keep the selection visible while inspection loads. Report errors in the popup and discard late replies after a change of selection.
 5. Close with Escape, the close control or an outside click. A placement tool owns the next map click while active.
 

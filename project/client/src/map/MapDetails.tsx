@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import maplibregl from "maplibre-gl";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,7 @@ import { useWorks } from "../scenario/WorksContext";
 import { useIncidents } from "../scenario/IncidentsContext";
 import { useDistrict } from "../scenario/DistrictContext";
 import { useMap, whenReady } from "./MapContext";
-import { useMapView } from "./MapViewContext";
+import { SERVICES, useMapView } from "./MapViewContext";
 import { useMarkers } from "./markers";
 
 type Point = [number, number];
@@ -29,6 +29,7 @@ export function MapDetails() {
   const district = useDistrict();
   const [place, setPlace] = useState<Place | null>(null);
   const [host, setHost] = useState<HTMLElement | null>(null);
+  const popupRef = useRef<maplibregl.Popup | null>(null);
   const [info, setInfo] = useState<Info | "error" | null>(null);
   const editing = !!(mode || picking || inc.mode || district.mode);
   const at = editing ? undefined : station?.location ?? place?.at;
@@ -60,8 +61,9 @@ export function MapDetails() {
   useEffect(() => {
     if (!map || !at) return;
     const el = document.createElement("div");
-    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 18, focusAfterOpen: false })
-      .setLngLat(at).setDOMContent(el).addTo(map);
+    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 18, focusAfterOpen: false,
+      className: "place-popup-pending" }).setLngLat(at).setDOMContent(el).addTo(map);
+    popupRef.current = popup;
     setHost(el);
     const close = () => { setPlace(null); select(null); };
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
@@ -74,9 +76,18 @@ export function MapDetails() {
       document.removeEventListener("keydown", esc);
       document.removeEventListener("pointerdown", outside);
       popup.remove();
+      popupRef.current = null;
       setHost(null);
     };
   }, [map, at, select]);
+  // The card is laid out at its full size from the first render (placeholders until the reply), so MapLibre
+  // can pick the side where it fits. Re-anchor once the content is in, before it is painted.
+  useLayoutEffect(() => {
+    const popup = popupRef.current;
+    if (!popup || !host || !at) return;
+    popup.setLngLat(at);
+    popup.removeClassName("place-popup-pending");
+  }, [host, at, info, station?.id, place?.changes]);
   useEffect(() => {
     if (!at) return;
     let gone = false;
@@ -90,16 +101,25 @@ export function MapDetails() {
     <button className="link" aria-label={t("guide.close")} onClick={() => { select(null); setPlace(null); }}>×</button>
     <strong>{station ? station.name ?? t("service." + station.service) : t("guide.place")}</strong>
     {station && <div>{t("service." + station.service)} · {t("stations.crews")} {station.crews}</div>}
-    {!info ? t("guide.inspect") : info === "error" ? t("error.server") : <>
-      <div>{info.district?.[i18n.language === "bg" ? 1 : 0] ?? "—"}</div>
-      {Object.entries(info.time_s).map(([key, seconds]) => <div key={key}>{t("service." + key)} · {seconds == null ?
-        t("guide.unreachable") : t("map.minutes", { n: Math.round(seconds / 6) / 10 })}</div>)}
-      <div>{t("guide.people")} · {info.night} / {info.day}</div>
-      {station ? <><div>{t("guide.free", { n: info.free })}</div><div>{t("guide.nodes", { n: info.nodes })}</div>
-        <button className="btn" onClick={() => document.getElementById("edit-station-crews")?.focus()}>{t("guide.editCrews")}</button>
-        <button className="btn" onClick={() => setMode({ kind: "move", id: station.id })}>{t("guide.moveStation")}</button>
-      </> : <div>{t("guide.changes")} · {place?.changes.map(k => t("actions." + k)).join(", ") || t("guide.none")}</div>}
-    </>}
+    {(() => {
+      const ok = info && info !== "error" ? info : null;
+      const wait = "…";
+      return <div aria-busy={!ok}>
+        <div className={info === "error" ? "error" : undefined}>
+          {ok ? ok.district?.[i18n.language === "bg" ? 1 : 0] ?? "—" : info === "error" ? t("error.server") : t("guide.inspect")}</div>
+        {SERVICES.map((key) => {
+          const seconds = ok?.time_s[key];
+          return <div key={key}>{t("service." + key)} · {!ok ? wait : seconds == null ?
+            t("guide.unreachable") : t("map.minutes", { n: Math.round(seconds / 6) / 10 })}</div>;
+        })}
+        <div>{t("guide.people")} · {ok ? `${ok.night} / ${ok.day}` : wait}</div>
+        {station ? <><div>{ok ? t("guide.free", { n: ok.free }) : t("guide.free", { n: wait })}</div>
+          <div>{ok ? t("guide.nodes", { n: ok.nodes }) : t("guide.nodes", { n: wait })}</div>
+          <button className="btn" onClick={() => document.getElementById("edit-station-crews")?.focus()}>{t("guide.editCrews")}</button>
+          <button className="btn" onClick={() => setMode({ kind: "move", id: station.id })}>{t("guide.moveStation")}</button>
+        </> : <div>{t("guide.changes")} · {place?.changes.map(k => t("actions." + k)).join(", ") || t("guide.none")}</div>}
+      </div>;
+    })()}
   </div>, host);
 }
 
