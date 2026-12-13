@@ -13,10 +13,8 @@
   {"id": "f10", "service": "fire", "name": "УПБЗН Кремиковци", "address": null, "location": [23.486792, 42.738865], "crews_total": 2},
   {"id": "f11", "service": "fire", "name": "УСПБЗН Нови Искър", "address": null, "location": [23.339279, 42.801897], "crews_total": 2},
   {"id": "a01", "service": "ambulance", "name": "ЦСМП София (Сточна гара)", "address": "бул. „Васил Левски“ 129, 1202", "location": [23.332168, 42.704408], "crews_total": 2},
-  {"id": "a02", "service": "ambulance", "name": "ФСМП Нови Искър", "address": "ул. „Искърско дефиле“ 121", "location": [23.343826, 42.803169], "crews_total": 2}
- ],
- "not_placed": [
-  {"service": "ambulance", "name": "ФСМП Банкя", "address": "ул. „Коста Паница“ 8", "reason": "address not found in OSM; see board question Q4"},
-  {"service": "ambulance", "name": "ФСМП кв. Ботунец", "address": "ул. „Васил Левски“ 2", "reason": "address not found in OSM for Botunets; see board question Q4"}
+  {"id": "a02", "service": "ambulance", "name": "ФСМП Нови Искър", "address": "ул. „Искърско дефиле“ 121", "location": [23.343826, 42.803169], "crews_total": 2},
+  {"id": "a03", "service": "ambulance", "name": "ФСМП Банкя", "address": "ул. „Майор Коста Паница“ 10, Банкя", "location": [23.142207, 42.706693], "crews_total": 2},
+  {"id": "a04", "service": "ambulance", "name": "ФСМП Ботунец", "address": "ул. „Иван Шонев“ 2, кв. Ботунец", "location": [23.507904, 42.738193], "crews_total": 2}
  ]
 }

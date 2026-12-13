@@ -290,9 +290,9 @@ Notes:
 | site | address | status | source |
 |---|---|---|---|
 | ЦСМП София (main base, "Сточна гара") | бул. „Васил Левски“ 129, 1202 | active | csmp-sofia.bg; MH list 2018 |
-| ФСМП Банкя | ул. „Коста Паница“ 8 | listed 2018 | MH, "Приложение № 1.1 Списък с адреси на всички обекти от СМП", 2018, https://old.mh.government.bg/media/filer_public/2018/03/21/prilozhenie_5.pdf |
+| ФСМП Банкя | ул. „Майор Коста Паница“ 10 (2018 list: №8) | listed 2016, 2018; in the station list since 2026-12-13 | MH, "Приложение № 1.1 Списък с адреси на всички обекти от СМП", 2018, https://old.mh.government.bg/media/filer_public/2018/03/21/prilozhenie_5.pdf |
 | ФСМП Нови Искър | ул. „Искърско дефиле“ 121 | listed 2018 | same |
-| ФСМП кв. Ботунец | ул. „Васил Левски“ 2 | listed 2018 | same |
+| ФСМП кв. Ботунец | ул. „Иван Шонев“ 2, at ДКЦ XVI (2018 list: ул. „Васил Левски“ 2) | listed 2016, 2018; in the station list since 2026-12-13 | same |
 | Outreach teams Люлин, Студентски град, Надежда (polyclinic rooms) | — | **closed 2024** (municipality took the rooms back) | Webcafe.bg, https://webcafe.bg/obshtestvo/na-kolko-minuti-ot-zhivota-ste-geografiya-na-speshnata-pomosht-v-balgariya.html; Fakti.bg, 2026-11-28, https://fakti.bg/bulgaria/1105485-samo-226-ot-sofia-e-v-osemminutnia-obhvat-na-lineika |
 
 Status per Todorov (Nov 2026 reports): of 4 outreach teams opened in 2011–2012, one became a filial and still works; three were closed. Inside the city, the base is essentially the single centre at Сточна гара.
