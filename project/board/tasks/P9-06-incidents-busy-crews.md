@@ -7,4 +7,4 @@ status: todo
 owner:
 updated: 2026-12-13
 ---
-Done when: ambulance incidents are dispatched in every snapshot; the incident shows the chance of arrival in time, median first and full arrival and chance of missing crews, with the route from the most likely start and faint likely crew positions; tests pass.
+Done when: ambulance incidents are dispatched in every snapshot; the incident shows the chance of arrival in time, median first and full arrival and chance of missing crews, with the perimeter from which a crew arrives in time, faint likely crew positions, and the route from the most likely start; tests pass.
