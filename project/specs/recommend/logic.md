@@ -25,7 +25,7 @@
 
 ## Rules
 1. The optimiser places stations only on ideal points.
-2. It maximises the service's headline KPI (kpis/logic) under the scenario.
+2. It maximises the service's headline KPI (kpis/logic) under the scenario. For ambulances that is expected people reached in time (core/logic/ambulance-availability rule 11), so a point counts by its chance, not as reached or not.
 3. The result must be optimal.
 4. After the ideal points are chosen, each one is replaced in turn by each of its real spots (the other stations stay), and the headline KPI is recalculated. Real spots are sorted by that KPI, best first.
 5. If an ideal point has no real spot within `spot_radius`, the output says so.

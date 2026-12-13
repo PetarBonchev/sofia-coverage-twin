@@ -1,9 +1,9 @@
 ---
 id: Q11
-status: open
+status: answered
 blocks: P9-07
 asked: 2026-12-13
-answer:
+answer: Option 1: maximise expected people reached in time (people × chance). Spec: ambulance-availability rule 11.
 ---
 Recommend chooses stations that most improve today's coverage (recommend/logic). With busy ambulance crews, what does it optimise for ambulances?
 

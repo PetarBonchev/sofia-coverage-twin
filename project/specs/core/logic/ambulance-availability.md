@@ -20,7 +20,8 @@ Fire crews wait at their stations; ambulances mostly do not. A crew is often on 
 - Population at the hour (core/data/population).
 
 ## Output
-- For each node: the measure set by Q9 (chance that a free crew arrives within the limit, and typical and bad-case times).
+- For each node and each ambulance limit (8 and 15 min): the chance that a free crew arrives within the limit, 0–1.
+- The headline KPI and recommend's target (rules 7–9).
 
 ## Rules
 1. **Busy share.** p = calls per hour × mean time a crew is tied to one call ÷ crews on duty, capped at 0.95. The mean time is travel to the call (city mean from routing) + `scene_time_s` + `hospital_share` × (travel to the hospital + `handover_s`).
@@ -29,10 +30,15 @@ Fire crews wait at their stations; ambulances mostly do not. A crew is often on 
 4. The patient goes to a receiving hospital by core/data/hospitals shares (2023 counts), the nearer one more likely; hospitals without a share take the nearest-hospital rule.
 5. The result is computed from sampled snapshots of the fleet (each crew's state drawn by rules 2–3) over travel tables precomputed from every possible start point; the number of snapshots is a parameter (starting value 500).
 6. Fire keeps core/logic/routing unchanged.
+7. **Nobody chooses where crews start.** Every ambulance result (coverage, KPIs, incidents, recommend) uses the likely positions of rules 2–5; there is no station-only or best-case variant to pick or compare.
+8. **Map.** Each area shows the chance that an ambulance arrives within the limit chosen in the View (8 or 15 min), on the existing coverage colour scale read as a share.
+9. **KPIs.** `reached_8` and `reached_15` become the expected share of people present reached in time: Σ people × chance ÷ Σ people (kpis/logic). With every chance 0 or 1 this is the KPI as before. `avg_time` and `p90_time` are taken over all snapshots, weighted by people.
+10. **Incidents** (core/logic/dispatch): in each snapshot the needed crews are taken from the free crews nearest in time. The incident shows the chance the first crew arrives within the limit, the median first and full arrival, and the chance crews are missing. The route drawn is from the start point (station, hospital or address cell) that most often sends the first crew, and the likely crew positions are shown faintly around it. Crews sent become busy in the snapshots used for the rest of the city.
+11. **Recommend** (recommend/logic) maximises the headline of rule 9: expected people reached in time (maximum expected covering). A candidate's travel table is computed once and reused over the snapshots; the optimiser may shortlist candidates with station-only coverage for speed, but ranks and reports with rule 9.
 
 ## Out of scope
 - Crews moving to cover gaps (dynamic redeployment).
 - Calls varying by hour of day (no data found; equal spread).
 
 ## Open questions
-- Q9 what the ambulance map and KPIs show; Q10 whether placed incidents use it; Q11 what recommend optimises.
+- 

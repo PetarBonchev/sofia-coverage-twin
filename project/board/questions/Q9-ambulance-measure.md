@@ -1,9 +1,9 @@
 ---
 id: Q9
-status: open
+status: answered
 blocks: P9-04
 asked: 2026-12-13
-answer:
+answer: Option 1: each area shows the chance an ambulance arrives within the target minutes; the KPI is people × chance (the current KPI generalised). Spec: core/logic/ambulance-availability rules 8–9.
 ---
 With busy crews (core/logic/ambulance-availability) an ambulance arrival time is no longer one number per street. What do the ambulance map and its headline KPI show?
 

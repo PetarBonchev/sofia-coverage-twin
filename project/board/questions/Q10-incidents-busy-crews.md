@@ -1,9 +1,9 @@
 ---
 id: Q10
-status: open
+status: answered
 blocks: P9-06
 asked: 2026-12-13
-answer:
+answer: Option 2 only: incidents use the likely crew positions, nothing to pick or compare. Spec: ambulance-availability rules 7 and 10.
 ---
 Placed incidents dispatch the fastest free crews from their stations (core/logic/dispatch). With the new ambulance model, where do ambulance crews start for an incident?
 

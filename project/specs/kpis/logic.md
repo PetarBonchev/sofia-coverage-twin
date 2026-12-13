@@ -18,8 +18,8 @@
 
 | Service | KPI | Definition |
 |---|---|---|
-| Ambulance | **reached_8** (headline) | % of people present at points with time ≤ 8 min |
-| Ambulance | reached_15 | % of people present at points with time ≤ 15 min |
+| Ambulance | **reached_8** (headline) | % of people present reached within 8 min, each point weighted by the chance a free crew arrives in time (core/logic/ambulance-availability rule 9) |
+| Ambulance | reached_15 | the same within 15 min |
 | Ambulance | avg_time | average time, weighted by people present |
 | Ambulance | p90_time | time within which 90% of people present are reached |
 | Fire | **reached_10** (headline) | % of residents at points with time ≤ 10 min |
