@@ -33,6 +33,7 @@ async function immediate(page: Page, action: () => Promise<unknown>, text: strin
 test("actions acknowledge edits on map and panel before jobs finish", async ({page}) => {
   await page.route("**/api/v1/processes/*/execution", route => route.fulfill({status:201,
     json:{job_id:"delay",status:"queued",progress:0}}));
+  await page.route("**/api/v1/district-space", route => route.fulfill({json:{built_share:0,limit:0.05,free:true}}));
   await page.route("**/api/v1/jobs/delay", route => route.fulfill({json:{job_id:"delay",status:"running",progress:.45}}));
   await page.goto("/");
   const idle = async () => page.waitForFunction(() => {

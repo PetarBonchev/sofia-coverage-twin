@@ -121,9 +121,9 @@ export function DistrictLayer() {
     ghost(ghostAt.current ?? [map.getCenter().lng, map.getCenter().lat]);
     const moveH = (e: MapMouseEvent) => { ghostAt.current = [e.lngLat.lng, e.lngLat.lat]; ghost(ghostAt.current); };
     const click = (e: MapMouseEvent) => {
+      if (mode?.kind === "place" && d.selected !== null) { d.select(null); return; }   // a click first lets go of the placed one
       const centre: [number, number] = [e.lngLat.lng, e.lngLat.lat];
-      d.place(centre);
-      if (map.getZoom() < 14.5) map.easeTo({ center: centre, zoom: 14.5, duration: 450 });
+      d.place(centre).then((ok) => { if (ok && map.getZoom() < 14.5) map.easeTo({ center: centre, zoom: 14.5, duration: 450 }); });
     };
     map.on("mousemove", moveH);
     map.on("click", click);
@@ -156,7 +156,6 @@ function Figures({ type }: { type: PresetType }) {
     <span className="muted preset-figures">
       {t("district.figures", { residents: largeNumber(p.residents, lang), buildings: largeNumber(p.buildings, lang),
         size: largeNumber(PRESET_SIZE_M[type], lang) })}
-      {p.approximate && <> · <span className="status-warning">{t("district.approximate")}</span></>}
     </span>
   );
 }
@@ -184,27 +183,30 @@ export function DistrictEditor() {
         <ul role="listbox" aria-label={t("district.choose")}>
           {(d.presets ?? []).map((p) => (
             <li key={p.type}>
-              <button type="button" role="option" aria-selected={false} onClick={() => d.setMode({ kind: "place", type: p.type, rotation: 0 })}>
+              <button type="button" role="option" aria-selected={d.last?.type === p.type} className={d.last?.type === p.type ? "on" : ""}
+                onClick={() => d.choose({ type: p.type, rotation: d.last?.type === p.type ? d.last.rotation : 0 })}>
                 <strong>{t(`district.types.${p.type}`)}</strong> <Figures type={p.type} />
               </button>
             </li>
           ))}
         </ul>
-        <button type="button" className="btn" onClick={d.cancel}>{t("ui.cancel")}</button>
-      </div>
-    );
-  }
-  if (d.mode?.kind === "place") {
-    const m = d.mode;
-    return (
-      <div className="station-editor box" role="dialog" aria-label={t(`district.types.${m.type}`)} data-testid="district-editor">
-        <strong><Glyph name="district" size={12} /> {t(`district.types.${m.type}`)}</strong>
-        <Rotation value={m.rotation} onChange={(deg) => d.setMode({ ...m, rotation: ((deg % 360) + 360) % 360 })} />
-        <button type="button" className="btn" onClick={d.cancel}>{t("ui.cancel")}</button>
+        <button type="button" className="btn" onClick={() => d.last ? d.choose(d.last) : d.cancel()}>{t("ui.cancel")}</button>
       </div>
     );
   }
   const i = d.selected;
+  if (i === null && d.mode?.kind === "place") {
+    const m = d.mode;
+    return (
+      <div className="station-editor box" role="dialog" aria-label={t(`district.types.${m.type}`)} data-testid="district-editor">
+        <strong><Glyph name="district" size={12} /> {t(`district.types.${m.type}`)}</strong>
+        <Rotation value={m.rotation} onChange={(deg) => d.choose({ type: m.type, rotation: ((deg % 360) + 360) % 360 })} />
+        <button type="button" className="btn" onClick={() => d.setMode({ kind: "choose" })}>{t("district.change")}</button>
+        {d.refused && <span className="status-warning" role="alert" data-testid="district-refused">
+          {t("district.no_room", { share: Math.round(d.refused.built_share * 100), limit: Math.round(d.refused.limit * 100) })}</span>}
+      </div>
+    );
+  }
   if (i === null) return null;
   const a = scenario.additions[i];
   if (!a || a.kind !== "preset") return null;

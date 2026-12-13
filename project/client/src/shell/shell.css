@@ -224,6 +224,7 @@
 .district-picker li button { width: 100%; text-align: left; border: 0; background: none; padding: 6px 8px; cursor: pointer; border-radius: var(--radius);
   display: flex; justify-content: space-between; gap: 8px; font: inherit; font-size: 13px; color: var(--color-text); }
 .district-picker li button:hover, .district-picker li button:focus-visible { background: var(--color-accent-light); }
+.district-picker li button.on { background: var(--color-accent-light); box-shadow: inset 3px 0 var(--color-accent); }
 .preset-figures { font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .district-notices { flex-basis: 100%; margin: 0; font-size: 12px; text-align: center; }
 .district-head { flex-basis: 100%; display: flex; align-items: center; gap: 10px; }

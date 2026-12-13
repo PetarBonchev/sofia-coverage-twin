@@ -40,14 +40,14 @@ export function StationLayer() {
   useEffect(() => {
     if (!map) return;
     const placing = s.mode?.kind === "add" || s.mode?.kind === "move";
-    map.getCanvas().style.cursor = placing ? "crosshair" : "";
-    if (!placing) return;
+    if (!placing) return;                    // the cursor is left to whichever tool is placing
+    map.getCanvas().style.cursor = "crosshair";
     const click = (e: maplibregl.MapMouseEvent) => {
       if (s.mode?.kind === "add" && s.selected) { s.select(null); return; }
       s.place([e.lngLat.lng, e.lngLat.lat]);
     };
     map.on("click", click);
-    return () => { map.off("click", click); };
+    return () => { map.off("click", click); map.getCanvas().style.cursor = ""; };
   }, [map, s.mode, s.place, s]);
 
   return (

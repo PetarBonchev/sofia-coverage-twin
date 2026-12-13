@@ -58,7 +58,9 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
   useEffect(() => {
     if (task === "stations" && st.mode === null && st.base) st.setMode({ kind: "add", ...st.draft });
   }, [task, st.mode, st.base]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (task === "works" && !wk.picking) wk.setPicking(true); }, [task, wk.picking]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (task === "works" && !wk.picking) wk.setPicking(true); }, [task, wk.picking]);
+  // once a layout is chosen, the District task keeps placing it
+  useEffect(() => { if (task === "district" && dis.mode === null && dis.last) dis.choose(dis.last); }, [task, dis.mode, dis.last]);   // eslint-disable-line react-hooks/exhaustive-deps   // eslint-disable-line react-hooks/exhaustive-deps
   const [map, setMap] = useState<MapLibreMap | null>(null);
   // Tiles always name their data version, so a cached tile of an older version is never shown.
   // A pinned version (an opened link) is used when it is still here; otherwise the newest.
@@ -144,9 +146,9 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
           {task === "works" && <WorksOptions />}
           {task === "district" && <button type="button" className={dis.mode ? "btn on" : "btn"} aria-label={t("actions.district")} title={t("actions.district")}
             aria-pressed={dis.mode !== null} disabled={!dis.presets?.length}
-            onClick={() => { const was = dis.mode !== null; stopAll(); st.select(null); wk.select(null); inc.select(null); dis.select(null);
-              dis.setMode(was ? null : { kind: "choose" }); }}>
-            <Glyph name="district" /> <span className="btn-label">{t("actions.district")}</span></button>}
+            onClick={() => { const was = dis.mode?.kind === "choose"; stopAll(); st.select(null); wk.select(null); inc.select(null); dis.select(null);
+              if (was) { if (dis.last) dis.choose(dis.last); } else dis.setMode({ kind: "choose" }); }}>
+            <Glyph name="district" /> <span className="btn-label">{dis.last ? t(`district.types.${dis.last.type}`) : t("actions.district")}</span></button>}
           {task === "incident" && <button type="button" className={inc.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.incident")}
             title={t("actions.incident")} aria-pressed={inc.mode?.kind === "add"}
             onClick={() => { const was = inc.mode?.kind === "add"; stopAll(); st.select(null); wk.select(null); inc.select(null);

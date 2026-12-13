@@ -83,7 +83,7 @@
    - `road_grid`: a square that meets the `block_district` criteria without geometry and has ≥ 15 km/km² of streets (each two-way street counted once); its buildings and population points are dropped.
    - `park`: green = the parks, forests, wood, water and protected areas of candidate-sites/data; "roads only on edges" = streets inside the square, none deeper than `park_edge_band` = 50 m from its edge (starting value: one street width plus a pavement).
    - Q7, **unique presets**: the presets serve different purposes, so no two share any part of a square. First each type, in table order, takes its best square that meets all its criteria and is still free.
-   - Q7, **fallback**: a type with no such square takes the free square that meets the most of its criteria (ties by rule 3.3, among the 400 squares meeting the most criteria without geometry); among such types, the one whose square meets the largest share of its criteria chooses first. Such a preset is marked `approximate`, and that is shown with it (rule 4).
+   - Q7, **fallback**: a type with no such square takes the free square that meets the most of its criteria (ties by rule 3.3, among the 400 squares meeting the most criteria without geometry); among such types, the one whose square meets the largest share of its criteria chooses first. Such a preset is marked `approximate` in the data; the user is not shown it, as it means nothing to them.
    - Closest to the median: smallest sum of |residents − median| ÷ median and |buildings − median| ÷ median, over the matching squares.
 4. Each preset records its residents, number of buildings and area in m², shown to the user.
 5. Population points of a preset keep their residents and the `day_ratio` of their original location.
@@ -91,7 +91,9 @@
 
 ### Placing
 7. The user places a preset by location and rotation. Everything in it moves and rotates together.
-8. Real buildings and roads under a placed preset stay; the preset is added on top.
+8. A preset goes only on open ground: the footprints of real buildings whose points lie in its square may cover at most `district_built_limit` of it (starting value 5 %: the centre is 30–40 % built, estates and house quarters 10–18 %, fields under 1 %). A refused place tells the user the built share and the limit, and nothing is added. Real roads under a placed preset stay; the preset is added on top.
+
+   Readings: the check is `POST /api/v1/district-space` with the square's ring; if it cannot be made, the place is taken. Once a layout is chosen, the District task keeps placing it with its rotation until another is chosen; the action shows its name and the picker marks it. A click while a placed one is open only lets go of it.
 
 The map zooms in to at least 14.5 on placement. This starting value makes roads readable while keeping a flat view. The preset stores centres, areas and levels. Draw a schematic square of equivalent area at each centre, rotated with the layout, with 3 m per level in 3D. Missing attributes fall back to 100 m² and 1.5 levels. These display defaults do not change population or routing.
 

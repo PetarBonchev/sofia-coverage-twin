@@ -36,10 +36,12 @@ function answer(additions: { location: [number, number] }[]) {
   return { data_version: "2026-12-11", roads, gates, notices, buildings: [] };
 }
 
-async function mockDistrict(page: Page, presets: unknown, reply: (adds: { location: [number, number]; rotation: number }[]) => unknown) {
+async function mockDistrict(page: Page, presets: unknown, reply: (adds: { location: [number, number]; rotation: number }[]) => unknown,
+  room = { built: 0 }) {
   const asked: { kind: string; type: string; location: [number, number]; rotation: number }[][] = [];
   let last: unknown = null;
   await page.route("**/api/v1/collections/presets/items*", (r) => r.fulfill({ json: presets }));
+  await page.route("**/api/v1/district-space", (r) => r.fulfill({ json: { built_share: room.built, limit: 0.05, free: room.built <= 0.05 } }));
   await page.route("**/api/v1/processes/additions/execution", async (r) => {
     const adds = (r.request().postDataJSON() as { inputs: { scenario: { additions: (typeof asked)[number] } } }).inputs.scenario.additions;
     asked.push(adds);
@@ -52,7 +54,8 @@ async function mockDistrict(page: Page, presets: unknown, reply: (adds: { locati
 }
 
 test("choose a preset, turn it, place it; its gates connect; turn, move and remove it", async ({ page }) => {
-  const asked = await mockDistrict(page, PRESETS, answer);
+  const room = { built: 0 };
+  const asked = await mockDistrict(page, PRESETS, answer, room);
   await page.goto("/");
   await idle(page);
   await page.getByTestId("task-district").click();
@@ -62,7 +65,7 @@ test("choose a preset, turn it, place it; its gates connect; turn, move and remo
   await expect(options).toHaveCount(3);
   await expect(options.nth(0)).toContainText("Block district");                         // table order
   await expect(options.nth(0)).toContainText("10,965 residents · 447 buildings · 1,000 m square");   // rule 4
-  await expect(options.nth(0)).toContainText("closest match");                          // Q7: approximate is shown
+  await expect(options.nth(0)).not.toContainText("closest match");
   await options.filter({ hasText: "Block quarter" }).click();
 
   const editor = page.getByTestId("district-editor");
@@ -105,13 +108,21 @@ test("choose a preset, turn it, place it; its gates connect; turn, move and remo
   await expect(page.getByTestId("change-count")).toHaveText("0 changes");
   await page.waitForFunction(() => (window as unknown as W).__sctDistrict?.startsWith("0|"));
 
-  // Esc cancels placing
-  await page.getByTestId("task-district").click();
-  await page.getByRole("button", { name: "District", exact: true }).click();
-  await picker.getByRole("option").first().click();
-  await page.keyboard.press("Escape");
+  // the layout chosen stays: the action shows it, the picker marks it and placing goes on with it
+  const bar = page.getByTestId("action-bar");
+  await expect(bar.getByRole("button", { name: "District" })).toContainText("Block quarter");
+  await expect(page.getByTestId("district-editor")).toContainText("Block quarter");
+  await expect(page.getByTestId("district-editor").getByRole("group", { name: "Rotation" })).toContainText("30°");   // turning a placed one leaves the layout as chosen
+  // a built-up place is refused
+  room.built = 0.3;
   await page.mouse.click(p.x, p.y);
+  await expect(page.getByTestId("district-refused")).toHaveText("No room here: 30 % of the square is built up (at most 5 %).");
   await expect(page.getByTestId("change-count")).toHaveText("0 changes");
+  room.built = 0.01;
+  await page.mouse.click(p.x, p.y);
+  await expect(page.getByTestId("change-count")).toHaveText("1 change");
+  await bar.getByRole("button", { name: "District" }).click();
+  await expect(picker.getByRole("option", { selected: true })).toContainText("Block quarter");
 });
 
 // A real preset of Sofia placed where one of its gates finds no street. Opt in with SCT_E2E_PRESETS_FILE,

@@ -80,8 +80,8 @@ export function WorksLayer() {
   // picking: a click marks the street under it
   useEffect(() => {
     if (!map) return;
-    map.getCanvas().style.cursor = w.picking ? "crosshair" : "";
     if (!w.picking) return;
+    map.getCanvas().style.cursor = "crosshair";
     const click = (e: MapMouseEvent) => {
       const box: [[number, number], [number, number]] = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
       const feats = map.queryRenderedFeatures(box, { layers: ["streets"] }).map(toSegment).filter((s): s is Segment => s !== null);
@@ -100,7 +100,7 @@ export function WorksLayer() {
       w.pick(seg, reverse);
     };
     map.on("click", click);
-    return () => { map.off("click", click); };
+    return () => { map.off("click", click); map.getCanvas().style.cursor = ""; };
   }, [map, w.picking, w]);
   return null;
 }
