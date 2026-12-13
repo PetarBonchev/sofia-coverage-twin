@@ -14,6 +14,7 @@ export function BaseMap({ dataVersion }: { dataVersion?: string | null }) {
     if (!ref.current) return;
     let map: import("maplibre-gl").Map | null = null;
     let gone = false;
+    let tiltFrame = 0;
     import("maplibre-gl").then(({ Map }) => {
       if (gone || !ref.current) return;
       try {
@@ -25,13 +26,20 @@ export function BaseMap({ dataVersion }: { dataVersion?: string | null }) {
         return;                                  // no WebGL
       }
       // rule 2: past the 3D zoom the map tilts; back below it, it lies flat again
+      // Never ease from inside MapLibre's own end events: easeTo first stops the running ease, which
+      // fires those events again, and the nested easeTo orphans a render frame. That frame later throws
+      // "_onEaseFrame is not a function" and leaves the render queue stuck, so the map stops drawing and
+      // dragging. Tilt one frame after the camera comes to rest instead.
       const m = map;
       const tilt = () => {
-        const want = pitchFor(m.getZoom());
-        if (Math.abs(want - m.getPitch()) > 0.1) m.easeTo({ pitch: want, duration: 600 });
+        cancelAnimationFrame(tiltFrame);
+        tiltFrame = requestAnimationFrame(() => {
+          if (gone || m.isMoving()) return;      // the next moveend tilts
+          const want = pitchFor(m.getZoom());
+          if (Math.abs(want - m.getPitch()) > 0.1) m.easeTo({ pitch: want, duration: 600 });
+        });
       };
-      m.on("zoomend", tilt);
-      m.on("pitchend", tilt);
+      m.on("moveend", tilt);
       // the attribution starts closed as its (i), so it never covers the action bar
       m.once("load", () => m.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
       (window as unknown as { __sctMap?: unknown }).__sctMap = map;
@@ -39,6 +47,7 @@ export function BaseMap({ dataVersion }: { dataVersion?: string | null }) {
     }).catch(() => {});                          // MapLibre cannot load here (tests)
     return () => {
       gone = true;
+      cancelAnimationFrame(tiltFrame);
       setMap(null);
       map?.remove();
       delete (window as unknown as { __sctMap?: unknown }).__sctMap;
