@@ -135,6 +135,8 @@
     "north": "Point north",
     "locate": "Show my location",
     "full_screen": "Full screen",
+    "hide_buttons": "Hide map buttons",
+    "show_buttons": "Show map buttons",
     "restore": "Show panels",
     "view": "View",
     "service": "Service",

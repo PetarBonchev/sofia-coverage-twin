@@ -70,7 +70,8 @@ function Shell() {
         ) : fullResults && !s.fullScreen ? (
           s.screen === "compare" ? <FullCompare onClose={() => s.setScreen("map")} /> : <FullResults onClose={() => s.setScreen("map")} />
         ) : (
-          <MapArea fullScreen={s.fullScreen} onFullScreen={s.setFullScreen} />
+          <MapArea fullScreen={s.fullScreen} onFullScreen={s.setFullScreen} buttonsHidden={s.buttonsHidden}
+            onToggleButtons={s.toggleButtons} />
         )}
         {!s.fullScreen && !fullResults && !fullScreenScreen && <ResultsPanel onExpand={() => s.setScreen("results")} onCompare={() => s.setScreen("compare")} />}
       </div>

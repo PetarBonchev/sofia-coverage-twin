@@ -28,7 +28,7 @@
    | Recommend | Scenario summary | Choose a service and constraints, then run the search |
 
 5. **View controls**. Show the top strip in Explore and Incident. Explore offers Streets, Areas, Population and Routes. Mark the current view and service in their lists. The street outlines toggle sits at the bottom of the View list. On coverage maps edit the service limit in minutes and store the change in `limit_s`. Population and Routes have their own legend controls. Works and Recommend open on Streets.
-6. **Map controls**. Keep zoom, north, locate, full screen and scale available. Remember street outlines per view (core/view/map).
+6. **Map controls**. Keep zoom, north, locate, full screen and scale available. Under full screen, one control hides and shows the map buttons (top strip, editors, legends and action bar); the map controls themselves always stay. Remember street outlines per view (core/view/map).
 7. **Right: results panel**
    - Header: "Results", an export icon and an expand icon. Export appears only there.
    - The headline KPI, the other KPIs, and the lowest districts.
@@ -36,12 +36,12 @@
    - Expand opens a full Results screen with a layout made for the full width.
    Readings (P6-04): the panel shows the service chosen in the top strip: its headline KPI large, its other KPIs, people in white spots, then the lowest districts. Each value carries its difference from the baseline (kpis/logic rule 7), in the ok colour when better and the error colour when worse; a "Compared with" picker under the KPIs chooses the reference scenario (default Now). The lowest districts are the `LOWEST_COUNT` (starting value 5: fits the panel at 1366×768) with the lowest headline KPI; on a tie the longer average time comes first; districts with no people are left out. The full screen shows both services side by side and a table of every district. KPIs follow each finished coverage run and are greyed while a new one computes.
 8. **Full-screen map**
-   - Hides the left panel, results panel, top strip and action bar.
-   - Only the map and its controls stay. The full-screen control keeps its place among them and brings everything back.
+   - Hides the left panel and the results panel; the map buttons stay unless they are hidden with their own control (rule 6).
+   - The full-screen control keeps its place among the map controls and brings the panels back.
 
 ## Examples
 - A planner chooses District, selects a preset and clicks the placement point. Switching to Works leaves the district on the map.
-- A presenter hides everything: only the map and the map controls are visible; the same full-screen control brings the panels back.
+- A presenter turns on full screen and hides the map buttons: only the map and the map controls are visible. The same two controls bring everything back.
 - A planner clicks "Works · Tsarigradsko shose" in the left panel: the map moves to the works.
 - Roads synced weekly, last sync 9 days ago: "Roads 9 days old" in the warning colour.
 

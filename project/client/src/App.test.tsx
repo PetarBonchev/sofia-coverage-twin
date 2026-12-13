@@ -15,14 +15,20 @@ test("nav order follows layout rule 2", () => {
   expect(items).toEqual(["Map", "Results", "Scenarios", "Compare", "Data sources", "Settings"]);
 });
 
-test("full screen keeps only the map, its controls and the restore button", () => {
+test("full screen hides the side panels only; the map buttons have their own toggle", () => {
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
   expect(screen.queryByTestId("left-panel")).toBeNull();
   expect(screen.queryByTestId("results-panel")).toBeNull();
+  expect(screen.getByTestId("top-strip")).toBeInTheDocument();
+  expect(screen.getByTestId("action-bar")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Hide map buttons" }));
   expect(screen.queryByTestId("top-strip")).toBeNull();
   expect(screen.queryByTestId("action-bar")).toBeNull();
   expect(screen.getByTestId("map-controls")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Show panels" }));
   expect(screen.getByTestId("left-panel")).toBeInTheDocument();
+  expect(screen.queryByTestId("top-strip")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Show map buttons" }));
+  expect(screen.getByTestId("top-strip")).toBeInTheDocument();
 });

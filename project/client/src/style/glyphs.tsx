@@ -41,6 +41,8 @@ export const glyphs = {
   ambulance: (p: P) => <Svg {...p}><path d="M1.5 4.5h8v7h-8zM9.5 7h3l2 2.5v2h-5" /><circle cx="4.5" cy="12" r="1.2" /><circle cx="11.5" cy="12" r="1.2" /><path d="M5.5 6.5v3M4 8h3" /></Svg>,
   fire: (p: P) => <Svg {...p}><path d="M8 14c-2.8 0-4.5-1.8-4.5-4.2C3.5 7 6 5.6 6.5 2.5 9 4 12.5 6.5 12.5 9.8 12.5 12.2 10.8 14 8 14z" /><path d="M8 14c-1.1 0-1.9-.8-1.9-1.9 0-1.3 1.1-1.9 1.4-3.1 1.2.7 2.4 1.8 2.4 3.1 0 1.1-.8 1.9-1.9 1.9z" /></Svg>,
   routes: (p: P) => <Svg {...p}><circle cx="3.5" cy="12.5" r="1.5" /><circle cx="12.5" cy="3.5" r="1.5" /><path d="M5 12.5h3.5a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4H11" /></Svg>,
+  eye: (p: P) => <Svg {...p}><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" /><circle cx="8" cy="8" r="2" /></Svg>,
+  eyeOff: (p: P) => <Svg {...p}><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" /><circle cx="8" cy="8" r="2" /><path d="m2.5 2.5 11 11" /></Svg>,
   search: (p: P) => <Svg {...p}><circle cx="7" cy="7" r="4" /><path d="m10 10 4 4" /></Svg>,
 } as const;
 

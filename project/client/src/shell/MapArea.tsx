@@ -29,7 +29,10 @@ import { TopStrip } from "../map/TopStrip";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
 import { Glyph, GlyphButton } from "../style/glyphs";
 
-export function MapArea({ fullScreen, onFullScreen }: { fullScreen: boolean; onFullScreen: (v: boolean) => void }) {
+export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButtons }: {
+  fullScreen: boolean; onFullScreen: (v: boolean) => void; buttonsHidden: boolean; onToggleButtons: () => void;
+}) {
+  const shown = !buttonsHidden;   // the map buttons: top strip, editors, legends and the action bar
   const { t } = useTranslation();
   const st = useStations();
   const wk = useWorks();
@@ -85,17 +88,17 @@ export function MapArea({ fullScreen, onFullScreen }: { fullScreen: boolean; onF
     <StationLayer />
     <MapFocus />
     <DistrictLabels version={version} />
-    {!fullScreen && <MapDetails />}
+    <MapDetails />
     <main className="map-area" aria-label={t("map.label")}>
       {version !== undefined ? <BaseMap dataVersion={version} /> : <div className="map-canvas" data-testid="map-canvas" />}
-      {!fullScreen && (task === "explore" || task === "incident") && <TopStrip />}
-      {!fullScreen && <StationEditor />}
-      {!fullScreen && <RecommendForm />}
-      {!fullScreen && !rec.formOpen && !st.selected && st.mode === null && <IncidentEditor />}
-      {!fullScreen && !st.selected && st.mode === null && inc.selected === null && inc.mode === null && <DistrictEditor />}
-      {!fullScreen && !st.selected && st.mode === null && inc.selected === null && inc.mode === null
+      {shown && (task === "explore" || task === "incident") && <TopStrip />}
+      {shown && <StationEditor />}
+      {shown && <RecommendForm />}
+      {shown && !rec.formOpen && !st.selected && st.mode === null && <IncidentEditor />}
+      {shown && !st.selected && st.mode === null && inc.selected === null && inc.mode === null && <DistrictEditor />}
+      {shown && !st.selected && st.mode === null && inc.selected === null && inc.mode === null
         && dis.selected === null && dis.mode === null && <WorksEditor />}
-      {!fullScreen && <div className="map-legends">
+      {shown && <div className="map-legends">
         <CompareLegend /><WorksLegend /><DistrictLegend />
         <div className="feedback"><ChangeFeedback /><Activity /></div>
       </div>}
@@ -108,8 +111,10 @@ export function MapArea({ fullScreen, onFullScreen }: { fullScreen: boolean; onF
         {/* one control in one place: it enters full screen and, there, brings the panels back */}
         <GlyphButton name={fullScreen ? "collapse" : "expand"} label={t(fullScreen ? "map.restore" : "map.full_screen")}
           onClick={() => onFullScreen(!fullScreen)} />
+        <GlyphButton name={buttonsHidden ? "eyeOff" : "eye"} label={t(buttonsHidden ? "map.show_buttons" : "map.hide_buttons")}
+          onClick={onToggleButtons} />
       </div>
-      {!fullScreen && (
+      {shown && (
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">
           {task === "stations" && <button type="button" className={st.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.station")}
             title={t("actions.station")} aria-pressed={st.mode?.kind === "add"} disabled={!st.base}

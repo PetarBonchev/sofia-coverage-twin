@@ -16,7 +16,7 @@ test("left panel collapses to an icon strip and expands again", async ({ page })
   expect((await panel.boundingBox())!.width).toBe(wide);
 });
 
-test("full screen hides everything but the map and its controls, restore brings it back", async ({ page }) => {
+test("full screen hides the side panels and keeps the map buttons; the same control brings them back", async ({ page }) => {
   await page.screenshot({ path: "../board/shots/P5-02/layout.png" });
   const slot = async (name: string) => {   // the control's place inside the map: top right, under zoom/north/locate
     const b = (await page.getByRole("button", { name }).boundingBox())!, m = (await page.getByTestId("map-canvas").boundingBox())!;
@@ -24,9 +24,8 @@ test("full screen hides everything but the map and its controls, restore brings 
   };
   const before = await slot("Full screen");
   await page.getByRole("button", { name: "Full screen" }).click();
-  for (const id of ["left-panel", "results-panel", "top-strip", "action-bar"]) {
-    await expect(page.getByTestId(id)).toHaveCount(0);
-  }
+  for (const id of ["left-panel", "results-panel"]) await expect(page.getByTestId(id)).toHaveCount(0);
+  for (const id of ["top-strip", "action-bar"]) await expect(page.getByTestId(id)).toBeVisible();
   await expect(page.getByTestId("map-controls")).toBeVisible();
   const map = (await page.getByTestId("map-canvas").boundingBox())!;
   expect(map.width).toBe(1280);
@@ -36,6 +35,18 @@ test("full screen hides everything but the map and its controls, restore brings 
   await expect(page.getByTestId("left-panel")).toBeVisible();
   await expect(page.getByTestId("results-panel")).toBeVisible();
   await expect(page.getByTestId("action-bar")).toBeVisible();
+});
+
+test("the map buttons hide and come back, on their own and in full screen", async ({ page }) => {
+  await page.getByRole("button", { name: "Hide map buttons" }).click();
+  for (const id of ["top-strip", "action-bar"]) await expect(page.getByTestId(id)).toHaveCount(0);
+  await expect(page.getByTestId("left-panel")).toBeVisible();
+  await expect(page.getByTestId("map-controls")).toBeVisible();
+  await page.getByRole("button", { name: "Full screen" }).click();
+  await expect(page.getByTestId("top-strip")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show map buttons" }).click();
+  for (const id of ["top-strip", "action-bar"]) await expect(page.getByTestId(id)).toBeVisible();
+  await expect(page.getByTestId("left-panel")).toHaveCount(0);
 });
 
 test("results expand opens the full results screen", async ({ page }) => {
