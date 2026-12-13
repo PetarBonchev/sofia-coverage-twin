@@ -89,7 +89,8 @@ function WeatherEditor() {
   );
 }
 
-export function ScenarioSection({ task = "explore" }: { task?: string }) {
+/** Every change of the scenario, whichever action is chosen. */
+export function ScenarioSection() {
   const { t, i18n } = useTranslation();
   const lang: Lang = i18n.language === "bg" ? "bg" : "en";
   const s = useScenario();
@@ -139,8 +140,7 @@ export function ScenarioSection({ task = "explore" }: { task?: string }) {
       <input className="scenario-name" aria-label={t("scenario.name")} placeholder={t("scenario.unnamed")}
         value={s.name} onChange={(e) => s.setName(e.target.value)} />
       <ul className="list scenario-rows" data-testid="scenario-list">
-        {rows(s.scenario).filter(r => task === "explore" ||
-          r.kind === (task === "stations" ? "station" : task === "district" ? "addition" : task)).map((r, i) => {
+        {rows(s.scenario).map((r, i) => {
           const [title, detail] = rowText(r, s.scenario, t, lang, st.nameOf);
           const editable = r.kind === "time" || r.kind === "weather";
           return (

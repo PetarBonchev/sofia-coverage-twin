@@ -16,16 +16,16 @@
    - Phone: a notice asks for a larger screen.
 2. **Left panel**. Keep the brand and navigation to Map, Results, Scenarios, Compare, Data sources and Settings. On Map, list every task under the heading "Actions", always visible, as rows like the navigation; the active one has a blue edge fading into the panel, and its one-line instruction below. Start in Explore. The scenario name, change count, undo, redo and save apply to the whole scenario. The panel collapses to an icon strip.
 3. **Map**. Fill the space between the panels. Keep placed features visible across tasks. Switching tasks cancels unfinished placement and clears the active editor while retaining completed changes.
-4. **Task controls**. Show only the relevant tools in the map action bar. Hide unrelated change rows. Show data ages in Explore, warning when a source is past its sync interval.
+4. **Task controls**. Show only the relevant tools in the map action bar. The left panel lists every change of the scenario in every task. Show data ages in Explore, warning when a source is past its sync interval.
 
    | Task | Left panel | Map tools |
    |---|---|---|
-   | Explore | Time, weather and all changes | View, service, limit, legend and scenario picker |
-   | Stations | Station changes | Add a station or select crews to edit |
-   | Works | Road changes | Pick a street and edit closure and direction |
-   | District | Future districts | Choose, turn and place a layout |
-   | Incident | Incidents | Set crew needs, place an incident and switch between Streets and Routes |
-   | Recommend | Scenario summary | Choose a service and constraints, then run the search |
+   | Explore | All changes | View, service, limit, legend and scenario picker |
+   | Stations | All changes | Add a station or select crews to edit |
+   | Works | All changes | Pick a street and edit closure and direction |
+   | District | All changes | Choose, turn and place a layout |
+   | Incident | All changes | Set crew needs, place an incident and switch between Streets and Routes |
+   | Recommend | All changes | Choose a service and constraints, then run the search |
 
 5. **View controls**. Show the top strip in Explore and Incident. Explore offers Streets, Areas, Population and Routes. Mark the current view and service in their lists. The street outlines toggle sits at the bottom of the View list. On coverage maps edit the service limit in minutes and store the change in `limit_s`. Population and Routes have their own legend controls. A view with nothing to draw yet blurs the map under the map buttons and says in large centred text what it needs: Areas before the first coverage result ("Calculating coverage…" while it computes), Routes before an incident is placed. Works and Recommend open on Streets.
 6. **Map controls**. Keep zoom, north, locate, full screen and scale available. Under full screen, one control hides and shows the map buttons (top strip, editors, legends and action bar); the map controls themselves always stay. Remember street outlines per view (core/view/map).

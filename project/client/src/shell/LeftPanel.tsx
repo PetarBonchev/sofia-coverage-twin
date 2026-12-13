@@ -62,7 +62,7 @@ export function LeftPanel({ collapsed, onToggle, screen, onNavigate }: {
         </div>
         <div className="task-hint" data-testid="guide">{t("guide.hint_" + task)}</div>
       </section>}
-      {!collapsed && <ScenarioSection task={screen === "map" ? task : "explore"} />}
+      {!collapsed && <ScenarioSection />}
       {!collapsed && (task === "explore" || screen !== "map") && <DataSection />}
     </aside>
   );
