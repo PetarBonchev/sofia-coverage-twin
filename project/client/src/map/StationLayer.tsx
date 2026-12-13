@@ -9,6 +9,10 @@ import { MAX_CREWS, type ServiceName } from "../scenario/stations";
 import { useMapView } from "./MapViewContext";
 import { useMap } from "./MapContext";
 
+type MarkerSize = "dot" | "small" | "full";
+/** Starting values: a plain dot for the whole city, a small icon for a district, the full icon for streets. */
+export const markerSize = (zoom: number): MarkerSize => (zoom < 11.5 ? "dot" : zoom < 13 ? "small" : "full");
+
 /** One HTML marker per station; its button is drawn with React through a portal. */
 export function StationLayer() {
   const map = useMap();
@@ -17,6 +21,15 @@ export function StationLayer() {
   const s = useStations();
   const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLDivElement }>());
   const [, rerender] = useState(0);
+  // markers shrink as the map zooms out, so the coverage under them stays readable
+  const [size, setSize] = useState<MarkerSize>("full");
+  useEffect(() => {
+    if (!map) return;
+    const update = () => setSize(markerSize(map.getZoom()));
+    update();
+    map.on("zoom", update);
+    return () => { map.off("zoom", update); };
+  }, [map]);
 
   useEffect(() => {
     if (!map) return;
@@ -60,7 +73,7 @@ export function StationLayer() {
           s.selected?.id === st.id ? "selected" : ""].join(" ");
         return createPortal(
           <button type="button" className={cls} data-muted={task === "explore" && (view === "areas" || view === "streets") && st.service !== service}
-            data-station={st.id} data-service={st.service}
+            data-station={st.id} data-service={st.service} data-size={s.selected?.id === st.id ? "full" : size}
             title={t("stations.marker", { name, service: t(`service.${st.service}`), crews: st.crews })}
             aria-label={t("stations.marker", { name, service: t(`service.${st.service}`), crews: st.crews })}
             aria-pressed={s.selected?.id === st.id}
