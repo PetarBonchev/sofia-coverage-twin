@@ -1,6 +1,6 @@
 // Top strip on the map (core/view/layout rule 4): View and Service dropdowns on
 // the left; the limit with the time scale (core/view/time-scale) on the right.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useRun } from "../run/RunContext";
 import { useScenario } from "../scenario/ScenarioContext";
@@ -9,6 +9,7 @@ import { SERVICES, useMapView, VIEWS, type MapView, type Service } from "./MapVi
 import { PopulationBox, usePopulation, type PopMode } from "./PopulationView";
 import { RoutesBox } from "./RoutesView";
 import { legend, limitsOf } from "./timeScale";
+import { OutlinesToggle } from "./MapDetails";
 
 const VIEW_GLYPH: Record<MapView, GlyphName> = { streets: "streets", areas: "areas", population: "people", routes: "routes" };
 const SERVICE_GLYPH: Record<Service, GlyphName> = { ambulance: "ambulance", fire: "fire" };
@@ -26,9 +27,9 @@ function useOutside(open: boolean, close: () => void) {
   return ref;
 }
 
-export function Dropdown<T extends string>({ label, value, items, glyph, name, onChange, testId }: {
+export function Dropdown<T extends string>({ label, value, items, glyph, name, onChange, testId, footer }: {
   label: string; value: T; items: readonly T[]; glyph: (v: T) => GlyphName; name: (v: T) => string;
-  onChange: (v: T) => void; testId: string;
+  onChange: (v: T) => void; testId: string; footer?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, () => setOpen(false));
@@ -39,7 +40,8 @@ export function Dropdown<T extends string>({ label, value, items, glyph, name, o
         <span className="muted">{label}</span> <span className="dropdown-value">{name(value)}</span> <Glyph name="chevronDown" />
       </button>
       {open && (
-        <ul role="listbox" aria-label={label} className="dropdown-list box">
+        <div className="dropdown-list box">
+        <ul role="listbox" aria-label={label}>
           {items.map((v) => (
             <li key={v} role="option" aria-selected={v === value}>
               <button type="button" onClick={() => { onChange(v); setOpen(false); }}>
@@ -49,6 +51,8 @@ export function Dropdown<T extends string>({ label, value, items, glyph, name, o
             </li>
           ))}
         </ul>
+        {footer}
+        </div>
       )}
     </div>
   );
@@ -121,7 +125,7 @@ export function TopStrip() {
     <div className="top-strip" data-testid="top-strip">
       <div className="top-left" data-testid="top-strip-left">
         <Dropdown testId="view-dropdown" label={t("map.view")} value={v.view} items={v.task === "incident" ? ["streets", "routes"] : VIEWS} glyph={(x) => VIEW_GLYPH[x]}
-          name={(x) => t(`map.views.${x}`)} onChange={v.setView} />
+          name={(x) => t(`map.views.${x}`)} onChange={v.setView} footer={<OutlinesToggle />} />
         {v.view === "routes" ? null : v.view === "population" ? <ShowDropdown /> : (
           <Dropdown testId="service-dropdown" label={t("map.service")} value={v.service} items={SERVICES}
             glyph={(x) => SERVICE_GLYPH[x]} name={(x) => t(`service.${x}`)} onChange={v.setService} />

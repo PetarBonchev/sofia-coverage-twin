@@ -103,13 +103,28 @@ export function MapDetails() {
   </div>, host);
 }
 
-export function Outlines() {
-  const { t } = useTranslation();
+const OUTLINES_EVENT = "sct-outlines";
+const outlinesKey = (view: string) => "sct.outlines." + view;
+const readOutlines = (view: string) => (localStorage.getItem(outlinesKey(view)) ?? String(view === "streets")) === "true";
+
+/** Street outlines for the current view, remembered per view (core/view/map rule 1). */
+export function useOutlines(): [boolean, () => void] {
   const { view } = useMapView();
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const changed = () => bump((n) => n + 1);
+    window.addEventListener(OUTLINES_EVENT, changed);
+    return () => window.removeEventListener(OUTLINES_EVENT, changed);
+  }, []);
+  const value = readOutlines(view);
+  const toggle = () => { localStorage.setItem(outlinesKey(view), String(!value)); window.dispatchEvent(new Event(OUTLINES_EVENT)); };
+  return [value, toggle];
+}
+
+/** Shows or hides the outline layer; the toggle itself lives in the View dropdown. */
+export function Outlines() {
   const map = useMap();
-  const key = "sct.outlines." + view;
-  const [settings, set] = useState<Record<string, boolean>>({});
-  const value = settings[key] ?? (localStorage.getItem(key) ?? String(view === "streets")) === "true";
+  const [value] = useOutlines();
   useEffect(() => {
     if (!map) return;
     let stale = false;
@@ -118,9 +133,13 @@ export function Outlines() {
     });
     return () => { stale = true; };
   }, [map, value]);
-  return <label className="outlines box"><input type="checkbox" checked={value} onChange={() => {
-    localStorage.setItem(key, String(!value)); set({ ...settings, [key]: !value });
-  }} />{t("guide.outlines")}</label>;
+  return null;
+}
+
+export function OutlinesToggle() {
+  const { t } = useTranslation();
+  const [value, toggle] = useOutlines();
+  return <label className="dropdown-extra"><input type="checkbox" checked={value} onChange={toggle} />{t("guide.outlines")}</label>;
 }
 
 type District = { properties: {name_en: string; name_bg: string}; geometry: {coordinates: Point[][][]} };

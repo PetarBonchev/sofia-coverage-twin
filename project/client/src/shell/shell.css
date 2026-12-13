@@ -114,7 +114,8 @@
 .dropdown { position: relative; }
 .dropdown-button { display: inline-flex; gap: 6px; align-items: center; height: 36px; padding: 0 12px; }
 .dropdown-value { font-weight: 500; }
-.dropdown-list { position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; list-style: none; margin: 0; padding: 4px 0; z-index: 5; }
+.dropdown-list { position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; padding: 4px 0; z-index: 5; }
+.dropdown-list ul { list-style: none; margin: 0; padding: 0; }
 .dropdown-list button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 8px 12px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--color-text); }
 .dropdown-list button:hover { background: var(--color-accent-light); }
 .dropdown-list li[aria-selected="true"] button { background: var(--color-accent-light); }
@@ -314,8 +315,7 @@
 .station-marker.selected { outline: 3px solid var(--color-text); outline-offset: 2px; }
 .map-legends, .map-legends .feedback { pointer-events: none; }
 .map-legends > :not(.feedback) { pointer-events: auto; }
-.map-area:has(.station-editor) .outlines { bottom: auto; top: 204px; }
-.outlines { position: absolute; right: 12px; bottom: 56px; padding: 5px 8px; display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.dropdown-extra { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 8px 12px 4px; border-top: 1px solid var(--color-border); font-size: 13px; cursor: pointer; white-space: nowrap; }
 .place-popup { min-width: 205px; color: var(--color-text); font: 13px/1.65 var(--font-sans); }
 .place-popup .link { float: right; padding: 0 2px 0 10px; font-size: 18px; }
 .district-label { display:none; pointer-events:none; font: 600 12px var(--font-sans); text-shadow: 0 0 3px white, 0 0 4px white, 0 1px 2px white; color:var(--color-text); }

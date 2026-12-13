@@ -59,23 +59,27 @@ test("first-use walkthrough, every task, station and place inspection", async ({
 test("street outlines are independent, persistent and off by default on heat maps", async ({page}) => {
   await page.goto("/");
   await idle(page);
+  // the toggle sits at the bottom of the View dropdown
   const toggle = page.getByLabel("Street outlines");
+  const openView = async () => { if (!(await toggle.isVisible())) await page.getByRole("button", {name:/^View: /}).click(); };
+  const choose = async (view: RegExp) => { await openView(); await page.getByRole("option", {name:view}).click(); await openView(); };
   const visibility = () => page.evaluate(() => (window as unknown as W).__sctMap.getLayoutProperty("street-edges", "visibility"));
+  await openView();
   await expect(toggle).toBeChecked();
   await toggle.uncheck();
   await expect.poll(visibility).toBe("none");
-  await page.getByRole("button", {name:"View: Streets"}).click();
-  await page.getByRole("option", {name:/Population/}).click();
+  await choose(/Population/);
   await expect(toggle).not.toBeChecked();
   await toggle.check();
   await expect.poll(visibility).toBe("visible");
   await page.reload();
   await idle(page);
+  await openView();
   await expect(toggle).not.toBeChecked();
-  await page.getByRole("button", {name:"View: Streets"}).click();
-  await page.getByRole("option", {name:/Population/}).click();
+  await choose(/Population/);
   await expect(toggle).toBeChecked();
   await toggle.uncheck();
+  await page.keyboard.press("Escape");
   await page.waitForFunction(() => (window as any).__sctPopulation?.match(/^present\|true\|\d+/));
   await idle(page);
   await page.screenshot({path:"../board/shots/P8-08/population.png"});

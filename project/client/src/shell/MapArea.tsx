@@ -101,7 +101,7 @@ export function MapArea({ fullScreen, onFullScreen, actionBarHidden, onToggleAct
         <CompareLegend /><WorksLegend /><DistrictLegend />
         <div className="feedback"><ChangeFeedback /><Activity /></div>
       </div>}
-      {!fullScreen && <Outlines />}
+      <Outlines />
       <div className="map-controls box" role="group" aria-label={t("map.label")} data-testid="map-controls">
         <GlyphButton name="plus" label={t("map.zoom_in")} onClick={() => map?.zoomIn()} />
         <GlyphButton name="minus" label={t("map.zoom_out")} onClick={() => map?.zoomOut()} />

@@ -27,7 +27,7 @@
    | Incident | Incidents | Set crew needs, place an incident and switch between Streets and Routes |
    | Recommend | Scenario summary | Choose a service and constraints, then run the search |
 
-5. **View controls**. Show the top strip in Explore and Incident. Explore offers Streets, Areas, Population and Routes. Mark the current view and service in their lists. On coverage maps edit the service limit in minutes and store the change in `limit_s`. Population and Routes have their own legend controls. Works and Recommend open on Streets.
+5. **View controls**. Show the top strip in Explore and Incident. Explore offers Streets, Areas, Population and Routes. Mark the current view and service in their lists. The street outlines toggle sits at the bottom of the View list. On coverage maps edit the service limit in minutes and store the change in `limit_s`. Population and Routes have their own legend controls. Works and Recommend open on Streets.
 6. **Map controls**. Keep zoom, north, locate, full screen and scale available. Allow the task bar to collapse and reopen. Remember street outlines per view (core/view/map).
 7. **Right: results panel**
    - Header: "Results", an export icon and an expand icon. Export appears only there.
