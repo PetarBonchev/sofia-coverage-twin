@@ -1,8 +1,9 @@
 ---
 id: Q12
-status: open
+status: answered
 blocks:
 asked: 2026-12-13
+answer: 1.
 ---
 Which position should the editable colour legend use? Compare the two P10-02 screenshots and research/legend-placement.md.
 
