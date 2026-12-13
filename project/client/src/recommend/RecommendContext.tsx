@@ -1,6 +1,6 @@
 // The recommendation being asked for and its answer (recommend/logic). It answers for the scenario as it
 // was when asked; a later edit marks it out of date until it is asked again.
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "../api/client";
 import { useMapView } from "../map/MapViewContext";
 import { runJob, runsApi } from "../run/runs";
@@ -19,7 +19,7 @@ type Ctx = {
 const RecCtx = createContext<Ctx | null>(null);
 
 export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { children: ReactNode; api?: typeof runsApi; pollMs?: number }) {
-  const { scenario, edit } = useScenario();
+  const { scenario, edit, session } = useScenario();
   const { service } = useMapView();
   const [formOpen, setFormOpen] = useState(false);
   const [form, setFormState] = useState<RecForm>({ service, ...DEFAULT_FORM });
@@ -66,6 +66,8 @@ export function RecommendProvider({ children, api = runsApi, pollMs = 400 }: { c
   }, [start, scenario]);
   const stop = useCallback(() => { seq.current++; setStatus(result ? "done" : "idle"); setProgress(0); }, [result]);
   const clear = useCallback(() => { seq.current++; setResult(null); setStatus("idle"); setError(null); select(null); setAsked(null); }, []);
+  // a recommendation belongs to the scenario it was asked for
+  useEffect(() => { if (session.n > 0) clear(); }, [session.n, clear]);
   const use = useCallback((at: "ideal" | "spots") => {
     if (!result) return;
     edit({ stations: stationsToUse(result, at) });

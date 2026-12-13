@@ -19,7 +19,7 @@ export function KpiProvider({ children, api = runsApi, pollMs = 400 }: { childre
   const seq = useRef(0);
   const ran = run.result;                       // a new coverage result means a new scenario state
   useEffect(() => {
-    if (!ran) return;
+    if (!ran) { seq.current++; setResult(null); setLoading(false); setFailed(false); return; }
     const mine = ++seq.current;
     setLoading(true);
     setFailed(false);

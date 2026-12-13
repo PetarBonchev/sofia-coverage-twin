@@ -39,10 +39,15 @@ export function StreetColours() {
 
   // Idle callbacks can fire out of order on slow tiles. Only the current scenario may paint.
   useEffect(() => {
-    if (!map || (!diff && !result)) return;
+    if (!map) return;
     let stale = false;
     whenReady(map, () => {
       if (stale || !map.getSource("streets")) return;
+      if (!diff && !result) {                      // no result (a new scenario): neutral streets, nothing left over
+        map.removeFeatureState({ source: "streets", sourceLayer: "streets" });
+        delete (window as unknown as { __sctPainted?: string }).__sctPainted;
+        return;
+      }
       const colours = diff ? diffColours(diff) : streetColours(result!.street_time_s[service], limit, max);
       paintStreets(map, colours);
       const key = diff ? `compare|${cmp.result?.data_version_b}|${service}|${colours.length}`

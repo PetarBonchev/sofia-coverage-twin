@@ -17,7 +17,11 @@ type Ctx = {
   open: (s: SavedScenario) => void;
   load: (body: ScenarioBody) => void;
   newScenario: () => void;
+  /** Changes when another scenario takes the editor's place: results of the previous one no longer apply. */
+  session: Session;
 };
+
+export type Session = { n: number; kind: "start" | "new" | "open" | "load" };
 
 const ScenarioCtx = createContext<Ctx | null>(null);
 
@@ -28,6 +32,8 @@ export function ScenarioProvider({ children, api = scenariosApi }: { children: R
   const [savedBody, setSavedBody] = useState<ScenarioBody | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
+  const [session, setSession] = useState<Session>({ n: 0, kind: "start" });
+  const next = useCallback((kind: Session["kind"]) => setSession((s) => ({ n: s.n + 1, kind })), []);
   const { set, value, reset } = h;
 
   const edit = useCallback((patch: Partial<ScenarioBody>) => set({ ...value, ...patch }), [set, value]);
@@ -53,7 +59,8 @@ export function ScenarioProvider({ children, api = scenariosApi }: { children: R
     setSaved(s);
     setSavedBody(body);
     setError(null);
-  }, [reset]);
+    next("open");
+  }, [reset, next]);
 
   // a scenario from a link (export/logic rule 4): shown as it is, not saved yet
   const load = useCallback((body: ScenarioBody) => {
@@ -62,7 +69,8 @@ export function ScenarioProvider({ children, api = scenariosApi }: { children: R
     setSaved(null);
     setSavedBody(null);
     setError(null);
-  }, [reset]);
+    next("load");
+  }, [reset, next]);
 
   const newScenario = useCallback(() => {
     pinVersion(null);
@@ -71,13 +79,14 @@ export function ScenarioProvider({ children, api = scenariosApi }: { children: R
     setSaved(null);
     setSavedBody(null);
     setError(null);
-  }, [reset]);
+    next("new");
+  }, [reset, next]);
 
   const ctx = useMemo<Ctx>(() => ({
     scenario: value, edit, undo: h.undo, redo: h.redo, canUndo: h.canUndo, canRedo: h.canRedo,
     name, setName, saved, dirty: savedBody !== value || (saved?.name ?? "") !== name,
-    saving, error, save, open, load, newScenario,
-  }), [value, edit, h.undo, h.redo, h.canUndo, h.canRedo, name, saved, savedBody, saving, error, save, open, load, newScenario]);
+    saving, error, save, open, load, newScenario, session,
+  }), [value, edit, h.undo, h.redo, h.canUndo, h.canRedo, name, saved, savedBody, saving, error, save, open, load, newScenario, session]);
 
   return <ScenarioCtx.Provider value={ctx}>{children}</ScenarioCtx.Provider>;
 }

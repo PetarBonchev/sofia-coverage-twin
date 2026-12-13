@@ -12,7 +12,7 @@
 
 ## Rules
 1. **First use**. Give each task a one-line next step. Label actions with verbs or familiar tool names. Map symbols have hover hints and accessible labels.
-2. **Computing**. Immediately show the queued state, then the active step and progress on the map and in Results. Mute old KPIs and fade previous street colours. Clear a superseded area grid and ignore late replies. A new district keeps a loading label at the placement point until its geometry draws.
+2. **Computing**. Immediately show the queued state, then the active step and progress on the map and in Results. Mute old KPIs and fade previous street colours. Clear a superseded area grid and ignore late replies. Results belong to their scenario: New, opening a saved scenario or a link clears the previous street colours, KPIs and recommendation at once. A new scenario then starts like the app, on Run or the first edit; an opened one computes right away. A new district keeps a loading label at the placement point until its geometry draws.
 3. **Empty**. Show one useful next step. In Results explain how to choose a task or run the current scenario.
 4. **Error**: one sentence where it happened, saying what went wrong and what to do, in the error colour. No pop-up windows.
 5. **Out-of-date data**: shown as text in the Data section of the left panel (core/view/layout). No badges.

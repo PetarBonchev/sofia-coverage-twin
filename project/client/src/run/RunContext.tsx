@@ -19,13 +19,14 @@ const RunCtx = createContext<RunState | null>(null);
 export const POLL_MS = 150;
 
 export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { children: ReactNode; api?: typeof runsApi; pollMs?: number }) {
-  const { scenario, canUndo } = useScenario();
+  const { scenario, canUndo, session } = useScenario();
   const [status, setStatus] = useState<RunState["status"]>("idle");
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<CoverageResult | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [wanted, setWanted] = useState(false);
   const seq = useRef(0);
+  const shown = useRef(session.n);
 
   const start = useCallback(async (body: typeof scenario) => {
     const update = begin("coverage");
@@ -65,9 +66,18 @@ export function RunProvider({ children, api = runsApi, pollMs = POLL_MS }: { chi
 
   // once asked for, the result follows the scenario
   useEffect(() => {
+    if (session.n !== shown.current) {              // another scenario: the old result does not belong to it
+      shown.current = session.n;
+      seq.current++;
+      setResult(null);
+      setStatus("idle");
+      setProgress(0);
+      setError(null);
+      if (session.kind === "new") { setWanted(false); return; }   // a new scenario starts like the app: on Run or the first edit
+    }
     if (wanted) void start(scenario);
     else if (canUndo) setWanted(true);
-  }, [wanted, canUndo, scenario, start]);
+  }, [wanted, canUndo, scenario, start, session]);
 
   const run = useCallback(() => {
     if (wanted) void start(scenario);
