@@ -7,6 +7,8 @@ Researched 2026-12-13 for a rethink of how ambulances are modelled (today: every
 | Fact | Value | Source | Confidence |
 |---|---|---|---|
 | Calls handled by ЦСМП София | 137,000 in 2024 (≈ 375 a day, ≈ 16 an hour on average) | Director G. Gelev to BTA, Dec 2025 [BTA90] | medium (an interview, not a report) |
+| Same, 2023 | 134,337 calls to addresses | skener.news, 2024 [SK23] | medium (secondary report of ЦСМП figures) |
+| Same, 2018 | 71,492 in the first half (≈ 143,000 a year) | zdrave.net snippet [ZD70] | low |
 | Same, older | 431 calls a day (2012) | Capital, 2012 [CAP12] | low (old) |
 | Share of calls that are not real emergencies | "70 % of signals are false" (old article) | zdrave.net [ZD70] | low |
 | Calls by hour of day | not published | — | — |
@@ -18,16 +20,18 @@ Researched 2026-12-13 for a rethink of how ambulances are modelled (today: every
 | Bulgaria, people served by ЦСМП, share hospitalised | 32.3 % (2024), 31.9 % (2025), 31.5 % (2023), 25.5 % (2016) | NSI "Здравеопазване" yearbooks [NSI] | high (national) |
 | Sofia, 2015 to 20 June | 71,000 calls, 18,170 taken to hospital ≈ 26 % | puls.bg [PULS15] | medium (old) |
 | Sofia, 2018 first half | 18,909 taken to hospital | utroruse / puls [UR18] | medium |
+| Sofia, 2023 | 37,178 transported of 134,337 calls ≈ **27.7 %** | [SK23] | medium |
+| Sofia, 2018 | 34,418 transported (to 49 hospitals) of ≈ 143,000 calls ≈ 24 % | [SK18] | medium |
 | Sofia by region in NSI tables | the yearbooks have a table by region (Здравеопазване 2023, served by region); the Sofia row is in the PDF | [NSI] | to read |
 
-Starting value: **30 %** of calls end at a hospital, about **70 %** leave the crew free at the patient's address.
+Starting values: **136,000 calls a year** (mean of 2023 and 2024, spread equally over the hours: no hourly data), **28 %** end at a hospital (Sofia 2023), about **72 %** leave the crew free at the patient's address.
 
 ## Supply
 
 | Fact | Value | Source | Confidence |
 |---|---|---|---|
 | Ambulances owned | 100 | [BTA90] | medium |
-| Crews on duty per shift | about 40 (recent); 15–19 per 12-hour shift in 2018 | [BTA90-press], [UR18] | low (two very different numbers) |
+| Crews on duty per shift | about 40 (recent); 15–19 per 12-hour shift in 2018; 19 duty teams in 2012. Owner's estimate: **30 or fewer available in a given hour** (rest, breaks): starting value 30 | [BTA90-press], [UR18] | low (two very different numbers) |
 | Staffing | over 200 of 900 posts empty; seeking 140 medics and 70 nurses | [BTA90], press | medium |
 | Shifts | 12-hour duties | ЦСМП rules [PRAV] | high |
 | Where crews start | mostly the central base near the Central Railway Station; three outposted teams were closed (Todorov) | [TOD] | medium — **check against our station list** |
@@ -46,7 +50,9 @@ Estimate: average time a crew is tied to one call ≈ 60 min (≈ 12 min to get 
 
 ## Hospitals
 
-- No published list of which Sofia hospitals receive ambulances, nor how many each gets. Press: crews "usually go to the state hospitals" [CAP14]; Pirogov, St Anna, Lozenets, St Ekaterina, VMA, Alexandrovska, Tokuda named as emergency receivers in various reports.
+- Transports by ЦСМП София per hospital, 2023 [SK23] (share of 37,178): St Anna 7,943 (21.4 %), Pirogov 6,316 (17.0 %), Tsaritsa Yoanna – ISUL 2,882 (7.8 %), VMA 2,713 (7.3 %), Alexandrovska 2,455 (6.6 %), Sofiamed 824 (2.2 %), Tokuda 768 (2.1 %), Government hospital 187, St Sofia 14. The rest (≈ 35 %) went to hospitals named without counts: National Cardiology Hospital (2,821 in 2018), First City Hospital, MVR hospital, Infectious diseases hospital, City Clinic, Serdika, Second City Hospital, Shipkovenski. 40 of 82 Sofia hospitals took no ambulance patients in 2023; St Ivan Rilski took none in 2018 or 2023; Vita, Nadezhda, Doverie, Evropa handle no emergencies.
+- 2018 [SK18]: St Anna 8,504 and Pirogov ≈ 8,100 at the top, then National Cardiology Hospital 2,821, ISUL 3,266, VMA 1,790.
+- Older notes: Press: crews "usually go to the state hospitals" [CAP14]; Pirogov, St Anna, Lozenets, St Ekaterina, VMA, Alexandrovska, Tokuda named as emergency receivers in various reports.
 - Pirogov children's emergency: 220–240 children a day, under 1 % by ambulance [PIR].
 - Fallback: hospitals with an emergency department from OSM plus a hand-kept list, patient taken to the nearest one (or by a distance-decay share).
 
@@ -59,6 +65,8 @@ Estimate: average time a crew is tied to one call ≈ 60 min (≈ 12 min to get 
 
 ## Sources
 
+- [SK23] http://skener.news/2024/05/08/най-много-линейки-в-софия-хвърчат-към/ (2023 figures)
+- [SK18] https://skener.news/2019/01/29/линейките-в-софия-карат-най-много-болн/ (2018 figures)
 - [BTA90] https://www.bta.bg/bg/news/bulgaria/1025332-v-tsentara-za-speshna-meditsinska-pomosht-v-sofiya-otbelyazvat-90-godini-ot-sazd ; https://www.bta.bg/en/news/1024927-sofia-emergency-medical-centre-marks-90th-anniversary
 - [BTA90-press] https://pirinsko.com/speshnata-pomosht-se-e-otzovala-na-137-hilqdi-povikvaniq-za-godina-171616/
 - [NSI] https://www.nsi.bg/file/33011/Zdraveopazvane_2025.pdf ; https://www.nsi.bg/sites/default/files/files/publications/Zdraveopazvane_2024.pdf ; https://www.nsi.bg/sites/default/files/files/publications/Zdraveopazvane_2023.pdf
