@@ -62,8 +62,9 @@ export function width(extra = 0): ExpressionSpecification {
 
 export function tileUrl(base: string, source: string, dataVersion?: string | null): string {
   const q = dataVersion ? `?data_version=${encodeURIComponent(dataVersion)}` : "";
-  // These vector tile schemas changed without a change of OSM version.
-  const schema = source === "buildings" || source === "parks" ? (q ? "&" : "?") + "style=2" : "";
+  // These vector tile schemas changed without a change of OSM version (streets: lighter far out); a new marker
+  // also keeps a browser from using a tile it kept from before.
+  const schema = source === "buildings" || source === "parks" || source === "streets" ? (q ? "&" : "?") + "style=2" : "";
   return `${base.replace(/\/$/, "")}/${source}/{z}/{x}/{y}${q}${schema}`;
 }
 

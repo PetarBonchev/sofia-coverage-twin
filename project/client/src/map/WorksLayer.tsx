@@ -65,7 +65,10 @@ export function WorksLayer() {
       for (const state of ["full", "partial"] as const) {
         for (const [suffix, list, offset] of [["both", both, 0], ["one", one, 3]] as const) {
           const id = `works-${state}-${suffix}`;
-          const filter = ["in", ["id"], ["literal", ids(list, state, suffix === "both")]] as never;
+          const want = ids(list, state, suffix === "both");
+          // a layer only while it has streets: each one goes over every street of every tile it is given
+          if (!want.length) { if (map.getLayer(id)) map.removeLayer(id); continue; }
+          const filter = ["in", ["id"], ["literal", want]] as never;
           if (!map.getLayer(id)) {
             map.addLayer({ id, type: "line", source: "streets", "source-layer": "streets", filter,
               layout: { "line-cap": "butt" },
@@ -83,6 +86,8 @@ export function WorksLayer() {
     if (!w.picking) return;
     map.getCanvas().style.cursor = "crosshair";
     const click = (e: MapMouseEvent) => {
+      // far out the street tiles carry no end nodes and a click is too coarse: go in to street level first
+      if (map.getZoom() <= 12) { map.easeTo({ center: e.lngLat, zoom: 15, duration: 450 }); return; }
       const box: [[number, number], [number, number]] = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
       const feats = map.queryRenderedFeatures(box, { layers: ["streets"] }).map(toSegment).filter((s): s is Segment => s !== null);
       if (!feats.length) { w.select(null); return; }       // off the streets: let go of the chosen works
