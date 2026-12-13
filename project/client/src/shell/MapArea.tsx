@@ -27,6 +27,8 @@ import { onPinned, pinnedVersion } from "../api/pin";
 import { StreetColours } from "../map/StreetColours";
 import { TopStrip } from "../map/TopStrip";
 import { ViewHint } from "../map/ViewHint";
+import { use3d } from "../map/view3d";
+import { VIEW_3D } from "../map/style";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
 import { Glyph, GlyphButton } from "../style/glyphs";
 
@@ -68,6 +70,16 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
   const version = versions === undefined ? undefined
     : versions === null ? null : pinned && versions.includes(pinned) ? pinned : versions[0] ?? null;
   const ctx = useMemo(() => ({ map, setMap }), [map]);
+  // the 3D switch appears where 3D begins, and stays there to turn it back on
+  const [on3d, set3d] = use3d();
+  const [close, setClose] = useState(false);
+  useEffect(() => {
+    if (!map) return;
+    const z = () => setClose(map.getZoom() >= VIEW_3D.zoom);
+    z();
+    map.on("zoomend", z);
+    return () => { map.off("zoomend", z); };
+  }, [map]);
   const locate = () => navigator.geolocation?.getCurrentPosition(
     (p) => map?.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 15 }),
     () => {},
@@ -115,6 +127,7 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
           onClick={() => onFullScreen(!fullScreen)} />
         <GlyphButton name={buttonsHidden ? "eyeOff" : "eye"} label={t(buttonsHidden ? "map.show_buttons" : "map.hide_buttons")}
           onClick={onToggleButtons} />
+        {close && <GlyphButton name="cube" label={t("map.view_3d")} pressed={on3d} onClick={() => set3d(!on3d)} />}
       </div>
       {shown && (
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">

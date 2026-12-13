@@ -1,7 +1,8 @@
 import { useContext, useEffect, useRef } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MapContext } from "./MapContext";
-import { baseStyle, pitchFor, SOFIA } from "./style";
+import { baseStyle, SOFIA } from "./style";
+import { apply3d, on3dChange, pitchAt } from "./view3d";
 
 /** Absolute: MapLibre fetches tiles in a web worker, which cannot resolve "/tiles". */
 export const tilesBase = () => new URL("/tiles", window.location.href).href;
@@ -15,6 +16,7 @@ export function BaseMap({ dataVersion }: { dataVersion?: string | null }) {
     let map: import("maplibre-gl").Map | null = null;
     let gone = false;
     let tiltFrame = 0;
+    let stop3d = () => {};
     import("maplibre-gl").then(({ Map }) => {
       if (gone || !ref.current) return;
       try {
@@ -35,19 +37,25 @@ export function BaseMap({ dataVersion }: { dataVersion?: string | null }) {
         cancelAnimationFrame(tiltFrame);
         tiltFrame = requestAnimationFrame(() => {
           if (gone || m.isMoving()) return;      // the next moveend tilts
-          const want = pitchFor(m.getZoom());
+          const want = pitchAt(m.getZoom());
           if (Math.abs(want - m.getPitch()) > 0.1) m.easeTo({ pitch: want, duration: 600 });
         });
       };
       m.on("moveend", tilt);
+      // the 3D switch (view3d): layers and pitch follow it at once
+      stop3d = on3dChange(() => { apply3d(m); tilt(); });
       // the attribution starts closed as its (i), so it never covers the action bar
-      m.once("load", () => m.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
+      m.once("load", () => {
+        m.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+        apply3d(m);
+      });
       (window as unknown as { __sctMap?: unknown }).__sctMap = map;
       setMap(map);
     }).catch(() => {});                          // MapLibre cannot load here (tests)
     return () => {
       gone = true;
       cancelAnimationFrame(tiltFrame);
+      stop3d();
       setMap(null);
       map?.remove();
       delete (window as unknown as { __sctMap?: unknown }).__sctMap;

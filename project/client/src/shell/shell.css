@@ -43,6 +43,7 @@
 .map-controls { position: absolute; top: 66px; right: 14px; display: flex; flex-direction: column; }
 .map-controls .btn { border: 0; border-radius: 0; background: none; }
 .map-controls .btn + .btn { border-top: 1px solid var(--color-border); }
+.map-controls .btn[aria-pressed="true"] { color: var(--color-accent); background: var(--color-accent-light); }
 .action-bar { position: absolute; bottom: 14px; left: 14px; right: 14px; display: flex; justify-content: center; gap: 6px; white-space: nowrap; pointer-events: none; }
 .action-bar > * { pointer-events: auto; }
 .action-bar .btn { display: inline-flex; gap: 6px; align-items: center; padding: 7px 10px; font-size: 13px; border-color: var(--color-map-box-border); }
