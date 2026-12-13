@@ -11,7 +11,7 @@ export function EdgeTab({ side, label, onClick }: { side: "left" | "right"; labe
       <svg className="edge-tab-shape" width="35" height="66" viewBox="0 0 35 66" aria-hidden="true">
         <path d={SHAPE} />
       </svg>
-      <span className="edge-tab-arrow"><Glyph name={side === "left" ? "chevronRight" : "chevronLeft"} size={20} /></span>
+      <span className="edge-tab-arrow"><Glyph name={side === "left" ? "chevronRight" : "chevronLeft"} /></span>
     </button>
   );
 }
