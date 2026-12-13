@@ -16,7 +16,7 @@ async function immediate(page: Page, action: () => Promise<unknown>, text: strin
       if (!start) return;
       const selector = job ? ".feedback .activity" : ".feedback .change-feedback";
       const nodes = Array.from(document.querySelectorAll<HTMLElement>(selector));
-      if (nodes.length !== 2 || !nodes.every(el => el.offsetHeight && el.innerText.includes(text))) return;
+      if (nodes.length !== 1 || !nodes.every(el => el.offsetHeight && el.innerText.includes(text))) return;   // on the map only
       w.elapsed = performance.now() - start;
       observer.disconnect();
       events.forEach(e => document.removeEventListener(e, mark, true));

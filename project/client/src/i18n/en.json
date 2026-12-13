@@ -1,5 +1,17 @@
 {
   "work": {
+    "busy_map": "Loading map",
+    "scenarios": "Loading scenarios",
+    "scenario_open": "Opening scenario",
+    "scenario_save": "Saving scenario",
+    "scenario_delete": "Deleting scenario",
+    "stations": "Loading stations",
+    "crews": "Saving crews",
+    "presets": "Loading district layouts",
+    "districts": "Loading districts",
+    "street": "Loading street",
+    "space": "Checking room for the district",
+    "data": "Loading data sources",
     "inspect": "Inspecting place",
     "optimizing": "Choosing sites",
     "waiting": "Waiting for worker",

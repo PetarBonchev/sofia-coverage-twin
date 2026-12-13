@@ -1,5 +1,3 @@
-import { ChangeFeedback } from "../run/ChangeFeedback";
-import { Activity } from "../run/activity";
 // core/view/layout rule 7: the results panel and the full Results screen (kpis/logic).
 import { useTranslation } from "react-i18next";
 import { Glyph, GlyphButton } from "../style/glyphs";
@@ -138,7 +136,6 @@ export function ResultsPanel({ onExpand, onCompare, collapsed, onToggle }: {
         </span>
       </header>
       <div className="results-body">
-        <div className="feedback"><ChangeFeedback /><Activity /></div>
         {!cmp.active && !rec.result && <LiveBlock />}
         {cmp.active ? <ComparePanel onExpand={onCompare ?? onExpand} /> : rec.result ? <RecommendPanel /> : result ? (
           <div className="kpis" aria-busy={loading}>
