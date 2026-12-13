@@ -43,7 +43,10 @@
 .map-controls { position: absolute; top: 66px; right: 14px; display: flex; flex-direction: column; }
 .map-controls .btn { border: 0; border-radius: 0; background: none; }
 .map-controls .btn + .btn { border-top: 1px solid var(--color-border); }
-.map-controls .btn[aria-pressed="true"] { color: var(--color-accent); background: var(--color-accent-light); }
+/* left of the controls column, under the top strip */
+.view-3d { position: absolute; top: 66px; right: 47px; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px;
+  font-weight: 600; color: var(--color-muted); background: white; }
+.view-3d[aria-pressed="true"] { color: var(--color-accent); background: var(--color-accent-light); border-color: var(--color-accent); }
 .action-bar { position: absolute; bottom: 14px; left: 14px; right: 14px; display: flex; justify-content: center; gap: 6px; white-space: nowrap; pointer-events: none; }
 .action-bar > * { pointer-events: auto; }
 .action-bar .btn { display: inline-flex; gap: 6px; align-items: center; padding: 7px 10px; font-size: 13px; border-color: var(--color-map-box-border); }
@@ -300,14 +303,15 @@
 .live-tip { position: absolute; top: 18px; transform: translateX(-50%); padding: 3px 6px; font-size: 12px; white-space: nowrap; pointer-events: none; }
 .live-table summary { cursor: pointer; color: var(--color-muted); font-size: 12px; }
 .activity { font-size: 12px; font-weight: 500; background: var(--color-accent); color: white; padding: 6px 10px; border-radius: 6px; }
-.task-choice { margin: 12px; padding: 12px; background: var(--color-accent-light); color: var(--color-text); border-radius: 8px; font-size: 12px; line-height: 1.45; }
-.task-title { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--color-muted); }
-.task-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
-.task-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px;
-  background: none; color: var(--color-text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
-.task-item:hover { background: rgb(255 255 255 / 60%); }
-.task-item.selected { background: white; border-color: var(--color-map-box-border); color: var(--color-accent); font-weight: 600; }
-.task-hint { color: var(--color-muted); }
+/* Actions: rows like the navigation; the chosen task is marked by a blue edge fading into the panel */
+.task-choice .section-title { margin-bottom: 6px; }
+.task-list { display: flex; flex-direction: column; margin: 0 -16px 8px; }
+.task-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 18px; border: 0; background: none;
+  color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.task-item:hover:not(.selected) { background: rgb(23 43 66 / 5%); }
+.task-item.selected { color: var(--color-accent); font-weight: 600;
+  background: linear-gradient(90deg, var(--color-accent-light), transparent 85%); box-shadow: inset 3px 0 var(--color-accent); }
+.task-hint { font-size: 12px; line-height: 1.45; color: var(--color-muted); }
 .left:not(.left-collapsed) { width: 236px; }
 .nav-item { padding-block: 6px; }
 .nav-item.selected { box-shadow: inset 3px 0 var(--color-accent); }

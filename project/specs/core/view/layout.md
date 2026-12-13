@@ -14,7 +14,7 @@
    - Desktop browser is the target, from 1366×768 up to 4K.
    - Tablet: view only (map and results), no editing.
    - Phone: a notice asks for a larger screen.
-2. **Left panel**. Keep the brand and navigation to Map, Results, Scenarios, Compare, Data sources and Settings. On Map, list every task under the heading "Actions", always visible, with the active one marked, and its one-line instruction below. Start in Explore. The scenario name, change count, undo, redo and save apply to the whole scenario. The panel collapses to an icon strip.
+2. **Left panel**. Keep the brand and navigation to Map, Results, Scenarios, Compare, Data sources and Settings. On Map, list every task under the heading "Actions", always visible, as rows like the navigation; the active one has a blue edge fading into the panel, and its one-line instruction below. Start in Explore. The scenario name, change count, undo, redo and save apply to the whole scenario. The panel collapses to an icon strip.
 3. **Map**. Fill the space between the panels. Keep placed features visible across tasks. Switching tasks cancels unfinished placement and clears the active editor while retaining completed changes.
 4. **Task controls**. Show only the relevant tools in the map action bar. Hide unrelated change rows. Show data ages in Explore, warning when a source is past its sync interval.
 

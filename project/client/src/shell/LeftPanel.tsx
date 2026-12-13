@@ -50,8 +50,8 @@ export function LeftPanel({ collapsed, onToggle, screen, onNavigate }: {
           </button>
         ))}
       </nav>
-      {!collapsed && screen === "map" && <div className="task-choice">
-        <h2 id="task-title" className="task-title">{t("guide.task")}</h2>
+      {!collapsed && screen === "map" && <section className="left-section task-choice" aria-labelledby="task-title">
+        <h2 id="task-title" className="section-title">{t("guide.task")}</h2>
         <div role="radiogroup" aria-labelledby="task-title" className="task-list" data-testid="task-mode">
           {tasks.map(x => (
             <button key={x} type="button" role="radio" aria-checked={x === task} data-testid={`task-${x}`}
@@ -61,7 +61,7 @@ export function LeftPanel({ collapsed, onToggle, screen, onNavigate }: {
           ))}
         </div>
         <div className="task-hint" data-testid="guide">{t("guide.hint_" + task)}</div>
-      </div>}
+      </section>}
       {!collapsed && <ScenarioSection task={screen === "map" ? task : "explore"} />}
       {!collapsed && (task === "explore" || screen !== "map") && <DataSection />}
     </aside>

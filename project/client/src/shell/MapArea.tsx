@@ -127,8 +127,14 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
           onClick={() => onFullScreen(!fullScreen)} />
         <GlyphButton name={buttonsHidden ? "eyeOff" : "eye"} label={t(buttonsHidden ? "map.show_buttons" : "map.hide_buttons")}
           onClick={onToggleButtons} />
-        {close && <GlyphButton name="cube" label={t("map.view_3d")} pressed={on3d} onClick={() => set3d(!on3d)} />}
       </div>
+      {/* zoomed in, the 3D switch pops up in the corner left of the controls; it goes when zooming out */}
+      {close && (
+        <button type="button" className="btn box view-3d" aria-pressed={on3d} title={t("map.view_3d")} data-testid="view-3d"
+          onClick={() => set3d(!on3d)}>
+          <Glyph name="cube" size={18} /> <span>{t("map.view_3d_short")}</span>
+        </button>
+      )}
       {shown && (
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">
           {task === "stations" && <button type="button" className={st.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.station")}
