@@ -75,7 +75,8 @@
 .edge-tab-right .edge-tab-shape { transform: scaleX(-1); }
 .edge-tab-right .edge-tab-arrow { right: 0; }
 /* the map's own buttons make room for a tab */
-.app:has(.left-collapsed) .top-strip { left: 48px; }
+.app:has(.left-collapsed) .top-strip, .app:has(.left-collapsed) .map-legends { left: 48px; }
+.map-area.no-strip .map-legends, .map-area.no-strip .map-controls, .map-area.no-strip .view-3d { top: 14px; }
 .app:has(.results-collapsed) .top-strip { right: 48px; }
 .app:has(.results-collapsed) .map-controls { right: 48px; }
 .app:has(.results-collapsed) .view-3d { right: 81px; }

@@ -63,6 +63,8 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
   // once a layout is chosen, the District task keeps placing it
   useEffect(() => { if (task === "district" && dis.mode === null && dis.last) dis.choose(dis.last); }, [task, dis.mode, dis.last]);   // eslint-disable-line react-hooks/exhaustive-deps   // eslint-disable-line react-hooks/exhaustive-deps
   const [map, setMap] = useState<MapLibreMap | null>(null);
+  // without the top strip, the notes, legends and map buttons move up into its place
+  const strip = shown && (task === "explore" || task === "incident");
   // Tiles always name their data version, so a cached tile of an older version is never shown.
   // A pinned version (an opened link) is used when it is still here; otherwise the newest.
   const [versions, setVersions] = useState<string[] | null | undefined>(undefined);
@@ -110,10 +112,10 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
     <MapFocus />
     <DistrictLabels version={version} />
     <MapDetails />
-    <main className="map-area" aria-label={t("map.label")}>
+    <main className={strip ? "map-area" : "map-area no-strip"} aria-label={t("map.label")}>
       {version !== undefined ? <BaseMap dataVersion={version} /> : <div className="map-canvas" data-testid="map-canvas" />}
       <ViewHint />
-      {shown && (task === "explore" || task === "incident") && <TopStrip />}
+      {strip && <TopStrip />}
       {shown && <StationEditor />}
       {shown && <RecommendForm />}
       {shown && !rec.formOpen && !st.selected && st.mode === null && <IncidentEditor />}
