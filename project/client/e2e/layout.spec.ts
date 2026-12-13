@@ -4,14 +4,14 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("left panel collapses to an icon strip and expands again", async ({ page }) => {
+test("left panel collapses to a tab on the screen edge and expands again", async ({ page }) => {
   const panel = page.getByTestId("left-panel");
   const wide = (await panel.boundingBox())!.width;
   await page.getByRole("button", { name: "Collapse panel" }).click();
-  const narrow = (await panel.boundingBox())!.width;
-  expect(narrow).toBeLessThan(70);
-  await expect(page.getByRole("button", { name: "Results", exact: true })).toBeVisible();   // icon with its name
   await expect(page.getByText("This scenario")).toBeHidden();
+  const tab = (await page.getByRole("button", { name: "Expand panel" }).boundingBox())!;
+  expect(tab.x).toBe(0);                                                              // stuck to the edge
+  expect(tab.width).toBeLessThan(30);
   await page.getByRole("button", { name: "Expand panel" }).click();
   expect((await panel.boundingBox())!.width).toBe(wide);
 });
@@ -49,11 +49,13 @@ test("the map buttons hide and come back, on their own and in full screen", asyn
   await expect(page.getByTestId("left-panel")).toHaveCount(0);
 });
 
-test("the results panel collapses to a strip and reopens", async ({ page }) => {
+test("the results panel collapses to a tab on the screen edge and reopens", async ({ page }) => {
   const width = async () => (await page.getByTestId("results-panel").boundingBox())!.width;
   const wide = await width();
   await page.getByRole("button", { name: "Collapse results" }).click();
-  expect(await width()).toBeLessThan(80);
+  const tab = (await page.getByRole("button", { name: "Show results" }).boundingBox())!;
+  expect(tab.x + tab.width).toBeCloseTo(1280, 0);                                     // a tab stuck to the right edge
+  expect(tab.width).toBeLessThan(30);
   await page.getByRole("button", { name: "Show results" }).click();
   expect(await width()).toBe(wide);
 });

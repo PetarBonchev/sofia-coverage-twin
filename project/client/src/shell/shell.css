@@ -14,7 +14,7 @@
 
 /* left panel */
 .left { width: 212px; display: flex; flex-direction: column; border-right: 1px solid var(--color-border); background: var(--color-bg); }
-.left-collapsed { width: 52px; }
+.left-collapsed, .left.left-collapsed { width: 0; border: 0; overflow: visible; position: relative; z-index: 4; }
 .brand { display: flex; gap: 10px; align-items: center; padding: 16px; border-bottom: 1px solid var(--color-border); }
 .brand-name { font-weight: 600; }
 .brand-tagline { font-size: 11px; color: var(--color-muted); }
@@ -33,6 +33,9 @@
 .left-collapsed .left-toggle { margin-left: 0; }
 .left-collapsed .nav-item { padding: 8px 0; justify-content: center; }
 .left { overflow-y: auto; }
+/* thin scrollbars that do not grow under the pointer; the thumb shows while the pointer is over the panel */
+.left, .results-body, .screen-body, .full-results-body { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.left:hover, .results-body:hover, .screen-body:hover, .full-results-body:hover { scrollbar-color: rgb(23 43 66 / 22%) transparent; }
 
 /* map */
 .map-area { position: relative; min-width: 0; container-type: inline-size; }
@@ -57,8 +60,14 @@
 .results-header .btn { border: 0; background: none; }
 .results-title { margin: 0 auto 0 0; font-size: 14px; font-weight: 600; }
 .results-header > .btn-glyph { margin: -4px 6px -4px -8px; color: var(--color-muted); }
-.results-collapsed { width: 52px; align-items: center; padding-top: 8px; }
-.results-collapsed .btn { border: 0; background: none; color: var(--color-muted); }
+.results.results-collapsed { width: 0; border: 0; overflow: visible; position: relative; z-index: 4; }
+/* a collapsed side panel: one small tab stuck to the screen edge */
+.edge-tab { position: absolute; top: 50%; transform: translateY(-50%); width: 18px; height: 48px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-muted); cursor: pointer;
+  box-shadow: 0 1px 4px rgb(23 43 66 / 12%); }
+.edge-tab:hover { color: var(--color-accent); width: 22px; }
+.edge-tab-left { left: 0; border-left: 0; border-radius: 0 8px 8px 0; }
+.edge-tab-right { right: 0; border-right: 0; border-radius: 8px 0 0 8px; }
 .results-body { flex: 1; overflow: auto; }
 .results-footer { border-top: 1px solid var(--color-border); padding: 10px; display: flex; justify-content: center; }
 .btn-plain { border: 0; background: none; display: inline-flex; gap: 8px; align-items: center; }

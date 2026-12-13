@@ -25,8 +25,16 @@ export function LeftPanel({ collapsed, onToggle, screen, onNavigate }: {
 }) {
   const { t } = useTranslation();
   const { task, setTask } = useMapView();
+  // collapsed, the panel leaves only a small tab on the screen edge (layout rule 2)
+  if (collapsed) return (
+    <aside className="left left-collapsed" data-testid="left-panel">
+      <button type="button" className="edge-tab edge-tab-left" aria-label={t("nav.expand")} title={t("nav.expand")} onClick={onToggle}>
+        <Glyph name="chevronRight" size={14} />
+      </button>
+    </aside>
+  );
   return (
-    <aside className={collapsed ? "left left-collapsed" : "left"} data-testid="left-panel">
+    <aside className="left" data-testid="left-panel">
       <div className="brand">
         <Rings size={28} />
         {!collapsed && (

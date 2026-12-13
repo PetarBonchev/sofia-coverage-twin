@@ -14,7 +14,7 @@
    - Desktop browser is the target, from 1366×768 up to 4K.
    - Tablet: view only (map and results), no editing.
    - Phone: a notice asks for a larger screen.
-2. **Left panel**. Keep the brand and navigation to Map, Results, Scenarios, Compare, Data sources and Settings. On Map, list every task under the heading "Actions", always visible, as rows like the navigation; the active one has a blue edge fading into the panel, and its one-line instruction below. Start in Explore. The scenario name, change count, undo, redo and save apply to the whole scenario. The panel collapses to an icon strip.
+2. **Left panel**. Keep the brand and navigation to Map, Results, Scenarios, Compare, Data sources and Settings. On Map, list every task under the heading "Actions", always visible, as rows like the navigation; the active one has a blue edge fading into the panel, and its one-line instruction below. Start in Explore. The scenario name, change count, undo, redo and save apply to the whole scenario. The panel collapses away, leaving one small tab (a chevron) stuck to the screen edge that brings it back. Side panels scroll with a thin scrollbar that shows only while the pointer is over them and does not grow under it.
 3. **Map**. Fill the space between the panels. Keep placed features visible across tasks. Switching tasks cancels unfinished placement and clears the active editor while retaining completed changes.
 4. **Task controls**. Show only the relevant tools in the map action bar. The left panel lists every change of the scenario in every task. Show data ages in Explore, warning when a source is past its sync interval.
 
@@ -31,7 +31,7 @@
 6. **Map controls**. Keep zoom, north, locate, full screen and scale available. Under full screen, one control hides and shows the map buttons (top strip, editors, legends and action bar); the map controls themselves always stay. Remember street outlines per view (core/view/map).
 7. **Right: results panel**
    - Header: a collapse icon, "Results", an export icon and an expand icon. Export appears only there.
-   - Like the left panel, it collapses to a strip at the edge and reopens from there; the map takes the room.
+   - Like the left panel, it collapses to a small tab on the screen edge and reopens from there; the map takes the room.
    - The headline KPI, the other KPIs, and the lowest districts.
    - Compare is one button at the bottom.
    - Expand opens a full Results screen with a layout made for the full width.

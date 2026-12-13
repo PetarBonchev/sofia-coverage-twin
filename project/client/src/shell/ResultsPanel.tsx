@@ -121,9 +121,11 @@ export function ResultsPanel({ onExpand, onCompare, collapsed, onToggle }: {
   const { service } = useMapView();
   const rec = useRecommend();
   const cmp = useCompare();
-  if (collapsed) return (   // layout rule 7: like the left panel, it folds to a strip at the edge
+  if (collapsed) return (   // layout rule 7: like the left panel, it leaves only a small tab on the screen edge
     <aside className="results results-collapsed" aria-label={t("results.title")} data-testid="results-panel">
-      <GlyphButton name="chevronLeft" label={t("results.show")} onClick={onToggle} />
+      <button type="button" className="edge-tab edge-tab-right" aria-label={t("results.show")} title={t("results.show")} onClick={onToggle}>
+        <Glyph name="chevronLeft" size={14} />
+      </button>
     </aside>
   );
   return (
