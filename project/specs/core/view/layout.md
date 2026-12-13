@@ -37,11 +37,11 @@
    Readings (P6-04): the panel shows the service chosen in the top strip: its headline KPI large, its other KPIs, people in white spots, then the lowest districts. Each value carries its difference from the baseline (kpis/logic rule 7), in the ok colour when better and the error colour when worse; a "Compared with" picker under the KPIs chooses the reference scenario (default Now). The lowest districts are the `LOWEST_COUNT` (starting value 5: fits the panel at 1366×768) with the lowest headline KPI; on a tie the longer average time comes first; districts with no people are left out. The full screen shows both services side by side and a table of every district. KPIs follow each finished coverage run and are greyed while a new one computes.
 8. **Full-screen map**
    - Hides the left panel, results panel, top strip and action bar.
-   - Only the map and its controls stay, plus one button that brings everything back.
+   - Only the map and its controls stay. The full-screen control keeps its place among them and brings everything back.
 
 ## Examples
 - A planner chooses District, selects a preset and clicks the placement point. Switching to Works leaves the district on the map.
-- A presenter hides everything: only the map, the map controls and the restore button are visible.
+- A presenter hides everything: only the map and the map controls are visible; the same full-screen control brings the panels back.
 - A planner clicks "Works · Tsarigradsko shose" in the left panel: the map moves to the works.
 - Roads synced weekly, last sync 9 days ago: "Roads 9 days old" in the warning colour.
 

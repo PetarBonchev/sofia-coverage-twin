@@ -105,15 +105,10 @@ export function MapArea({ fullScreen, onFullScreen }: { fullScreen: boolean; onF
         <GlyphButton name="minus" label={t("map.zoom_out")} onClick={() => map?.zoomOut()} />
         <GlyphButton name="compass" label={t("map.north")} onClick={() => map?.resetNorthPitch()} />
         <GlyphButton name="locate" label={t("map.locate")} onClick={locate} />
-        {!fullScreen && <GlyphButton name="expand" label={t("map.full_screen")} onClick={() => onFullScreen(true)} />}
+        {/* one control in one place: it enters full screen and, there, brings the panels back */}
+        <GlyphButton name={fullScreen ? "collapse" : "expand"} label={t(fullScreen ? "map.restore" : "map.full_screen")}
+          onClick={() => onFullScreen(!fullScreen)} />
       </div>
-      {fullScreen && (
-        <div className="restore">
-          <button type="button" className="btn" onClick={() => onFullScreen(false)}>
-            <Glyph name="collapse" /> {t("map.restore")}
-          </button>
-        </div>
-      )}
       {!fullScreen && (
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">
           {task === "stations" && <button type="button" className={st.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.station")}

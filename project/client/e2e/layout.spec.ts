@@ -18,6 +18,11 @@ test("left panel collapses to an icon strip and expands again", async ({ page })
 
 test("full screen hides everything but the map and its controls, restore brings it back", async ({ page }) => {
   await page.screenshot({ path: "../board/shots/P5-02/layout.png" });
+  const slot = async (name: string) => {   // the control's place inside the map: top right, under zoom/north/locate
+    const b = (await page.getByRole("button", { name }).boundingBox())!, m = (await page.getByTestId("map-canvas").boundingBox())!;
+    return { right: Math.round(m.x + m.width - b.x - b.width), top: Math.round(b.y - m.y) };
+  };
+  const before = await slot("Full screen");
   await page.getByRole("button", { name: "Full screen" }).click();
   for (const id of ["left-panel", "results-panel", "top-strip", "action-bar"]) {
     await expect(page.getByTestId(id)).toHaveCount(0);
@@ -25,6 +30,7 @@ test("full screen hides everything but the map and its controls, restore brings 
   await expect(page.getByTestId("map-controls")).toBeVisible();
   const map = (await page.getByTestId("map-canvas").boundingBox())!;
   expect(map.width).toBe(1280);
+  expect(await slot("Show panels")).toEqual(before);
   await page.screenshot({ path: "../board/shots/P5-02/full-screen.png" });
   await page.getByRole("button", { name: "Show panels" }).click();
   await expect(page.getByTestId("left-panel")).toBeVisible();
