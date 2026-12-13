@@ -8,7 +8,7 @@
 
 ## Rules
 1. Use cool grey surfaces, thin borders, 4–8 px corners and restrained shadows for floating controls. Keep the map visible between tools.
-2. Use white panels and dark text. Use a visible blue focus outline and pair colour with text or a recognizable symbol.
+2. Use panels and dark text in the theme's surface colours (rule 9). Use a visible blue focus outline and pair colour with text or a recognizable symbol.
 3. Group related rows with fine separators. Show the current task and its next step together. Give results aligned columns and tabular numbers.
 4. Reserve the blue accent for actions and selection. Describe warnings, errors and completion in words.
 5. Use SVG line glyphs with accessible names on icon-only controls.
@@ -30,3 +30,6 @@
    - Follow core/view/map for terrain and core/view/time-scale for travel time. Check separation at the limit under simulated protanopia and deuteranopia, alongside the divider and words.
    - Compare shows A minus B. Differences within ±10 s are grey `#F2F2F2`. Mix towards purple `#5E3C99` for faster or orange `#E66101` for slower, beginning a quarter of the way along the ramp and reaching full strength at ±5 minutes. Streets present on one side only stay neutral. Size white-spot changes by people, orange for entering and purple for leaving.
 9. Use thin concentric rings in the logo, empty states and incident symbols.
+
+## Themes (P10-05)
+9. The interface colours come from a theme. The current light theme is too white overall; P10-05 proposes two or three themes (for example tinted surfaces with a darker left panel, and a dark theme) that keep the map's colours readable and the 4.5:1 contrast of rule 7. The owner picks the default; if more than one is kept, Settings offers a choice.

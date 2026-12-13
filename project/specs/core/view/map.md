@@ -14,6 +14,7 @@
 
 ## Rules
 1. Draw water in `#8DC9ED` and green space in `#B9DDCB` against `#E9EFF3`. Show localized district names from zoom 11 to below 15 and footprints from zoom 13 in `#CAD5E1` with `#53677F` edges. Increase street width with importance. Streets start in `#F9FBFF`. Use the data version in tile URLs and change the style revision when the tile schema changes.
+   - The street outlines toggle is a compact switch with a small street icon, styled like the other map buttons, not a bare checkbox (P10-03).
    - Street outlines use `#172B42` at 38% opacity. Default to on for Streets and off elsewhere. Remember each view independently in browser storage. Reduce neutral streets to 24% opacity on Areas and Population.
 2. At zoom 15 and above, ease to 56° over 600 ms. Cap pitch at 60° and restore the target after a pitch gesture. Below 15 return to 0°. From zoom 15 a 3D switch pops up as its own button left of the map controls, under the top strip, and goes again below 15. It is on by default and remembered in the browser. Off, the map stays flat at every zoom: no tilt, no extruded buildings, roofs or trees, and flat building footprints instead; on again, 3D returns.
    - Use tagged height in metres, otherwise 3 m per level. Assume 1.5 levels when both tags are absent. Shade the extrusions with map-relative lighting and a vertical gradient. Draw the footprint edge and extrude a narrow dark rim at the roof. Raise the rim 0.18 m above the roof to keep it visible.
