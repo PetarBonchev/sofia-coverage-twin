@@ -40,12 +40,12 @@ test("add, set crews, move and remove stations; each change is a row and goes to
   await expect.poll(() => asked.length).toBe(1);
   const list = page.getByTestId("scenario-list");
 
-  // add: service and crews, then a click on the map
+  // add: the Stations task is always adding; service and crews sit in the action bar (2 crews by default)
   await page.getByTestId("task-stations").click();
-  await page.getByRole("button", { name: "Station", exact: true }).click();
+  const bar = page.getByTestId("action-bar");
   const editor = page.getByTestId("station-editor");
-  await editor.getByRole("radio", { name: "Fire" }).click();
-  await editor.getByRole("button", { name: "More: Crews" }).click();
+  await bar.getByRole("button", { name: "Fire station" }).click();
+  await expect(bar.getByRole("button", { name: "Fire station" })).toHaveAttribute("aria-pressed", "true");
   const spot = await px(page, [23.335, 42.7]);
   await page.mouse.click(spot.x, spot.y);
   await expect(at(page, "new1")).toBeVisible();
@@ -53,11 +53,9 @@ test("add, set crews, move and remove stations; each change is a row and goes to
   await expect(list).toContainText("Fire · 2 crews");
   await expect.poll(() => JSON.stringify(asked.at(-1)?.stations)).toContain('"action":"add"');
   expect((asked.at(-1)!.stations[0] as { service: string; crews: number })).toMatchObject({ service: "fire", crews: 2 });
-  await expect(editor).toContainText("New station 1");                                // the new station is selected
+  await expect(editor).toBeHidden();                                                 // adding goes on: nothing is opened
 
-  // set crews on a station from the list: Crews, then click it
-  await page.getByTestId("task-stations").click();
-  await page.getByRole("button", { name: "Crews", exact: true }).click();
+  // set crews: click the station
   await at(page, "a01").click();
   await expect(editor).toContainText("Ambulance Centre");
   await editor.getByRole("button", { name: "More: Crews" }).click();
@@ -82,15 +80,12 @@ test("add, set crews, move and remove stations; each change is a row and goes to
   await expect(list).not.toContainText("Station moved");
   await expect(page.getByTestId("change-count")).toHaveText("2 changes");
 
-  // undo brings it back; Esc cancels placing
+  // undo brings it back; the next map click adds another station, and undo takes it away
   await page.keyboard.press("Control+z");
   await expect(at(page, "a01")).toBeVisible();
-  await page.getByTestId("task-stations").click();
-  await page.getByRole("button", { name: "Station", exact: true }).click();
-  await expect(editor).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(editor).toBeHidden();
   await page.mouse.click(spot.x + 60, spot.y + 40);
+  await expect(at(page, "new2")).toBeVisible();
+  await page.keyboard.press("Control+z");
   await expect(at(page, "new2")).toHaveCount(0);
 });
 

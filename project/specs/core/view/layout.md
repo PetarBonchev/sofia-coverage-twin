@@ -21,7 +21,7 @@
    | Task | Left panel | Map tools |
    |---|---|---|
    | Explore | All changes | View, service, limit, legend and scenario picker |
-   | Stations | All changes | Add a station or select crews to edit |
+   | Stations | All changes | Ambulance, Fire station and crews for the next station; a map click adds it, a station click edits it |
    | Works | All changes | Pick a street and edit closure and direction |
    | District | All changes | Choose, turn and place a layout |
    | Incident | All changes | Set crew needs, place an incident and switch between Streets and Routes |

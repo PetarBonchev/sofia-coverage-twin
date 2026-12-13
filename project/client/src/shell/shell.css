@@ -187,6 +187,7 @@
 .stepper { display: flex; align-items: center; gap: 4px; }
 .stepper .btn { padding: 2px 6px; }
 .stepper output { min-width: 20px; text-align: center; }
+.station-crews { display: inline-flex; padding-block: 2px; cursor: default; }
 .btn.on { background: var(--color-accent-light); border-color: var(--color-accent); }
 .segmented { display: flex; border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; flex: none; }
 .segmented button { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 4px 8px; cursor: pointer;

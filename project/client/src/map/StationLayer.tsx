@@ -36,13 +36,16 @@ export function StationLayer() {
   }, [map, s.stations]);
   useEffect(() => () => { for (const { m } of markers.current.values()) m.remove(); markers.current.clear(); }, [map]);
 
-  // placing: the next map click puts the station there
+  // placing: a map click puts the station there; with a station open, it only closes it
   useEffect(() => {
     if (!map) return;
     const placing = s.mode?.kind === "add" || s.mode?.kind === "move";
     map.getCanvas().style.cursor = placing ? "crosshair" : "";
     if (!placing) return;
-    const click = (e: maplibregl.MapMouseEvent) => s.place([e.lngLat.lng, e.lngLat.lat]);
+    const click = (e: maplibregl.MapMouseEvent) => {
+      if (s.mode?.kind === "add" && s.selected) { s.select(null); return; }
+      s.place([e.lngLat.lng, e.lngLat.lat]);
+    };
     map.on("click", click);
     return () => { map.off("click", click); };
   }, [map, s.mode, s.place, s]);
@@ -61,8 +64,8 @@ export function StationLayer() {
             title={t("stations.marker", { name, service: t(`service.${st.service}`), crews: st.crews })}
             aria-label={t("stations.marker", { name, service: t(`service.${st.service}`), crews: st.crews })}
             aria-pressed={s.selected?.id === st.id}
-            onClick={(e) => { e.stopPropagation(); if (s.mode?.kind === "add" || s.mode?.kind === "move") return;
-              s.select(s.selected?.id === st.id && s.mode?.kind !== "pick" ? null : st.id); if (s.mode?.kind === "pick") s.setMode(null); }}>
+            onClick={(e) => { e.stopPropagation(); if (s.mode?.kind === "move") return;
+              s.select(s.selected?.id === st.id ? null : st.id); }}>
             <Glyph name={st.service} size={14} />
           </button>, el, st.id);
       })}
@@ -70,7 +73,7 @@ export function StationLayer() {
   );
 }
 
-function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
+export function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
   const { t } = useTranslation();
   return (
     <div className="stepper" role="group" aria-label={label}>
@@ -84,26 +87,30 @@ function Stepper({ label, value, min, max, onChange }: { label: string; value: n
   );
 }
 
-/** The box for a new station (service and crews, then a map click) or the selected station. */
+/** What the next added station will be: its service and crews, always on show in the Stations task. */
+export function StationDraft() {
+  const { t } = useTranslation();
+  const s = useStations();
+  const d = s.draft;
+  return (
+    <>
+      {(["ambulance", "fire"] as ServiceName[]).map((svc) => (
+        <button key={svc} type="button" className={d.service === svc ? "btn on" : "btn"} aria-pressed={d.service === svc}
+          disabled={!s.base} onClick={() => s.setDraft({ ...d, service: svc })}>
+          <Glyph name={svc} /> <span className="btn-label">{t(`stations.add_${svc}`)}</span>
+        </button>
+      ))}
+      <div className="btn station-crews">
+        <Stepper label={t("stations.crews")} value={d.crews} min={1} max={MAX_CREWS} onChange={(n) => s.setDraft({ ...d, crews: n })} />
+      </div>
+    </>
+  );
+}
+
+/** The selected station: crews, busy crews, move and remove. */
 export function StationEditor() {
   const { t } = useTranslation();
   const s = useStations();
-  if (s.mode?.kind === "add") {
-    const m = s.mode;
-    return (
-      <div className="station-editor box" role="dialog" aria-label={t("stations.new")} data-testid="station-editor">
-        <strong>{t("stations.new")}</strong>
-        <div className="segmented" role="radiogroup" aria-label={t("map.service")}>
-          {(["ambulance", "fire"] as ServiceName[]).map((svc) => (
-            <button key={svc} type="button" role="radio" aria-checked={m.service === svc} className={m.service === svc ? "on" : ""}
-              onClick={() => s.setMode({ ...m, service: svc })}><Glyph name={svc} size={12} /> {t(`service.${svc}`)}</button>
-          ))}
-        </div>
-        <Stepper label={t("stations.crews")} value={m.crews} min={1} max={MAX_CREWS} onChange={(n) => s.setMode({ ...m, crews: n })} />
-        <button type="button" className="btn" onClick={s.cancel}>{t("ui.cancel")}</button>
-      </div>
-    );
-  }
   const st = s.selected;
   if (!st) return null;
   const name = st.name ?? t("stations.new_name", { id: st.id.replace("new", "") });

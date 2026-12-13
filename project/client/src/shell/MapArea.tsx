@@ -10,7 +10,7 @@ import { BaseMap } from "../map/BaseMap";
 import { MapContext } from "../map/MapContext";
 import { AreaLayer } from "../map/AreaLayer";
 import { PopulationLayer, PopulationProvider } from "../map/PopulationView";
-import { StationEditor, StationLayer } from "../map/StationLayer";
+import { StationDraft, StationEditor, StationLayer } from "../map/StationLayer";
 import { useStations } from "../scenario/StationsContext";
 import { useWorks } from "../scenario/WorksContext";
 import { WorksEditor, WorksLayer, WorksLegend } from "../map/WorksLayer";
@@ -54,6 +54,10 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
     st.select(null); inc.select(null); wk.select(null); dis.select(null);
     if (task === "works" || task === "incident" || task === "recommend" || (task !== "explore" && view === "routes")) setView("streets");
   }, [task]);
+  // the Stations task is always adding (a moved station hands back to adding)
+  useEffect(() => {
+    if (task === "stations" && st.mode === null && st.base) st.setMode({ kind: "add", ...st.draft });
+  }, [task, st.mode, st.base]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [map, setMap] = useState<MapLibreMap | null>(null);
   // Tiles always name their data version, so a cached tile of an older version is never shown.
   // A pinned version (an opened link) is used when it is still here; otherwise the newest.
@@ -137,15 +141,7 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
       )}
       {shown && (
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">
-          {task === "stations" && <button type="button" className={st.mode?.kind === "add" ? "btn on" : "btn"} aria-label={t("actions.station")}
-            title={t("actions.station")} aria-pressed={st.mode?.kind === "add"} disabled={!st.base}
-            onClick={() => { const was = st.mode?.kind === "add"; stopAll(); st.select(null); wk.select(null); inc.select(null);
-              st.setMode(was ? null : { kind: "add", service: "ambulance", crews: 1 }); }}>
-            <Glyph name="station" /> <span className="btn-label">{t("actions.station")}</span></button>}
-          {task === "stations" && <button type="button" className={st.mode?.kind === "pick" ? "btn on" : "btn"} aria-label={t("actions.crews")}
-            title={t("actions.crews")} aria-pressed={st.mode?.kind === "pick"} disabled={!st.base}
-            onClick={() => { const was = st.mode?.kind === "pick"; stopAll(); wk.select(null); inc.select(null); st.setMode(was ? null : { kind: "pick" }); }}>
-            <Glyph name="station" /> <span className="btn-label">{t("actions.crews")}</span></button>}
+          {task === "stations" && <StationDraft />}
           {task === "works" && <button type="button" className={wk.picking ? "btn on" : "btn"} aria-label={t("actions.works")} title={t("actions.works")}
             aria-pressed={wk.picking} onClick={() => { const was = wk.picking; stopAll(); st.select(null); inc.select(null); wk.setPicking(!was); }}>
             <Glyph name="works" /> <span className="btn-label">{t("actions.works")}</span></button>}

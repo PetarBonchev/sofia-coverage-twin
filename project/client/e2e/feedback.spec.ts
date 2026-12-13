@@ -56,9 +56,9 @@ test("actions acknowledge edits on map and panel before jobs finish", async ({pa
   await rows.getByRole("button",{name:/Live weather/}).click();
   await immediate(page, () => page.getByRole("radio",{name:"Snow"}).check(), "Snow");
   await page.getByTestId("task-stations").click();
-  await button("Station").click();
   await immediate(page, () => canvas.click(), "New station");
   await expect(page.locator('[data-station="new1"]')).toBeVisible();
+  await page.locator('[data-station="new1"]').click();
   await immediate(page, () => button("More: Busy").click(), "Crews changed");
   await page.getByTestId("task-incident").click();
   await button("Incident").click();

@@ -165,10 +165,7 @@ test("A5: add a station and set its crews: coverage around it improves", async (
   await start(page, false);
   await jump(page, [23.3, 42.66], 12);
   await page.getByTestId("task-stations").click();
-  await page.getByRole("button", { name: "Station", exact: true }).click();
-  const editor = page.getByTestId("station-editor");
-  await editor.getByRole("radio", { name: "Ambulance" }).click();
-  await editor.getByRole("button", { name: "More: Crews" }).click();
+  await page.getByTestId("action-bar").getByRole("button", { name: "Ambulance" }).click();   // 2 crews by default
   const p = await px(page, [23.3, 42.66]);
   await page.mouse.click(p.x, p.y);
   await expect(page.getByTestId("scenario-list")).toContainText("Ambulance · 2 crews");
@@ -185,7 +182,6 @@ test("A6: make crews busy: coverage drops where they were", async ({ page }) => 
   await start(page, false);
   await jump(page, [23.332168, 42.704408], 12);
   await page.getByTestId("task-stations").click();
-  await page.getByRole("button", { name: "Crews", exact: true }).click();
   await page.locator('[data-station="a01"]').click();
   const editor = page.getByTestId("station-editor");
   await editor.getByRole("button", { name: "More: Busy" }).click();
