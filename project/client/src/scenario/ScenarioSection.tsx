@@ -137,8 +137,12 @@ export function ScenarioSection() {
         <h2 id="this-scenario" className="section-title">{t("scenario.title")}</h2>
         <span className="muted" data-testid="change-count">{t("scenario.changes", { count: n })}</span>
       </div>
-      <input className="scenario-name" aria-label={t("scenario.name")} placeholder={t("scenario.unnamed")}
-        value={s.name} onChange={(e) => s.setName(e.target.value)} />
+      {/* the pencil says the name can be typed over; clicking it puts the cursor in the field */}
+      <label className="scenario-name-field">
+        <input className="scenario-name" aria-label={t("scenario.name")} placeholder={t("scenario.unnamed")}
+          value={s.name} onChange={(e) => s.setName(e.target.value)} />
+        <Glyph name="pencil" size={14} />
+      </label>
       <ul className="list scenario-rows" data-testid="scenario-list">
         {rows(s.scenario).map((r, i) => {
           const [title, detail] = rowText(r, s.scenario, t, lang, st.nameOf);

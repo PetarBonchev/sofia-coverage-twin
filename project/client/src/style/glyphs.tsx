@@ -17,6 +17,7 @@ export const glyphs = {
   chevronLeft: (p: P) => <Svg {...p}><path d="M10 3 5 8l5 5" /></Svg>,
   chevronRight: (p: P) => <Svg {...p}><path d="m6 3 5 5-5 5" /></Svg>,
   chevronDown: (p: P) => <Svg {...p}><path d="m3 6 5 5 5-5" /></Svg>,
+  pencil: (p: P) => <Svg {...p}><path d="M10.5 2.5l3 3L5.5 13.5H2.5v-3z" /><path d="m9 4 3 3" /></Svg>,
   close: (p: P) => <Svg {...p}><path d="m4 4 8 8M12 4l-8 8" /></Svg>,
   plus: (p: P) => <Svg {...p}><path d="M8 3v10M3 8h10" /></Svg>,
   minus: (p: P) => <Svg {...p}><path d="M3 8h10" /></Svg>,
