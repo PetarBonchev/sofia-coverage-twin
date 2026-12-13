@@ -73,7 +73,8 @@ function Shell() {
           <MapArea fullScreen={s.fullScreen} onFullScreen={s.setFullScreen} buttonsHidden={s.buttonsHidden}
             onToggleButtons={s.toggleButtons} />
         )}
-        {!s.fullScreen && !fullResults && !fullScreenScreen && <ResultsPanel onExpand={() => s.setScreen("results")} onCompare={() => s.setScreen("compare")} />}
+        {!s.fullScreen && !fullResults && !fullScreenScreen && <ResultsPanel onExpand={() => s.setScreen("results")} onCompare={() => s.setScreen("compare")}
+          collapsed={s.rightCollapsed} onToggle={s.toggleRight} />}
       </div>
       <div className="small-screen" role="alert">
         <Rings size={48} />

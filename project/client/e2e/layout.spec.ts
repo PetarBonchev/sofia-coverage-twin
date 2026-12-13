@@ -49,6 +49,15 @@ test("the map buttons hide and come back, on their own and in full screen", asyn
   await expect(page.getByTestId("left-panel")).toHaveCount(0);
 });
 
+test("the results panel collapses to a strip and reopens", async ({ page }) => {
+  const width = async () => (await page.getByTestId("results-panel").boundingBox())!.width;
+  const wide = await width();
+  await page.getByRole("button", { name: "Collapse results" }).click();
+  expect(await width()).toBeLessThan(80);
+  await page.getByRole("button", { name: "Show results" }).click();
+  expect(await width()).toBe(wide);
+});
+
 test("results expand opens the full results screen", async ({ page }) => {
   await page.getByRole("button", { name: "Open full results" }).click();
   await expect(page.getByTestId("full-results")).toBeVisible();

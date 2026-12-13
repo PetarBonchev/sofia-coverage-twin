@@ -160,6 +160,8 @@
     "scenario": "Scenario"
   },
   "results": {
+    "hide": "Collapse results",
+    "show": "Show results",
     "title": "Results",
     "export": "Export",
     "expand": "Open full results",

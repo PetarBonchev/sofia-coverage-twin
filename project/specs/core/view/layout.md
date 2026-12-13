@@ -30,7 +30,8 @@
 5. **View controls**. Show the top strip in Explore and Incident. Explore offers Streets, Areas, Population and Routes. Mark the current view and service in their lists. The street outlines toggle sits at the bottom of the View list. On coverage maps edit the service limit in minutes and store the change in `limit_s`. Population and Routes have their own legend controls. Works and Recommend open on Streets.
 6. **Map controls**. Keep zoom, north, locate, full screen and scale available. Under full screen, one control hides and shows the map buttons (top strip, editors, legends and action bar); the map controls themselves always stay. Remember street outlines per view (core/view/map).
 7. **Right: results panel**
-   - Header: "Results", an export icon and an expand icon. Export appears only there.
+   - Header: a collapse icon, "Results", an export icon and an expand icon. Export appears only there.
+   - Like the left panel, it collapses to a strip at the edge and reopens from there; the map takes the room.
    - The headline KPI, the other KPIs, and the lowest districts.
    - Compare is one button at the bottom.
    - Expand opens a full Results screen with a layout made for the full width.

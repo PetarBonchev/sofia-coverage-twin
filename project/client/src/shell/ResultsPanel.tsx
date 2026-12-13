@@ -112,16 +112,24 @@ function WhiteSpots({ r }: { r: KpiResult }) {
   );
 }
 
-export function ResultsPanel({ onExpand, onCompare }: { onExpand: () => void; onCompare?: () => void }) {
+export function ResultsPanel({ onExpand, onCompare, collapsed, onToggle }: {
+  onExpand: () => void; onCompare?: () => void; collapsed?: boolean; onToggle?: () => void;
+}) {
   const { t } = useTranslation();
   const r = useRun();
   const { result, loading, failed } = useKpis();
   const { service } = useMapView();
   const rec = useRecommend();
   const cmp = useCompare();
+  if (collapsed) return (   // layout rule 7: like the left panel, it folds to a strip at the edge
+    <aside className="results results-collapsed" aria-label={t("results.title")} data-testid="results-panel">
+      <GlyphButton name="chevronLeft" label={t("results.show")} onClick={onToggle} />
+    </aside>
+  );
   return (
     <aside className="results" aria-labelledby="results-title" data-testid="results-panel">
       <header className="results-header">
+        {onToggle && <GlyphButton name="chevronRight" label={t("results.hide")} onClick={onToggle} />}
         <h2 id="results-title" className="results-title">{t("results.title")}</h2>
         <span>
           <ExportMenu />
