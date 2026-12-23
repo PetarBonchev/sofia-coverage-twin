@@ -6,6 +6,7 @@ import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 from sct.logic import dispatch, routing, snapping
+from sct.logic.parallel import split_run
 from sct.data.population import people_present
 
 SEED = 20261213
@@ -70,9 +71,7 @@ class Travel:
 
     def __init__(self, g, seconds, params):
         self.g, self.p, self.seconds = g, params, seconds
-        valid = np.isfinite(seconds)
-        a, b, w = routing._min_edges(g.seg_from[valid], g.seg_to[valid], np.maximum(seconds[valid], 1e-6))
-        self.base = (a, b, w)
+        self.base = routing.drive_edges(g, seconds)
         self.rows = {}
         self.targets = {}
 
@@ -93,12 +92,16 @@ class Travel:
             matrix = csr_matrix(
                 (np.r_[w, extra[:, 2]], (np.r_[a, extra[:, 0]], np.r_[b, extra[:, 1]])), shape=(size, size)
             )
-            for i in range(0, len(missing), 16):
-                batch = missing[i : i + 16]
-                dist = dijkstra(matrix, directed=True, indices=np.arange(n + i, n + i + len(batch)))
-                for x, row in zip(batch, dist):
-                    self.rows[x] = row[:n].astype(np.float32)
-                report((i + len(batch)) / len(missing))
+
+            def rows(part):
+                return dijkstra(matrix, directed=True, indices=n + part)[:, :n].astype(np.float32)
+
+            done = 0
+            for part in split_run(rows, np.arange(len(missing)), n):
+                for x, row in zip(missing[done:], part):
+                    self.rows[x] = row
+                done += len(part)
+                report(done / len(missing))
         # Keep the working set bounded across searches with many candidate sites.
         if len(self.rows) > 320:
             self.rows = {key: self.rows[key] for key in snaps}

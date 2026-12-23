@@ -4,7 +4,8 @@ from __future__ import annotations
 import hashlib
 import json
 import threading
-from dataclasses import dataclass
+from collections import OrderedDict
+from dataclasses import dataclass, field
 from typing import Callable
 
 import psycopg
@@ -26,6 +27,8 @@ class State:
     grid_cache: tuple | None = None
     hospitals: list | None = None
     travel_cache: object = None
+    runs: OrderedDict = field(default_factory=OrderedDict)     # the last scenarios calculated (sct.compute.run)
+    kpis: OrderedDict = field(default_factory=OrderedDict)     # and their KPIs, unrounded
 
     def district(self, conn, additions, params):
         from sct.logic.additions import apply

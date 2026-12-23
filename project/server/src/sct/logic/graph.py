@@ -5,6 +5,7 @@ The worker keeps one Graph per data version in memory (core/stack rule 6).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 import psycopg
@@ -25,6 +26,7 @@ class Graph:
     contraflow: np.ndarray        # bool
     reverse: np.ndarray           # segment index of the opposite direction, -1 if none
     geoms: list | None = None     # shapely LineStrings in EPSG:32634 (metres); None = straight lines
+    net: tuple | None = None      # the same network as sct.logic.additions edits it
 
     @property
     def n_nodes(self) -> int:
@@ -33,6 +35,18 @@ class Graph:
     @property
     def n_segments(self) -> int:
         return len(self.seg_ids)
+
+    @cached_property
+    def road_codes(self) -> tuple[list[str], np.ndarray]:
+        """The road types present, and each segment's index into them."""
+        types, codes = np.unique(self.road_type.astype(str), return_inverse=True)
+        return types.tolist(), codes
+
+    @cached_property
+    def end_codes(self) -> tuple[list[str], np.ndarray]:
+        """The node types present, and the index of each segment's end node type."""
+        types, codes = np.unique(self.node_type.astype(str), return_inverse=True)
+        return types.tolist(), codes[self.seg_to]
 
     def seg_index(self) -> dict[int, int]:
         return {int(s): i for i, s in enumerate(self.seg_ids)}

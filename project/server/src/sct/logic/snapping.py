@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 import shapely
@@ -21,6 +22,17 @@ class Snap:
 
 
 UNREACHABLE = None
+
+
+class Snaps(list):
+    """Snapped points (Snap or None), with their arrays made once. Not to be changed after that."""
+
+    @cached_property
+    def arrays(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """Of the reachable points: index in the list, segment, f, walk_m."""
+        ok = [i for i, s in enumerate(self) if s is not None]
+        return (np.array(ok, dtype=int), np.array([self[i].segment for i in ok], dtype=int),
+                np.array([self[i].f for i in ok], dtype=float), np.array([self[i].walk_m for i in ok], dtype=float))
 
 
 class Snapper:
@@ -47,7 +59,7 @@ class Snapper:
         x, y = _TO_METRIC.transform(np.asarray(lon, float), np.asarray(lat, float))
         pts = shapely.points(x, y)
         (pi, ti), dist = self.tree.query_nearest(pts, return_distance=True, all_matches=False)
-        out: list[Snap | None] = [UNREACHABLE] * len(pts)
+        out = Snaps([UNREACHABLE] * len(pts))
         valid = dist <= max_walk
         seg = self.indexed[ti[valid]]
         lines = self.lines[seg]
@@ -87,10 +99,8 @@ def arrivals(g: Graph, snaps: list[Snap | None], node_time: np.ndarray, seg_time
 
 def prepare_arrivals(g: Graph, snaps: list[Snap | None], seg_time: np.ndarray, p: dict):
     """Compile the last partial edges once for all origins on this graph."""
-    ok = np.array([i for i, snap in enumerate(snaps) if snap is not None], dtype=int)
-    seg = np.array([snaps[i].segment for i in ok], dtype=int)
-    f = np.array([snaps[i].f for i in ok], dtype=float)
-    walk = np.array([snaps[i].walk_m for i in ok]) / (p["walk_speed"] * 1000 / 3600)
+    ok, seg, f, walk_m = (snaps if isinstance(snaps, Snaps) else Snaps(snaps)).arrays
+    walk = walk_m / (p["walk_speed"] * 1000 / 3600)
     forward = np.multiply(f, seg_time[seg], out=np.zeros_like(f), where=f > 0)
     rev = g.reverse[seg]
     share = 1 - f

@@ -54,15 +54,20 @@ def _min_edges(a: np.ndarray, b: np.ndarray, w: np.ndarray):
     return a[first], b[first], w[first]
 
 
+def drive_edges(g: Graph, seg_time: np.ndarray):
+    """The open segments as routing edges (from, to, seconds), sorted."""
+    ok = np.isfinite(seg_time)
+    return _min_edges(g.seg_from[ok], g.seg_to[ok], np.maximum(seg_time[ok], MIN_EDGE))
+
+
 def route(g: Graph, seg_time: np.ndarray, starts: list[Start], turnout_s: float, cutoff: float,
-          p: dict) -> Result:
+          p: dict, edges=None) -> Result:
+    """`edges`: `drive_edges(g, seg_time)`, when the caller has them already."""
     # rule 2: only stations with a free crew start
     active = [s for s in starts if s.free_crews > 0 and s.snap is not None]
     # rule 7 order: more free crews first, then smaller id
     ranked = sorted(active, key=lambda s: (-s.free_crews, s.station_id))
     n = g.n_nodes
-    ok = np.isfinite(seg_time)
-    a, b, w = g.seg_from[ok], g.seg_to[ok], np.maximum(seg_time[ok], MIN_EDGE)
     va, vb, vw = [], [], []
     for k, s in enumerate(ranked):
         for node, t in sn.start_seeds(g, s.snap, seg_time, p):
@@ -72,8 +77,10 @@ def route(g: Graph, seg_time: np.ndarray, starts: list[Start], turnout_s: float,
     size = n + len(ranked)
     if not ranked:
         return Result(np.full(n, np.inf), np.full(n, -1), [], np.full(n, -9999), cutoff)
-    ea, eb, ew = _min_edges(np.concatenate([a, np.array(va, dtype=np.int64)]),
-                            np.concatenate([b, np.array(vb, dtype=np.int64)]), np.concatenate([w, vw]))
+    # the station edges start at nodes of their own, so they never run beside a street
+    va, vb, vw = _min_edges(np.array(va, dtype=np.int64), np.array(vb, dtype=np.int64), np.array(vw, dtype=float))
+    a, b, w = edges or drive_edges(g, seg_time)
+    ea, eb, ew = np.concatenate([a, va]), np.concatenate([b, vb]), np.concatenate([w, vw])
     m = csr_matrix((ew, (ea, eb)), shape=(size, size))
     dist, pred, src = dijkstra(m, directed=True, indices=np.arange(n, size), min_only=True,
                                return_predecessors=True)

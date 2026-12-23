@@ -11,6 +11,9 @@ def inspect(conn, state, scenario, crews, location, station, report):
     snap = snapper.snap(*location, r.params["max_walk"])
     times = {}
     for svc, route in r.routing.items():
+        if svc == "ambulance" and r.fleet and snap:        # from the samples below
+            times[svc] = None
+            continue
         t = snapping.arrival(r.graph, snap, route.node_time, r.seg_time, r.params)[0] if snap else np.inf
         times[svc] = round(t) if t <= r.params["cutoff"] else None
     x, y = areas._TO_METRIC.transform(*location)

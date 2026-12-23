@@ -280,12 +280,12 @@ def run_layers(conn, state, r, s, kpis: dict, recommendation: dict | None = None
                "rows": [(lines[k], int(g.seg_ids[k]), str(g.road_type[k]), _time(st["ambulance"][k], cutoff),
                          _time(st["fire"][k], cutoff)) for k in range(g.n_segments)]}
     q = compute.points(conn, state, r, s)
-    bt = q["building_time"]
+    amb, fire = q["building_time"]("ambulance"), q["building_time"]("fire")
     buildings = {"name": "buildings", "geometry": "POINT",
                  "fields": [("id", "TEXT"), ("building_type", "TEXT"), ("ambulance_time_s", "INTEGER"),
                             ("fire_time_s", "INTEGER")],
                  "rows": [(Point(lo, la), q["building_id"][k], q["building_type"][k],
-                           _time(bt["ambulance"][k], cutoff), _time(bt["fire"][k], cutoff))
+                           _time(amb[k], cutoff), _time(fire[k], cutoff))
                           for k, (lo, la) in enumerate(zip(q["building_lon"], q["building_lat"]))]}
     drows = conn.execute("SELECT id, name_bg, name_en, ST_AsBinary(geom) FROM version_district "
                          "WHERE data_version = %s ORDER BY id", (state.data_version,)).fetchall()

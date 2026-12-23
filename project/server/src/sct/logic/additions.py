@@ -41,6 +41,7 @@ class Applied:
     parts: dict[int, list[int]] = field(default_factory=dict)
     roads: list[dict] = field(default_factory=list)          # added roads, once per street: addition, road_type, link, line
     gates: list[dict] = field(default_factory=list)          # addition, gate, lon, lat, connected
+    targets: tuple | None = None          # sct.compute.targets with these additions
 
 
 def notice(code: str, **params) -> dict:
@@ -51,30 +52,36 @@ class _Net:
     """The road network as editable dicts, in metres."""
 
     def __init__(self, g: G.Graph):
+        if g.net is None:                 # once per graph: entries are replaced, never changed in place
+            g.net = self._read(g)
+        nodes, segs, by_pair, self.real, self.tree = g.net
+        self.nodes, self.segs, self.by_pair = dict(nodes), dict(segs), dict(by_pair)
+        self.in_tree = set(self.real)     # real segments whose line is still the one in the tree
+        self.added: list[int] = []        # searched one by one: new segments and changed real ones
+        self.parts: dict[int, list[int]] = {}
+        self._node = min(0, min(self.nodes, default=0)) - 1
+        self._seg = min(0, min(self.segs, default=0)) - 1
+
+    @staticmethod
+    def _read(g: G.Graph) -> tuple:
         x, y = _TO_METRIC.transform(g.node_lon, g.node_lat)
-        self.nodes = {int(i): [t, float(a), float(b), float(lo), float(la)]
-                      for i, t, a, b, lo, la in zip(g.node_ids, g.node_type, x, y, g.node_lon, g.node_lat)}
+        nodes = {int(i): [t, float(a), float(b), float(lo), float(la)]
+                 for i, t, a, b, lo, la in zip(g.node_ids, g.node_type, x, y, g.node_lon, g.node_lat)}
         if g.geoms is not None:
             lines = list(g.geoms)
         else:
             lines = [LineString([(x[f], y[f]), (x[t], y[t])]) for f, t in zip(g.seg_from, g.seg_to)]
-        self.segs: dict[int, dict] = {}
+        segs: dict[int, dict] = {}
+        by_pair: dict[tuple[int, int], frozenset[int]] = {}
         for k, sid in enumerate(g.seg_ids.tolist()):
             sp = g.speed_limit_kmh[k]
-            self.segs[sid] = {"from": int(g.node_ids[g.seg_from[k]]), "to": int(g.node_ids[g.seg_to[k]]),
-                              "length_m": float(g.length_m[k]), "road_type": g.road_type[k],
-                              "speed": None if np.isnan(sp) else float(sp), "contraflow": bool(g.contraflow[k]),
-                              "line": lines[k], "origin": -1, "root": sid}
-        self.real = g.seg_ids.tolist()
-        self.tree = shapely.STRtree(lines) if lines else None
-        self.in_tree = set(self.real)     # real segments whose line is still the one in the tree
-        self.added: list[int] = []        # searched one by one: new segments and changed real ones
-        self.by_pair: dict[tuple[int, int], set[int]] = {}
-        for sid, d in self.segs.items():
-            self.by_pair.setdefault((d["from"], d["to"]), set()).add(sid)
-        self.parts: dict[int, list[int]] = {}
-        self._node = min(0, min(self.nodes, default=0)) - 1
-        self._seg = min(0, min(self.segs, default=0)) - 1
+            pair = int(g.node_ids[g.seg_from[k]]), int(g.node_ids[g.seg_to[k]])
+            segs[sid] = {"from": pair[0], "to": pair[1],
+                         "length_m": float(g.length_m[k]), "road_type": g.road_type[k],
+                         "speed": None if np.isnan(sp) else float(sp), "contraflow": bool(g.contraflow[k]),
+                         "line": lines[k], "origin": -1, "root": sid}
+            by_pair[pair] = by_pair.get(pair, frozenset()) | {sid}
+        return nodes, segs, by_pair, g.seg_ids.tolist(), shapely.STRtree(lines) if lines else None
 
     def new_node(self, kind: str, x: float, y: float) -> int:
         i, self._node = self._node, self._node - 1
@@ -88,8 +95,9 @@ class _Net:
             self.added.append(sid)
         elif sid in self.segs:
             old = self.segs[sid]
-            self.by_pair[(old["from"], old["to"])].discard(sid)
-        self.by_pair.setdefault((a, b), set()).add(sid)
+            pair = old["from"], old["to"]
+            self.by_pair[pair] = self.by_pair[pair] - {sid}
+        self.by_pair[(a, b)] = self.by_pair.get((a, b), frozenset()) | {sid}
         self.segs[sid] = {"from": a, "to": b, "length_m": length, "road_type": road_type, "speed": speed,
                           "contraflow": contraflow, "line": line, "origin": origin,
                           "root": sid if root is None else root}

@@ -23,8 +23,10 @@ from scipy.sparse.csgraph import dijkstra
 
 from sct import compute
 from sct import scenario as S
+from sct.logic import kpis as K
 from sct.logic import routing as R
 from sct.logic import snapping as sn
+from sct.logic.parallel import split_run
 
 MODES = ("add", "move", "redesign")
 CHUNK = 64
@@ -57,16 +59,19 @@ def coverage(g, seg_time: np.ndarray, sources: list[sn.Snap | None], targets: li
                               np.concatenate([w, np.array(vw, dtype=float)]))
     m = csr_matrix((ew, (ea, eb)), shape=(size, size))
     arrival = sn.prepare_arrivals(g, targets, seg_time, p)
-    rows, cols = [], []
-    for start in range(0, len(sources), CHUNK):
-        idx = np.arange(start, min(start + CHUNK, len(sources)))
-        dist = dijkstra(m, directed=True, indices=n + idx, limit=limit)
-        for r, k in enumerate(idx):
-            t = arrival(dist[r, :n])
-            hit = np.flatnonzero(t <= limit)
-            rows.append(np.full(len(hit), k)); cols.append(hit)
-        progress(float(idx[-1] + 1) / len(sources))
-    rows = np.concatenate(rows) if rows else np.array([], int)
+
+    def reached(part):
+        out = []
+        for start in range(0, len(part), CHUNK):
+            dist = dijkstra(m, directed=True, indices=n + part[start:start + CHUNK], limit=limit)
+            out += [np.flatnonzero(arrival(row[:n]) <= limit) for row in dist]
+        return out
+
+    cols = []
+    for part in split_run(reached, np.arange(len(sources)), n):
+        cols += part
+        progress(len(cols) / max(len(sources), 1))
+    rows = np.repeat(np.arange(len(cols)), [len(c) for c in cols])
     cols = np.concatenate(cols) if cols else np.array([], int)
     return csr_matrix((np.ones(len(rows), dtype=bool), (rows, cols)), shape=(len(sources), len(targets)))
 
@@ -79,6 +84,32 @@ class Solution:
     removed: list[int]            # existing station indices (move)
     covered_weight: float
     optimal: bool
+
+
+def promising(cover: csr_matrix, weight: np.ndarray, k: int) -> np.ndarray:
+    """The ideal points that can be in a best choice of k, so the program stays small and its answer exact.
+    A choice with j covers at most what j covers plus the k − 1 largest covers; when that is less than a choice
+    already found (greedy, then swaps), j is out."""
+    alone = np.asarray(cover @ weight).ravel()
+    reach = np.sort(alone)[::-1][:k - 1].sum()
+
+    def best_with(others: list[int]) -> tuple[int, float]:
+        left = weight.copy()
+        for j in others:
+            left[cover.indices[cover.indptr[j]:cover.indptr[j + 1]]] = 0
+        add = np.asarray(cover @ left).ravel()
+        j = int(add.argmax())
+        return j, float(weight.sum() - left.sum() + add[j])
+
+    chosen, found = [], 0.0
+    for _ in range(k):
+        j, found = best_with(chosen)
+        chosen.append(j)
+    for i in range(k):
+        j, value = best_with(chosen[:i] + chosen[i + 1:])
+        if value > found:
+            chosen[i], found = j, value
+    return np.flatnonzero(alone + reach >= found * (1 - 1e-9))
 
 
 def solve(cover: csr_matrix, weight: np.ndarray, k: int, existing: csr_matrix | None = None,
@@ -103,8 +134,12 @@ def solve(cover: csr_matrix, weight: np.ndarray, k: int, existing: csr_matrix | 
         return Solution([], [], base, True)
     if mode == "move" and len(st) < k:
         raise RecommendError("too_few_stations", {"movable": int(len(st)), "k": k})
+    keep = np.arange(J)
+    if mode != "move" and k < J:          # a moved station also gives up what it covers: no such bound
+        keep = promising(cover[:, live], weight[live], k)
+        J = len(keep)
     # merge points reached by the same set of ideal points (and stations): same row, summed weight
-    cov = cover[:, live].T.tocsr().astype(np.int8)
+    cov = cover[keep][:, live].T.tocsr().astype(np.int8)
     ex = exist[st][:, live].T.tocsr().astype(np.int8) if len(st) else None
     keyrows = cov if ex is None else hstack([cov, ex]).tocsr()
     keys = {}
@@ -141,7 +176,7 @@ def solve(cover: csr_matrix, weight: np.ndarray, k: int, existing: csr_matrix | 
     if res.x is None:
         raise RecommendError("optimiser_failed", {"message": str(res.message)})
     x = np.round(res.x)
-    chosen = [int(j) for j in np.flatnonzero(x[:J] > 0.5)]
+    chosen = [int(keep[j]) for j in np.flatnonzero(x[:J] > 0.5)]
     removed = [int(st[i]) for i in np.flatnonzero(x[J:J + nz] > 0.5)]
     # covered weight from the choice itself (not the LP's y)
     have = np.zeros(len(live), bool)
@@ -290,7 +325,7 @@ def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: in
     weight = q["present"] if service == "ambulance" else q["residents"]
     limit = p["limit_s"][service]
     turnout = p["turnout_s"][service]
-    psnap = snapper.snap_many(q["lon"], q["lat"], p["max_walk"])
+    psnap = q["snaps"]
     ideal = _ideal_points(conn, state.data_version)
     if not ideal:
         raise RecommendError("no_ideal_points")
@@ -329,8 +364,7 @@ def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: in
             changes.append({"action": "add", "service": service, "location": loc, "crews": new_crews})
     after_s = S.parse({**s.to_json(), "stations": s.to_json()["stations"] + changes})
     before_k = compute.kpis(conn, state, r, s)
-    r2 = compute.run(conn, state, after_s, base_crews=base_crews)
-    after_k = compute.kpis(conn, state, r2, after_s)
+    after_k = K.rounded(compute.scenario_kpis(conn, state, after_s, base_crews))
     head = before_k["headline"][service]
 
     def gain_without(j):
@@ -362,8 +396,7 @@ def recommend(conn, state, s: S.Scenario, service: str, mode: str = "add", k: in
 # ---- rules 4-5: real spots near each chosen ideal point -----------------------------
 
 def _headline(conn, state, s: S.Scenario, service: str, base_crews) -> tuple[float | None, float]:
-    r = compute.run(conn, state, s, base_crews=base_crews)
-    k = compute.kpis(conn, state, r, s, rounded=False)
+    k = compute.scenario_kpis(conn, state, s, base_crews)
     return k["city"][service][k["headline"][service]], k["city"]["white_spot_people"]
 
 
@@ -448,8 +481,7 @@ def _r1(v):
 
 def _people(conn, state, s: S.Scenario, service: str, base_crews) -> tuple[float, float, dict]:
     """(people reached within the headline limit, white_spot_people, KPIs) with the full model."""
-    r = compute.run(conn, state, s, base_crews=base_crews)
-    k = compute.kpis(conn, state, r, s, rounded=False)
+    k = compute.scenario_kpis(conn, state, s, base_crews)
     share = k["city"][service][k["headline"][service]] or 0.0
     total = k["city"]["people_present" if service == "ambulance" else "residents"]
     return share * total / 100.0, k["city"]["white_spot_people"], k
@@ -511,7 +543,9 @@ def explain(conn, state, s: S.Scenario, out: dict, base_crews: dict | None = Non
                              for j in top]
 
     # rule 9: every KPI before, after and difference (B = the scenario without the recommendation)
-    out["kpis"] = C.compare(conn, (state, sc(changes)), (state, s), base_crews)["kpis"]
+    after, before = (compute.scenario_kpis(conn, state, x, base_crews) for x in (sc(changes), s))
+    out["kpis"] = C.kpi_table({"city": after["city"], "districts": after["districts"]},
+                              {"city": before["city"], "districts": before["districts"]})
 
     # rule 10: one sentence per station, as translation keys with their numbers
     names = {r[0]: r[1] for r in conn.execute(

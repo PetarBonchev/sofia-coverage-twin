@@ -30,20 +30,65 @@ class Run:
     additions: object = None                 # sct.logic.additions.Applied, or None
     notices: list = None
     fleet: object = None
+    key: str = ""
+
+
+KEEP_RUNS, KEEP_KPIS = 4, 64             # starting values (core/stack rule 7)
+
+
+def _keep(cache, key, value, size: int):
+    cache[key] = value
+    cache.move_to_end(key)
+    while len(cache) > size:
+        cache.popitem(last=False)
+    return value
+
+
+class _Typical(R.Result):
+    """The ambulance routing of a fleet: the typical (median) time per node, worked out when it is first read."""
+
+    def __init__(self, r: R.Result, fleet):
+        self.__dict__.update({k: v for k, v in vars(r).items() if k != "node_time"}, fleet=fleet)
+
+    def __getattr__(self, name):
+        if name != "node_time":
+            raise AttributeError(name)
+        values = self.fleet.times(np.asarray)
+        mid = len(values) // 2
+        values.partition(mid, axis=0)
+        self.node_time = values[mid].copy()
+        return self.node_time
 
 
 def resolve_weather(conn: psycopg.Connection, s: S.Scenario, p: dict) -> str:
     return weather.scenario_condition(conn, s.weather, s.time, p)
 
 
+def _key(state: State, s: S.Scenario, condition: str, base_crews: dict | None) -> str:
+    return f"{s.key(state.data_version)}:{condition}:{sorted((base_crews or {}).items())}"
+
+
 def run(conn: psycopg.Connection, state: State, s: S.Scenario, report=lambda x: None,
         base_crews: dict[str, int] | None = None) -> Run:
+    """The scenario's run; the last few are kept on the state, so callers must not change what they get."""
+    condition = resolve_weather(conn, s, s.params())
+    key = _key(state, s, condition, base_crews)
+    if key in state.runs:
+        state.runs.move_to_end(key)
+        report(1.0)
+        return state.runs[key]
+    r = _run(conn, state, s, report, base_crews, condition)
+    r.key = key
+    return _keep(state.runs, key, r, KEEP_RUNS)
+
+
+def _run(conn: psycopg.Connection, state: State, s: S.Scenario, report, base_crews, condition: str) -> Run:
     p = s.params()
     g, snapper, added = state.graph, state.snapper, None
     if s.additions:                           # future-district/data: used like the real network
         added = state.district(conn, s.additions, p)
         g, snapper = added.graph, added.snapper
-    cond = S.conditions(s, resolve_weather(conn, s, p), g, p, parts=added.parts if added else None)
+    cond = S.conditions(s, condition, g, p, parts=added.parts if added else None)
     seg_time = tt.segment_times(g, cond, p)
     report(0.2)
     from sct.station_settings import allocate
@@ -88,16 +133,13 @@ def run(conn: psycopg.Connection, state: State, s: S.Scenario, report=lambda x: 
     report(0.4)
 
     routing = {}
+    edges = fleet.travel.base if fleet else R.drive_edges(g, seg_time)
     for k, svc in enumerate(SERVICES):
         starts = [R.Start(st.id, snaps[st.id], st.crews_free) for st in stations if st.service == svc]
-        routing[svc] = R.route(g, seg_time, starts, p["turnout_s"][svc], p["cutoff"], p)
+        routing[svc] = R.route(g, seg_time, starts, p["turnout_s"][svc], p["cutoff"], p, edges)
         report(0.4 + 0.3 * (k + 1))
     if fleet:
-        # Keep typical times for time-difference maps and exports.
-        values = fleet.times(np.asarray)
-        mid = len(values) // 2
-        values.partition(mid, axis=0)
-        routing["ambulance"].node_time = values[mid].copy()
+        routing["ambulance"] = _Typical(routing["ambulance"], fleet)       # for time-difference maps and exports
     return Run(seg_time, cond, stations, dispatches, routing, p, g, added, added.notices if added else [], fleet)
 
 
@@ -141,72 +183,94 @@ def _district_of(conn: psycopg.Connection, data_version: str, lon: list, lat: li
     return [r[0] for r in rows]
 
 
+def targets(conn: psycopg.Connection, state: State, additions, max_walk: float) -> dict:
+    """Every population point and building with its snap, the added ones (future-district/data) after the real
+    ones with ids `add<n>`. Kept for the last walk radius: with the base data, or with the additions."""
+    base = kpi_base(conn, state)
+    kept = base.get("targets") if additions is None else additions.targets
+    if kept and kept[0] == max_walk:
+        return kept[1]
+    pts, bld = base["points"], base["buildings"]
+    n = len(bld["lon"])
+    q = {"id": [str(i) for i in pts.get("id", range(len(pts["lon"])))], "lon": pts["lon"], "lat": pts["lat"],
+         "residents": pts["residents"], "day_ratio": pts["day_ratio"], "district": pts["district"],
+         "building_lon": bld["lon"], "building_lat": bld["lat"], "building_district": bld["district"],
+         "building_id": list(bld.get("id", [str(k) for k in range(n)])),
+         "building_type": list(bld.get("building_type", [None] * n))}
+    snapper = state.snapper
+    if additions is not None:
+        snapper = additions.snapper
+        ap, ab = additions.population, additions.buildings
+
+        def join(key, values):
+            if len(values):
+                q[key] = np.concatenate([q[key], values])
+        q["building_id"] += [f"add{k}" for k in range(len(ab))]
+        q["building_type"] += [x["building_type"] for x in ab]
+        q["id"] += [f"add{k}" for k in range(len(ap))]
+        for key, rows in (("", ap), ("building_", ab)):
+            lon, lat = [x["lon"] for x in rows], [x["lat"] for x in rows]
+            join(key + "lon", lon)
+            join(key + "lat", lat)
+            join(key + "district", _district_of(conn, state.data_version, lon, lat))
+        join("residents", [x["residents"] for x in ap])
+        join("day_ratio", np.array([x["day_ratio"] for x in ap], dtype=float))
+    for key in ("", "building_"):
+        lon, lat = q[key + "lon"], q[key + "lat"]
+        q[key + "snaps"] = snapper.snap_many(lon, lat, max_walk) if len(lon) else sn.Snaps()
+    if additions is None:
+        base["targets"] = max_walk, q
+    else:
+        additions.targets = max_walk, q
+    return q
+
+
 def points(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario) -> dict:
-    """Every population point and building of a run with its first-crew time
-    per service (np.inf = unreachable). Added ones (future-district/data)
-    count like real ones; their ids are `add<n>`."""
+    """Every population point and building of a run (`targets`) with its first-crew time per service
+    (np.inf = unreachable)."""
     from sct.data import population
     p = r.params
-    base = kpi_base(conn, state)
-    pts, bld = base["points"], base["buildings"]
-    ids = [str(i) for i in pts.get("id", range(len(pts["lon"])))]
-    lon, lat, res, ratio, dist = pts["lon"], pts["lat"], pts["residents"], pts["day_ratio"], pts["district"]
-    blon, blat, bdist = bld["lon"], bld["lat"], bld["district"]
-    bid = list(bld.get("id", [str(k) for k in range(len(blon))]))
-    btype = list(bld.get("building_type", [None] * len(blon)))
-    snapper = state.snapper
-    if r.additions is not None:
-        snapper = r.additions.snapper
-        ap, ab = r.additions.population, r.additions.buildings
-        bid += [f"add{k}" for k in range(len(ab))]
-        btype += [q["building_type"] for q in ab]
-        if ap:
-            ids = ids + [f"add{k}" for k in range(len(ap))]
-            lon = np.concatenate([lon, [q["lon"] for q in ap]]); lat = np.concatenate([lat, [q["lat"] for q in ap]])
-            res = np.concatenate([res, [q["residents"] for q in ap]])
-            ratio = np.concatenate([ratio, np.array([q["day_ratio"] for q in ap], dtype=float)])
-            dist = np.concatenate([dist, _district_of(conn, state.data_version, [q["lon"] for q in ap],
-                                                      [q["lat"] for q in ap])])
-        if ab:
-            blon = np.concatenate([blon, [q["lon"] for q in ab]]); blat = np.concatenate([blat, [q["lat"] for q in ab]])
-            bdist = np.concatenate([bdist, _district_of(conn, state.data_version, [q["lon"] for q in ab],
-                                                        [q["lat"] for q in ab])])
-    if r.additions is None and base.get("snap_radius") == p["max_walk"]:
-        psnap, bsnap = base["snaps"]
-    else:
-        psnap = snapper.snap_many(lon, lat, p["max_walk"]) if len(lon) else []
-        bsnap = snapper.snap_many(blon, blat, p["max_walk"]) if len(blon) else []
-        if r.additions is None:
-            base["snaps"] = (psnap, bsnap)
-            base["snap_radius"] = p["max_walk"]
-    present = population.people_present(res, ratio[:, s.month - 1] if len(ratio) else ratio, s.hour, s.day_type,
-                                        p["hour_curve"])
+    q = targets(conn, state, r.additions, p["max_walk"])
+    ratio = q["day_ratio"]
+    present = population.people_present(q["residents"], ratio[:, s.month - 1] if len(ratio) else ratio, s.hour,
+                                        s.day_type, p["hour_curve"])
     g = r.graph if r.graph is not None else state.graph
-    people_times = sn.prepare_arrivals(g, psnap, r.seg_time, p)
-    building_times = sn.prepare_arrivals(g, bsnap, r.seg_time, p)
-    t = {svc: people_times(r.routing[svc].node_time) for svc in SERVICES}
-    bt = {svc: building_times(r.routing[svc].node_time) for svc in SERVICES}
+    people_times = sn.prepare_arrivals(g, q["snaps"], r.seg_time, p)
+    building_times = sn.prepare_arrivals(g, q["building_snaps"], r.seg_time, p)
+    t = {"fire": people_times(r.routing["fire"].node_time)}
     samples = None
     if r.fleet:
         samples = r.fleet.times(people_times, "people" if not r.additions else None)
         t["ambulance"] = np.median(samples, axis=0)
-    tb = bt["fire"]
-    return {"samples": samples, "id": ids, "lon": np.asarray(lon, float), "lat": np.asarray(lat, float),
-            "present": np.asarray(present, float), "residents": np.asarray(res, float), "district": np.asarray(dist),
-            "time": t, "building_fire_time": tb, "building_district": np.asarray(bdist),
-            "building_time": bt, "building_id": bid, "building_type": btype,
-            "building_lon": np.asarray(blon, float), "building_lat": np.asarray(blat, float),
-            "districts": base["districts"]}
+    else:
+        t["ambulance"] = people_times(r.routing["ambulance"].node_time)
+    return {**q, "samples": samples, "lon": np.asarray(q["lon"], float), "lat": np.asarray(q["lat"], float),
+            "present": np.asarray(present, float), "residents": np.asarray(q["residents"], float),
+            "district": np.asarray(q["district"]), "time": t,
+            "building_time": lambda svc: building_times(r.routing[svc].node_time),
+            "building_district": np.asarray(q["building_district"]),
+            "districts": kpi_base(conn, state)["districts"]}
 
 
 def kpis(conn: psycopg.Connection, state: State, r: Run, s: S.Scenario, rounded: bool = True,
          pts: dict | None = None) -> dict:
     """The KPIs of a run for the city and each district, rounded for output (rule 6)."""
     from sct.logic import kpis as K
+    if r.key and r.key in state.kpis:
+        k = state.kpis[r.key]
+        return K.rounded(k) if rounded else k
     q = pts or points(conn, state, r, s)
     k = K.by_area(q["time"]["ambulance"], q["time"]["fire"], q["present"], q["residents"], q["district"],
-                  q["building_fire_time"], q["building_district"], r.params["limit_s"], r.params["cutoff"],
+                  q["building_time"]("fire"), q["building_district"], r.params["limit_s"], r.params["cutoff"],
                   q["districts"])
     if q.get("samples") is not None:
         K.sampled(k, q["samples"], q["present"], q["district"], q["time"]["fire"], r.params)
+    if r.key:
+        _keep(state.kpis, r.key, k, KEEP_KPIS)
     return K.rounded(k) if rounded else k
+
+
+def scenario_kpis(conn: psycopg.Connection, state: State, s: S.Scenario, base_crews: dict | None = None) -> dict:
+    """The unrounded KPIs of a scenario, without running it again when they are known."""
+    known = state.kpis.get(_key(state, s, resolve_weather(conn, s, s.params()), base_crews))
+    return known or kpis(conn, state, run(conn, state, s, base_crews=base_crews), s, rounded=False)

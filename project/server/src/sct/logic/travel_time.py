@@ -121,13 +121,9 @@ def expand_works(g: Graph, works: list[tuple[int, str, str]]) -> dict[int, str]:
 def segment_times(g: Graph, c: Conditions, p: dict) -> np.ndarray:
     """Every segment's time in seconds; np.inf where closed."""
     mode = c.mode
-    types = sorted(set(g.road_type.tolist()))
-    base = np.empty(g.n_segments)
-    tod = np.empty(g.n_segments)
-    for t in types:
-        m = g.road_type == t
-        base[m] = base_speed(t, None, p)
-        tod[m] = time_of_day(c.day, c.hour, c.season, t, p)
+    types, codes = g.road_codes
+    base = np.array([base_speed(t, None, p) for t in types], dtype=float)[codes]
+    tod = np.array([time_of_day(c.day, c.hour, c.season, t, p) for t in types], dtype=float)[codes]
     limit = g.speed_limit_kmh
     lower = ~np.isnan(limit) & (limit < base)
     base[lower] = limit[lower]
@@ -142,13 +138,12 @@ def segment_times(g: Graph, c: Conditions, p: dict) -> np.ndarray:
         works[i] = 0.0 if f is CLOSED else f
     speed = base * overspeed * traffic * weather_factor(c.weather, p) * works * direction
 
-    end_types = g.node_type[g.seg_to]
-    delay = np.zeros(g.n_segments)
     usable = speed > 0
     if mode == "car":
         usable &= ~g.contraflow
-    for t in sorted(set(end_types[usable].tolist())):
-        delay[end_types == t] = node_delay(t, mode, p)
+    ends, codes = g.end_codes
+    used = np.bincount(codes[usable], minlength=len(ends)) > 0          # only a type in use needs its delay set
+    delay = np.array([node_delay(t, mode, p) if u else 0.0 for t, u in zip(ends, used)], dtype=float)[codes]
 
     with np.errstate(divide="ignore"):
         time = g.length_m / (speed * 1000 / 3600) + delay
