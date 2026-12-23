@@ -4,7 +4,7 @@ import { ChangeFeedback } from "../run/ChangeFeedback";
 import { Activity } from "../run/activity";
 import { useLayoutEffect, useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
-import type { Map as MapLibreMap } from "maplibre-gl";
+import type { Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
 import { useTranslation } from "react-i18next";
 import { BaseMap } from "../map/BaseMap";
 import { MapContext } from "../map/MapContext";
@@ -30,6 +30,7 @@ import { ViewHint } from "../map/ViewHint";
 import { use3d } from "../map/view3d";
 import { VIEW_3D } from "../map/style";
 import { ScenarioPicker } from "../scenario/ScenarioPicker";
+import { useTool } from "./useTool";
 import { Glyph, GlyphButton } from "../style/glyphs";
 
 export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButtons }: {
@@ -49,20 +50,30 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
   useEffect(() => { if (dis.selected !== null) { st.select(null); inc.select(null); wk.select(null); } }, [dis.selected]);   // eslint-disable-line react-hooks/exhaustive-deps
   const stopAll = () => { st.setMode(null); wk.setPicking(false); inc.setMode(null); dis.setMode(null); rec.closeForm(); };
   const { task, setView, view } = useMapView();
+  const { tool, inHand, putDown, takeUp } = useTool();
   useLayoutEffect(() => {
     stopAll();
     st.select(null); inc.select(null); wk.select(null); dis.select(null);
     if (task === "works" || task === "incident" || task === "recommend" || (task !== "explore" && view === "routes")) setView("streets");
   }, [task]);
-  // the Stations task is always adding (a moved station hands back to adding); the Works task always picks
+  // with the tool in hand the Stations task is always adding (a moved station hands back to adding); the Works task always picks
   useLayoutEffect(() => {
-    if (task === "stations" && st.mode === null && st.base) st.setMode({ kind: "add", ...st.draft });
-  }, [task, st.mode, st.base]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => { if (task === "works" && !wk.picking) wk.setPicking(true); }, [task, wk.picking]);
-  useLayoutEffect(() => { if (task === "incident" && inc.mode === null) inc.setMode({ kind: "add" }); }, [task, inc.mode]);   // eslint-disable-line react-hooks/exhaustive-deps
+    if (tool && task === "stations" && st.mode === null && st.base) st.setMode({ kind: "add", ...st.draft });
+  }, [tool, task, st.mode, st.base]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (tool && task === "works" && !wk.picking) wk.setPicking(true); }, [tool, task, wk.picking]);
+  useLayoutEffect(() => { if (tool && task === "incident" && inc.mode === null) inc.setMode({ kind: "add" }); }, [tool, task, inc.mode]);   // eslint-disable-line react-hooks/exhaustive-deps
   // once a layout is chosen, the District task keeps placing it
-  useLayoutEffect(() => { if (task === "district" && dis.mode === null && dis.last) dis.choose(dis.last); }, [task, dis.mode, dis.last]);   // eslint-disable-line react-hooks/exhaustive-deps   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (tool && task === "district" && dis.mode === null && dis.last) dis.choose(dis.last); }, [tool, task, dis.mode, dis.last]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [map, setMap] = useState<MapLibreMap | null>(null);
+  // a right click puts the tool down; a right drag still turns the map (MapLibre reports no context menu then)
+  useEffect(() => {
+    if (!map || !inHand) return;
+    const down = (e: MapMouseEvent) => { e.originalEvent.preventDefault(); putDown(); };
+    map.on("contextmenu", down);
+    return () => { map.off("contextmenu", down); };
+  }, [map, inHand, putDown]);
+  // a choice in the action bar is for the next click, so it takes the tool up again; with works open it edits those
+  const choosing = () => { if (!tool && !(task === "works" && wk.selected !== null)) takeUp(); };
   // without the top strip, the notes, legends and map buttons move up into its place
   const strip = shown && (task === "explore" || task === "incident");
   // Tiles always name their data version, so a cached tile of an older version is never shown.
@@ -145,6 +156,7 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
       )}
       {shown && (
         <div className="action-bar" role="toolbar" aria-label={t("actions.label")} data-testid="action-bar">
+          <div className="tool-options" onClick={choosing}>
           {task === "stations" && <StationDraft />}
           {task === "works" && <WorksOptions />}
           {task === "district" && <button type="button" className={dis.mode ? "btn on" : "btn"} aria-label={t("actions.district")} title={t("actions.district")}
@@ -153,6 +165,10 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
               if (was) { if (dis.last) dis.choose(dis.last); } else dis.setMode({ kind: "choose" }); }}>
             <Glyph name="district" /> <span className="btn-label">{dis.last ? t(`district.types.${dis.last.type}`) : t("actions.district")}</span></button>}
           {task === "incident" && <IncidentDraft />}
+          </div>
+          {inHand && <GlyphButton name="close" label={t("actions.put_down")} onClick={putDown} />}
+          {!tool && (task === "stations" || task === "works" || task === "incident" || (task === "district" && dis.last)) &&
+            <GlyphButton name="plus" label={t("actions.take_up")} onClick={takeUp} />}
           {task === "recommend" && <button type="button" className={rec.formOpen ? "btn btn-primary on" : "btn btn-primary"} aria-pressed={rec.formOpen}
             onClick={() => { if (rec.formOpen) { rec.closeForm(); return; } stopAll(); st.select(null); wk.select(null); inc.select(null); dis.select(null); rec.openForm(); }}>
             {t("actions.recommend")}</button>}

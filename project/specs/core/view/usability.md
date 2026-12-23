@@ -22,7 +22,7 @@
 9. **Typed text is kept** when the user leaves a screen or closes a panel, until it is saved or the app is closed.
 10. **Undo and redo** for every scenario edit.
 11. **Confirmation** only for deleting, and it names exactly what is deleted.
-12. **Keys**: `F` full-screen map, `Esc` cancels placing, `Ctrl+Z` undo, `Ctrl+Y` redo.
+12. **Keys**: `F` full-screen map, `Esc` or a right click on the map puts the tool down (core/view/layout), `Ctrl+Z` undo, `Ctrl+Y` redo.
 13. **Focus**: a visible outline in the accent colour on the focused control.
 14. **Every colour on the map has a legend with numbers.**
 15. **Formats**

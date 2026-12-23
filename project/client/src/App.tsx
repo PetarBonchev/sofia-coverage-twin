@@ -7,17 +7,14 @@ import { ScenarioProvider, useScenario } from "./scenario/ScenarioContext";
 import { MapViewProvider } from "./map/MapViewContext";
 import { RunProvider } from "./run/RunContext";
 import { KpiProvider } from "./results/KpiContext";
-import { useStations } from "./scenario/StationsContext";
 import { EditProviders } from "./scenario/EditProviders";
-import { RecommendProvider, useRecommend } from "./recommend/RecommendContext";
+import { RecommendProvider } from "./recommend/RecommendContext";
 import { CompareProvider } from "./compare/CompareContext";
 import { FullCompare } from "./compare/CompareViews";
-import { useWorks } from "./scenario/WorksContext";
-import { useIncidents } from "./scenario/IncidentsContext";
-import { useDistrict } from "./scenario/DistrictContext";
 import { LeftPanel } from "./shell/LeftPanel";
 import { MapArea } from "./shell/MapArea";
 import { FullResults, ResultsPanel } from "./shell/ResultsPanel";
+import { useTool } from "./shell/useTool";
 import { useShell } from "./shell/useShell";
 import { Rings } from "./style/Rings";
 import { DataSourcesScreen } from "./screens/DataSourcesScreen";
@@ -53,13 +50,7 @@ function Shell() {
   const panels = usePanels(!s.fullScreen && !s.leftCollapsed, !s.fullScreen && !s.rightCollapsed && !fullResults && !fullScreenScreen);
   const { setFullScreen } = s;
   const { undo, redo } = useScenario();
-  const { cancel: cancelStation } = useStations();
-  const { setPicking } = useWorks();
-  const { cancel: cancelIncident } = useIncidents();
-  const { cancel: cancelDistrict } = useDistrict();
-  const { closeForm } = useRecommend();
-  const cancel = useCallback(() => { cancelStation(); setPicking(false); cancelIncident(); cancelDistrict(); closeForm(); },
-    [cancelStation, setPicking, cancelIncident, cancelDistrict, closeForm]);
+  const { putDown: cancel } = useTool();
   useKeys(useMemo(() => ({ fullScreen: () => setFullScreen((v) => !v), undo, redo, cancel }), [setFullScreen, undo, redo, cancel]));
   return (
     <>

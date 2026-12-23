@@ -104,6 +104,34 @@ test("mark works on a street: closed in both directions, then partly closed in o
   // the next street closed takes the last choices: partly closed, one direction
   await page.mouse.click(s.x, s.y);
   await expect.poll(() => asked.at(-1)?.works[0]).toMatchObject({ state: "partial", direction: "one" });
+
+  // F3: right click, Esc and the X put the tool down: normal mouse, nothing chosen, a click inspects
+  const cursor = () => page.evaluate(() => (window as unknown as W).__sctMap.getCanvas().style.cursor);
+  const count = page.getByTestId("change-count");
+  const down = page.getByRole("button", { name: /Put the tool down/ }), up = page.getByRole("button", { name: "Take the tool up again" });
+  expect(await cursor()).toBe("crosshair");
+  await page.mouse.click(s.x, s.y, { button: "right" });
+  expect(await cursor()).toBe("");
+  await expect(down).toHaveCount(0);
+  await page.mouse.click(s.x, s.y);
+  await expect(count).toHaveText("1 change");                                          // the street stays closed
+  await expect(page.getByTestId("place-popup")).toBeVisible();
+  await up.click();
+  expect(await cursor()).toBe("crosshair");
+  await page.keyboard.press("Escape");
+  expect(await cursor()).toBe("");
+  await state.click();                                                                 // a choice takes it up again
+  expect(await cursor()).toBe("crosshair");
+  await down.click();
+  expect(await cursor()).toBe("");
+  await page.getByTestId("task-works").click();                                        // and so does the task
+  expect(await cursor()).toBe("crosshair");
+  await page.mouse.move(s.x, s.y);                                                     // a right drag turns the map and keeps the tool
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(s.x + 80, s.y + 10, { steps: 5 });
+  await page.mouse.up({ button: "right" });
+  expect(await cursor()).toBe("crosshair");
+  await page.screenshot({ path: "../board/shots/F3/in-hand.png" });
 });
 
 // A real coverage run with works on a main street. Opt in with SCT_E2E_WORKS_FILE (the coverage result)
