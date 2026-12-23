@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import i18n from "../i18n";
 import { DataSourcesScreen, type SourceRow } from "./DataSourcesScreen";
-import { SettingsScreen, type StationsInfo } from "./SettingsScreen";
+import { SAVE_AFTER_MS, SettingsScreen, type StationsInfo } from "./SettingsScreen";
 
 const info: StationsInfo = {
   data_version: "2026-12-11",
@@ -52,15 +52,33 @@ test("settings: base crews answer at once, go back to the list value, and roll b
   };
   render(<SettingsScreen load={async () => info} save={save} />);
   const amb = await screen.findByLabelText("Crews at Stochna gara");
-  await act(async () => { fireEvent.change(amb, { target: { value: "4" } }); });
+  const type = (value: string) => act(async () => { fireEvent.change(amb, { target: { value } }); fireEvent.blur(amb); });
+  await type("4");
   expect(amb).toHaveValue(4);
   expect(within(amb.closest("tr")!).getByText("(list: 2)")).toBeInTheDocument();
-  await act(async () => { fireEvent.change(amb, { target: { value: "2" } }); });
+  await type("2");
   expect(calls).toEqual([["a01", 4], ["a01", null]]);       // equal to the list → back to the list
   fail = true;
-  await act(async () => { fireEvent.change(amb, { target: { value: "5" } }); });
+  await type("5");
   expect(amb).toHaveValue(2);
   expect(screen.getByRole("alert")).toHaveTextContent("The crews at Stochna gara were not saved");
+});
+
+test("settings: typing 12 saves 12, not 1 and then 12; an emptied field saves nothing", async () => {
+  vi.useFakeTimers();
+  try {
+    const calls: (number | null)[] = [];
+    const save = async (_: string, n: number | null) => { calls.push(n); return { ...info.stations[0], crews_total: n ?? 2 }; };
+    render(<SettingsScreen load={async () => info} save={save} />);
+    await act(async () => {});
+    const amb = screen.getByLabelText("Crews at Stochna gara");
+    for (const value of ["", "1", "12"]) fireEvent.change(amb, { target: { value } });
+    await act(async () => { vi.advanceTimersByTime(SAVE_AFTER_MS); });
+    expect(calls).toEqual([12]);
+    await act(async () => { fireEvent.change(amb, { target: { value: "" } }); fireEvent.blur(amb); });
+    expect(calls).toEqual([12]);
+    expect(amb).toHaveValue(12);
+  } finally { vi.useRealTimers(); }
 });
 
 test("settings: the language switch changes and keeps the language", async () => {

@@ -46,7 +46,7 @@ export function PopulationProvider({ children, api = runsApi, pollMs = 400 }: { 
     runJob<PopulationGrid>(api, "population", { scenario: { time: scenario.time, holiday: scenario.holiday } }, () => {},
       () => mine !== seq.current, pollMs)
       .then((g) => { if (g && mine === seq.current) setGrid(g); })
-      .catch(() => { asked.current = ""; })
+      .catch(() => { if (mine === seq.current) asked.current = ""; })
       .finally(() => { if (mine === seq.current) setLoading(false); });
   }, [view, key, scenario.time, scenario.holiday, api, pollMs]);
   const ctx = useMemo(() => ({ mode, setMode, grid, loading }), [mode, grid, loading]);

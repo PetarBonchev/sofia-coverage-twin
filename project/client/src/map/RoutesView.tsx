@@ -147,7 +147,7 @@ export function RoutesLayer() {
   const routes = useMemo(() => (result && on ? drawnRoutes(result, all) : []), [result, all, on]);
   useEffect(() => {
     if (!map) return;
-    whenReady(map, () => {
+    return whenReady(map, () => {
       const fleet = on && result ? result.dispatches.map(d => d.ambulance) : [];
       const reach = { type: "FeatureCollection" as const, features: fleet.flatMap(d => (d.perimeter ?? []).map(line => ({
         type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: line }

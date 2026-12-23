@@ -3,7 +3,7 @@ import { useModel, refreshModel } from "./model";
 import { ModelSettings } from "./ModelSettings";
 // Settings: language (core/view/layout rule 2) and base crews per station
 // (core/data/stations rule 3).
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../api/client";
 import { LANGS, setLanguage, type AppLang } from "../i18n";
@@ -22,28 +22,57 @@ const loadStations = () => api<StationsInfo>("GET", "/stations");
 const saveCrews = (id: string, crews: number | null) =>
   api<StationRow>("PUT", `/settings/crews/${encodeURIComponent(id)}`, { crews_total: crews });
 
+/** Starting value: long enough to type a second digit. */
+export const SAVE_AFTER_MS = 600;
+
 function CrewsInput({ row, save }: { row: StationRow; save: typeof saveCrews }) {
   const { t } = useTranslation();
-  const [value, setValue] = useState(row.crews_total);
+  const [text, setText] = useState(String(row.crews_total));      // answers at once (usability rule 8)
   const [error, setError] = useState(false);
-  const commit = async (n: number) => {
-    const before = value;
-    setValue(n);                     // answers at once (usability rule 8)
-    setError(false);
+  const saved = useRef(row.crews_total);
+  const typing = useRef(false);
+  const timer = useRef(0);
+  const seq = useRef(0);
+  useEffect(() => {
+    if (typing.current) return;
+    saved.current = row.crews_total;
+    setText(String(row.crews_total));
+  }, [row.crews_total]);
+  const commit = async (typed: string) => {
+    clearTimeout(timer.current);
+    if (!typing.current) return;
+    const n = Number(typed);
+    if (typed === "" || !Number.isInteger(n) || n < 0 || n > 50 || n === saved.current) {
+      typing.current = false;
+      setText(String(saved.current));
+      return;
+    }
+    typing.current = false;
+    const mine = ++seq.current;
     try {
       const r = await save(row.id, n === row.crews_list ? null : n);
-      setValue(r.crews_total);
+      if (mine !== seq.current) return;
+      saved.current = r.crews_total;
       void refreshModel();
     } catch {
-      setValue(before);
+      if (mine !== seq.current) return;
+      setText(String(saved.current));
       setError(true);
     }
   };
+  const type = (typed: string) => {
+    typing.current = true;
+    setText(typed);
+    setError(false);
+    clearTimeout(timer.current);
+    if (typed !== "") timer.current = window.setTimeout(() => void commit(typed), SAVE_AFTER_MS);
+  };
   return (
     <>
-      <input type="number" min={0} max={50} value={value} aria-label={t("settings.crews_of", { name: row.name })}
-        onChange={(e) => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= 0 && n <= 50) void commit(n); }} />
-      {value !== row.crews_list && <span className="muted"> {t("settings.list_value", { count: row.crews_list })}</span>}
+      <input type="number" min={0} max={50} value={text} aria-label={t("settings.crews_of", { name: row.name })}
+        onChange={(e) => type(e.target.value)} onBlur={() => void commit(text)}
+        onKeyDown={(e) => { if (e.key === "Enter") void commit(text); }} />
+      {text !== "" && Number(text) !== row.crews_list && <span className="muted"> {t("settings.list_value", { count: row.crews_list })}</span>}
       {error && <ErrorLine>{t("settings.crews_not_saved", { name: row.name })}</ErrorLine>}
     </>
   );
@@ -88,7 +117,7 @@ export function SettingsScreen({ load = loadStations, save = saveCrews }: {
               {info.stations.filter((s) => s.service === svc).map((s) => (
                 <tr key={s.id}>
                   <td><span className="mono muted">{s.id}</span> {s.name}</td>
-                  <td><CrewsInput key={s.crews_total} row={s} save={save} /></td>
+                  <td><CrewsInput row={s} save={save} /></td>
                 </tr>
               ))}
             </tbody>

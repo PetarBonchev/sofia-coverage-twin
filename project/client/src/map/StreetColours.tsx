@@ -23,10 +23,19 @@ export function streetColours(times: StreetTimes, limit: number, max: number): [
   });
 }
 
+/** What each street source shows now; a new source starts bare. */
+const painted = new WeakMap<object, Map<number, string>>();
+
+/** Only the streets whose colour changes are touched: there are 170,000 of them. */
 export function paintStreets(map: MapLibreMap, colours: [number, string][]) {
   const target = { source: "streets", sourceLayer: "streets" };
-  map.removeFeatureState(target);
-  for (const [id, colour] of colours) map.setFeatureState({ ...target, id }, { colour });
+  const source = map.getSource("streets")!;
+  const before = painted.get(source);
+  const now = new Map(colours);
+  if (!before || !now.size) map.removeFeatureState(target);
+  else for (const id of before.keys()) if (!now.has(id)) map.removeFeatureState({ ...target, id }, "colour");
+  for (const [id, colour] of now) if (before?.get(id) !== colour) map.setFeatureState({ ...target, id }, { colour });
+  painted.set(source, now);
 }
 
 export function StreetColours() {
@@ -45,7 +54,7 @@ export function StreetColours() {
     whenReady(map, () => {
       if (stale || !map.getSource("streets")) return;
       if (!diff && !result) {                      // no result (a new scenario): neutral streets, nothing left over
-        map.removeFeatureState({ source: "streets", sourceLayer: "streets" });
+        paintStreets(map, []);
         delete (window as unknown as { __sctPainted?: string }).__sctPainted;
         return;
       }

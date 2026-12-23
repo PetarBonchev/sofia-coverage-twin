@@ -49,7 +49,7 @@ export function WorksLayer() {
   // draw the marked streets over the street lines; one direction is drawn on its side
   useEffect(() => {
     if (!map) return;
-    whenReady(map, () => {
+    return whenReady(map, () => {
       const both = scenario.works.filter((x) => x.direction === "both");
       const one = scenario.works.filter((x) => x.direction === "one");
       const ids = (xs: typeof both, state: string, reverseToo: boolean) => {

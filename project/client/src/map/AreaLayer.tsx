@@ -26,7 +26,8 @@ export function AreaLayer({ api = runsApi, pollMs = 400 }: { api?: typeof runsAp
 
   // fetch the grid for the scenario of the current result, when the view is on
   useEffect(() => {
-    if (!on || !result) return;
+    if (!result) { ++seq.current; asked.current = ""; setGrid(null); return; }      // a new scenario: the old times are gone
+    if (!on) return;
     // The ambulance grid includes both probability thresholds.
     const parameters = { ...scenario.parameters };
     if (!result.street_chance) delete parameters.limit_s;
