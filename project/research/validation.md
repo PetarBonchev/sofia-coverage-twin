@@ -2,10 +2,15 @@
 
 ## Traffic pattern against buses, 23 December 2026
 
-Source: Stanislav Suslov, *Sofia public transport: raw GTFS-Realtime feeds and
-static feed snapshots*, 2026-11-01 to 2026-11-30, Zenodo record 25096648,
-vehicle positions, CC BY 4.0. The positions were aggregated here. Full
-table: [bus-traffic.json](bus-traffic.json). Method: validation/logic.
+Data source: „Център за градска мобилност“ ЕАД / Столична община, vehicle
+positions, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), confirmed in
+the city's [terms](https://www.sofia.bg/documents/d/guest/obsi-uslovia-danni)
+(art. 4 and 7, read 2026-12-23). Archived by Stanislav Suslov, *Sofia public
+transport: raw GTFS-Realtime feeds and static feed snapshots*, 2026-11-01 to
+2026-11-30, [Zenodo record 25096648](https://zenodo.org/records/25096648).
+Changes made here: trams and unusable positions left out, the rest matched to
+OpenStreetMap roads and summed by place and hour. This is our own analysis; neither the
+city nor ЦГМ has approved it. Full table: [bus-traffic.json](bus-traffic.json). Method: validation/logic.
 
 12.1 million samples over 2.8 million km, trams left out. Extra time over
 the quiet hours, in seconds per km, weighted by distance:

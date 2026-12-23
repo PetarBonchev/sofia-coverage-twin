@@ -48,6 +48,7 @@
 - All thresholds in rule 2 are starting values: 45 s polling makes one-step pairs about 45 s, 200 m is about the distance covered in one step, and the quiet hours are the emptiest ones with regular service.
 - The bus error is the mean absolute difference between observed and `k` × model extra time, each comparison weighted by its sampled distance. `k` is fitted on the fitting set for each set of weights.
 - The archive stays outside the repo. Only the aggregated report is committed.
+- Wherever bus results are shown: name „Център за градска мобилност“ ЕАД / Столична община as the source, link CC BY 4.0, say how the data was processed, and do not suggest they approved it (the city's data terms, art. 7 and 9).
 
 ## Ambulance model checks (core/logic/ambulance-availability)
 - Travel only from the central base and substations, all crews free: share of residents within 8 min, against 22.6 % (Todorov, Sofia University; research/ambulance-model.md).
