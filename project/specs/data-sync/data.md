@@ -26,6 +26,7 @@
 
 ### Versions
 2. Every OSM sync creates a new data version. A data version is the set of all stored data at that moment.
+   - A version is used only when everything in it is loaded and checked. A load that stops half way leaves no version, and the last good data stays (rule 6).
 3. The last `keep_weeks` (parameter, default 8) weekly versions are kept.
 4. A version used by a saved scenario is kept regardless of age.
 5. If a link needs a version that is gone, the OSM data for that date is downloaded again. If that fails, the newest version is used and the user is told: data from that date is no longer available and results may differ.

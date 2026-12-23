@@ -112,6 +112,14 @@ def _loc(v, where: str) -> tuple[float, float]:
     return float(v[0]), float(v[1])
 
 
+def _items(body: dict, field: str, code: str) -> list[dict]:
+    """A list of objects; null counts as empty."""
+    v = body.get(field) or []
+    if not isinstance(v, list) or not all(isinstance(x, dict) for x in v):
+        raise ScenarioError(code, {"field": field})
+    return v
+
+
 def _int(v, where: str, low: int = 0) -> int:
     if not isinstance(v, int) or isinstance(v, bool) or v < low:
         raise ScenarioError("invalid_number", {"field": where})
@@ -143,14 +151,14 @@ def parse(body: dict | None, now: datetime | None = None) -> Scenario:
         raise ScenarioError("invalid_weather", {"field": "weather", "value": str(weather)})
 
     works = []
-    for i, w in enumerate(body.get("works", [])):
+    for i, w in enumerate(_items(body, "works", "invalid_works")):
         where = f"works[{i}]"
         if w.get("state") not in ("partial", "full") or w.get("direction", "both") not in ("both", "one"):
             raise ScenarioError("invalid_works", {"field": where})
         works.append(Works(_int(w.get("segment"), where), w["state"], w.get("direction", "both")))
 
     changes = []
-    for i, c in enumerate(body.get("stations", [])):
+    for i, c in enumerate(_items(body, "stations", "invalid_station_change")):
         where = f"stations[{i}]"
         a = c.get("action")
         if a == "add":
@@ -171,7 +179,7 @@ def parse(body: dict | None, now: datetime | None = None) -> Scenario:
             raise ScenarioError("invalid_station_change", {"field": where})
 
     incidents = []
-    for i, x in enumerate(body.get("incidents", [])):
+    for i, x in enumerate(_items(body, "incidents", "invalid_incident")):
         where = f"incidents[{i}]"
         inc = Incident(_loc(x.get("location"), where), _int(x.get("ambulance", 0), where), _int(x.get("fire", 0), where))
         if inc.ambulance + inc.fire == 0:
@@ -188,7 +196,9 @@ def parse(body: dict | None, now: datetime | None = None) -> Scenario:
     # Fleet dimensions and probabilities must also be safe when supplied by a saved scenario.
     from sct.model_settings import valid
     for name in params.keys() & {"ambulance_calls_per_year", "ambulance_snapshots", "ambulance_crews_on_duty",
-                                "ambulance_call_hour_curve", "scene_time_s", "handover_s", "hospital_share"}:
+                                "ambulance_call_hour_curve", "scene_time_s", "handover_s", "hospital_share",
+                                "max_walk", "walk_speed", "cutoff", "gate_radius", "area_cell_m",
+                                "population_smooth_cells"}:
         if not valid(name, params[name], PARAMETERS[name].default):
             raise ScenarioError("invalid_number", {"field": name})
     if "ambulance_call_hour_curve" in params:
@@ -275,8 +285,8 @@ def conditions(s: Scenario, weather: str, g, p: dict, mode: str = "emergency",
     """Scenario → travel-time conditions on graph `g`. `weather` is the
     resolved condition (live weather already looked up). `parts`: segments
     split by additions → all their pieces, which share the works."""
-    idx = g.seg_index()
     works = []
+    idx = g.seg_index() if s.works else {}
     for w in s.works:
         if w.segment not in idx:
             raise ScenarioError("segment_not_found", {"id": w.segment})

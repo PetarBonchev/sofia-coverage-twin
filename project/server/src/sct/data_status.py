@@ -75,5 +75,5 @@ def sources(conn: psycopg.Connection, now: datetime | None = None) -> dict:
         })
     versions = [{"id": r[0], "saved_scenarios": r[1]} for r in conn.execute(
         "SELECT v.id, count(s.id) FROM data_version v LEFT JOIN scenario s ON s.data_version = v.id AND s.saved "
-        "GROUP BY v.id ORDER BY v.id DESC")]
+        "WHERE v.ready GROUP BY v.id ORDER BY v.id DESC")]
     return {"sources": out, "versions": versions, "keep_weeks": p["keep_weeks"]}

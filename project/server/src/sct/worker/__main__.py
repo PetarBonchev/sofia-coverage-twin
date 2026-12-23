@@ -14,6 +14,7 @@ def main() -> None:
     while True:
         try:
             with psycopg.connect(database_url()) as conn:
+                jobs.recover(conn)
                 while True:
                     beat("worker")
                     if not jobs.run_next(conn):

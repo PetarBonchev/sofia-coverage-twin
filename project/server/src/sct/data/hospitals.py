@@ -98,7 +98,9 @@ def refresh(db, missing_only=False):
     """Upgrade existing imports in place without repeating the road or population import."""
     from sct.parameters import defaults
 
-    versions = db.execute("SELECT data_version FROM data.osm_extract ORDER BY data_version DESC").fetchall()
+    versions = db.execute(
+        "SELECT o.data_version FROM data.osm_extract o JOIN data_version v ON v.id = o.data_version AND v.ready "
+        "ORDER BY o.data_version DESC").fetchall()
     radius = defaults(db)["match_radius"]
     for (v,) in versions:
         if missing_only and sites(db, v):

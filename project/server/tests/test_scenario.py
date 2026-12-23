@@ -109,3 +109,11 @@ def test_parameters_override_and_cache_key():
     a, b = S.parse({}, now=NOW), S.parse({}, now=NOW)
     assert a.key("2026-12-07") == b.key("2026-12-07") != a.key("2026-12-14")
     assert a.key("v") != s.key("v")
+
+
+@pytest.mark.parametrize("field", ["works", "stations", "incidents"])
+def test_lists_in_a_scenario_are_checked(field):
+    assert getattr(S.parse({field: None}), field) == []
+    for bad in ([1], "x", {"a": 1}):
+        with pytest.raises(S.ScenarioError):
+            S.parse({field: bad})

@@ -44,6 +44,7 @@ services:
       retries: 5
 
   worker:
+    init: true          # passes the stop signal on; as PID 1 Python ignores it
     <<: *server
     depends_on:
       api:
@@ -56,6 +57,7 @@ services:
       retries: 5
 
   sync:
+    init: true          # passes the stop signal on; as PID 1 Python ignores it
     <<: *server
     depends_on:
       api:

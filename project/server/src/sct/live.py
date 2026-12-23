@@ -8,6 +8,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from sct import compute, scenario as S
+from sct.logic import kpis as K
 
 HOURS_AHEAD = 24
 SERVICES = compute.SERVICES
@@ -20,7 +21,7 @@ def hour_of(t: datetime) -> datetime:
 def scenarios(now: datetime) -> list[S.Scenario]:
     """Rule 1: `now` (current hour, live weather, current stations) and each of the next 24 hours; live
     weather at a future hour is its forecast (weather/data)."""
-    h = hour_of(now)
+    h = hour_of(now).astimezone(timezone.utc)          # in UTC: Sofia's clock skips or repeats an hour twice a year
     return [S.parse({"time": (h + timedelta(hours=k)).isoformat(), "weather": "live"}) for k in range(HOURS_AHEAD + 1)]
 
 
@@ -29,13 +30,15 @@ def _busy(s: S.Scenario) -> int:
 
 
 def run_hour(conn: psycopg.Connection, state, now: datetime, p: dict, base_crews: dict | None = None,
-             report=lambda x: None) -> dict:
-    """Rules 1-3: run the 25 scenarios, keep their headline KPIs, prune old history and raise alerts."""
+             report=lambda x: None, pause=lambda: None) -> dict:
+    """Rules 1-3: run the 25 scenarios, keep their headline KPIs, prune old history and raise alerts.
+    `pause` is called between the scenarios, for work that should not wait for all of them."""
     run_at = hour_of(now)
     rows = []
     for k, s in enumerate(scenarios(now)):
-        r = compute.run(conn, state, s, base_crews=base_crews)
-        kp = compute.kpis(conn, state, r, s)
+        if k:
+            pause()
+        kp = K.rounded(compute.scenario_kpis(conn, state, s, base_crews))
         cond = compute.resolve_weather(conn, s, s.params())
         for svc in SERVICES:
             key = kp["headline"][svc]

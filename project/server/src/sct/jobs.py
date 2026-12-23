@@ -11,6 +11,7 @@ from psycopg.rows import dict_row
 
 from sct.db.versions import newest_version
 from sct.errors import ApiError, ProcessError, error_body
+from sct.heartbeat import beat
 from sct.processes import REGISTRY, Context
 
 
@@ -19,6 +20,8 @@ def submit(conn: psycopg.Connection, process_id: str, inputs: dict,
     process = REGISTRY.get(process_id)
     if process is None:
         raise ApiError(404, "process_not_found", {"id": process_id})
+    if not isinstance(inputs, dict):
+        raise ApiError(400, "invalid_input", {"field": "inputs"})
     if "scenario_id" in inputs:
         # a saved scenario runs on its own data version
         from sct import scenarios_store
@@ -96,27 +99,69 @@ def status(conn: psycopg.Connection, job_id: str) -> dict:
     return out
 
 
-def result(conn: psycopg.Connection, job_id: str) -> dict:
-    row = get(conn, job_id)
+def _done(row: dict) -> dict:
     if row["status"] == "failed":
         e = row["error"]
         raise ApiError(422, e["code"], e["params"])
     if row["status"] != "done":
-        raise ApiError(409, "job_not_done", {"id": job_id, "status": row["status"]})
+        raise ApiError(409, "job_not_done", {"id": row["id"], "status": row["status"]})
+    return row
+
+
+def result(conn: psycopg.Connection, job_id: str) -> dict:
+    row = _done(get(conn, job_id))
     return {"data_version": row["data_version"], **row["result"]}
 
 
-def claim(conn: psycopg.Connection) -> dict | None:
-    """Prioritize district previews, then take the oldest queued job and mark it running (safe with several workers)."""
+def result_json(conn: psycopg.Connection, job_id: str) -> str:
+    """`result` as JSON text straight from the database: a coverage result is several MB."""
+    _done(get(conn, job_id, False))
+    return conn.execute("SELECT (jsonb_build_object('data_version', data_version) || result)::text FROM job WHERE id = %s",
+                        (job_id,)).fetchone()[0]
+
+
+LOCK = 81003             # advisory lock class: one lock per running job, held by its worker's connection
+MAX_ATTEMPTS = 2
+
+
+def recover(conn: psycopg.Connection) -> list[str]:
+    """Running jobs whose worker is gone (nobody holds their lock): queued again, or failed when tried enough."""
+    gone = [r[0] for r in conn.execute("SELECT id FROM job WHERE status = 'running' ORDER BY created_at").fetchall()
+            if conn.execute("SELECT pg_try_advisory_xact_lock(%s, hashtext(%s))", (LOCK, r[0])).fetchone()[0]]
+    conn.execute("UPDATE job SET status = 'failed', error = %s, updated_at = now() WHERE id = ANY(%s) AND status = 'running' "
+                 "AND attempts >= %s", (json.dumps(error_body("internal_error")), gone, MAX_ATTEMPTS))
+    conn.execute("UPDATE job SET status = 'queued', progress = 0, updated_at = now() WHERE id = ANY(%s) AND status = 'running'",
+                 (gone,))
+    conn.commit()
+    return gone
+
+
+KEEP_DAYS = 7            # starting value (core/stack, Interactive queue)
+
+
+def prune(conn: psycopg.Connection, days: int = KEEP_DAYS) -> int:
+    """Delete finished jobs (with their export files) and stored results older than `days`."""
+    n = conn.execute("DELETE FROM job WHERE status IN ('done', 'failed') AND updated_at < now() - make_interval(days => %s)",
+                     (days,)).rowcount
+    n += conn.execute("DELETE FROM result_cache WHERE created_at < now() - make_interval(days => %s)", (days,)).rowcount
+    conn.commit()
+    return n
+
+
+def claim(conn: psycopg.Connection, waited_for: bool = False) -> dict | None:
+    """Prioritize district previews, then take the oldest queued job and mark it running (safe with several workers).
+    `waited_for`: only jobs somebody waits for, so no live run."""
     with conn.cursor(row_factory=dict_row) as cur:
         row = cur.execute(
             """
-            UPDATE job SET status = 'running', progress = 0.03, updated_at = now()
-            WHERE id = (SELECT id FROM job WHERE status = 'queued' ORDER BY (process='additions') DESC, created_at
+            UPDATE job SET status = 'running', progress = 0.03, attempts = attempts + 1, updated_at = now()
+            WHERE id = (SELECT id FROM job WHERE status = 'queued' AND (process <> 'live' OR NOT %s) ORDER BY (process='additions') DESC, created_at
                         FOR UPDATE SKIP LOCKED LIMIT 1)
             RETURNING id, process, data_version, inputs
-            """
+            """, (waited_for,)
         ).fetchone()
+    if row:
+        conn.execute("SELECT pg_advisory_lock(%s, hashtext(%s))", (LOCK, row["id"]))
     conn.commit()
     return row
 
@@ -124,6 +169,7 @@ def claim(conn: psycopg.Connection) -> dict | None:
 def run(conn: psycopg.Connection, job: dict) -> None:
     """Run a claimed job to `done` or `failed`, reporting progress."""
     def report(p: float) -> None:
+        beat("worker")               # a long job is not a dead worker
         updated = conn.execute("UPDATE job SET progress = greatest(progress,%s), updated_at = now() "
                                "WHERE id = %s AND status = 'running'",
                      (min(max(p, 0.0), 1.0), job["id"]))
@@ -147,7 +193,8 @@ def run(conn: psycopg.Connection, job: dict) -> None:
         progress = (lambda p: report(0.08 + 0.72 * p)) if process.needs_data else report
         from sct.model_settings import scope
         with scope(conn):
-            out = process.run(job["inputs"], Context(conn, job["data_version"], progress, job["id"]))
+            out = process.run(job["inputs"], Context(conn, job["data_version"], progress, job["id"],
+                                                     lambda: run_next(conn, waited_for=True)))
         if process.needs_data:
             report(0.95)
         if notice and isinstance(out, dict):
@@ -161,6 +208,7 @@ def run(conn: psycopg.Connection, job: dict) -> None:
         conn.rollback()
         traceback.print_exc()
         _fail(conn, job["id"], error_body("internal_error"))
+    conn.execute("SELECT pg_advisory_unlock(%s, hashtext(%s))", (LOCK, job["id"]))
     conn.commit()
 
 
@@ -169,8 +217,8 @@ def _fail(conn, job_id, body):
                  (json.dumps(body), job_id))
 
 
-def run_next(conn: psycopg.Connection) -> bool:
-    job = claim(conn)
+def run_next(conn: psycopg.Connection, waited_for: bool = False) -> bool:
+    job = claim(conn, waited_for)
     if job is None:
         return False
     run(conn, job)

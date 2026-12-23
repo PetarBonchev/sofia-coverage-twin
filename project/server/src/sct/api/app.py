@@ -9,6 +9,7 @@ import re
 
 import psycopg
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -26,29 +27,30 @@ def _conn():
     return psycopg.connect(database_url())
 
 
-async def health(request):
+def health(request):
     ok = db_ok()
     return JSONResponse({"status": "ok" if ok else "db_unreachable"}, status_code=200 if ok else 503)
 
 
+async def _db(work, *args):
+    """`work(conn, *args)` in a thread, so a slow query does not hold up the other requests."""
+    def call():
+        with _conn() as conn:
+            return work(conn, *args)
+    return await run_in_threadpool(call)
+
+
 async def execute(request: Request):
-    try:
-        body = await request.json()
-    except json.JSONDecodeError:
-        raise ApiError(400, "invalid_json")
-    if not isinstance(body, dict):
-        raise ApiError(400, "invalid_json")
-    inputs = body.get("inputs", body)
-    with _conn() as conn:
-        out = jobs.submit(conn, request.path_params["process_id"], inputs,
-                          body.get("viewer"), body.get("revision", 0))
+    body = await _json(request)
+    out = await _db(jobs.submit, request.path_params["process_id"], body.get("inputs", body), body.get("viewer"),
+                    body.get("revision", 0))
     return JSONResponse(out, status_code=201, headers={"Location": f"/api/v1/jobs/{out['job_id']}"})
 
 
 async def _json(request: Request) -> dict:
     try:
         body = await request.json()
-    except json.JSONDecodeError:
+    except ValueError:                # not JSON, or not text
         raise ApiError(400, "invalid_json")
     if not isinstance(body, dict):
         raise ApiError(400, "invalid_json")
@@ -56,29 +58,27 @@ async def _json(request: Request) -> dict:
 
 
 async def scenarios(request: Request):
-    with _conn() as conn:
-        if request.method == "POST":
-            return JSONResponse(scenarios_store.save(conn, await _json(request)), status_code=201)
-        return JSONResponse({"scenarios": scenarios_store.list_all(conn)})
+    if request.method == "POST":
+        return JSONResponse(await _db(scenarios_store.save, await _json(request)), status_code=201)
+    return JSONResponse({"scenarios": await _db(scenarios_store.list_all)})
 
 
 async def scenario_item(request: Request):
     sid = request.path_params["scenario_id"]
-    with _conn() as conn:
-        if request.method == "DELETE":
-            scenarios_store.delete(conn, sid)
-            return Response(status_code=204)
-        if request.method == "PATCH":
-            return JSONResponse(scenarios_store.update(conn, sid, await _json(request)))
-        return JSONResponse(scenarios_store.get(conn, sid))
+    if request.method == "DELETE":
+        await _db(scenarios_store.delete, sid)
+        return Response(status_code=204)
+    if request.method == "PATCH":
+        return JSONResponse(await _db(scenarios_store.update, sid, await _json(request)))
+    return JSONResponse(await _db(scenarios_store.get, sid))
 
 
-async def data_status_route(request: Request):
+def data_status_route(request: Request):
     with _conn() as conn:
         return JSONResponse({"groups": data_status.status(conn)})
 
 
-async def data_sources_route(request: Request):
+def data_sources_route(request: Request):
     with _conn() as conn:
         return JSONResponse(data_status.sources(conn))
 
@@ -86,17 +86,16 @@ async def data_sources_route(request: Request):
 async def model_route(request: Request):
     from sct.model_settings import update
     patch = await _json(request) if request.method == "PUT" else None
-    with _conn() as conn:
-        return JSONResponse(update(conn, patch))
+    return JSONResponse(await _db(update, patch))
 
 
-async def hospitals_route(request: Request):
+def hospitals_route(request: Request):
     from sct.data.hospitals import collection
     with _conn() as conn:
         return JSONResponse(collection(conn))
 
 
-async def stations_route(request: Request):
+def stations_route(request: Request):
     with _conn() as conn:
         return JSONResponse(station_settings.stations(conn))
 
@@ -105,27 +104,25 @@ async def station_crews_route(request: Request):
     body = await _json(request)
     if "crews_total" not in body:
         raise ApiError(400, "invalid_crews", {"field": "crews_total", "max": station_settings.MAX_CREWS})
-    with _conn() as conn:
-        return JSONResponse(station_settings.set_crews(conn, request.path_params["station_id"], body["crews_total"]))
+    return JSONResponse(await _db(station_settings.set_crews, request.path_params["station_id"], body["crews_total"]))
 
 
 async def district_space_route(request: Request):
     body = await _json(request)
-    with _conn() as conn:
-        return JSONResponse(district_space.built_share(conn, body.get("ring")))
+    return JSONResponse(await _db(district_space.built_share, body.get("ring")))
 
 
-async def job_status(request: Request):
+def job_status(request: Request):
     with _conn() as conn:
         return JSONResponse(jobs.status(conn, request.path_params["job_id"]))
 
 
-async def job_result(request: Request):
+def job_result(request: Request):
     with _conn() as conn:
-        return JSONResponse(jobs.result(conn, request.path_params["job_id"]))
+        return Response(jobs.result_json(conn, request.path_params["job_id"]), media_type="application/json")
 
 
-async def live_route(request: Request):
+def live_route(request: Request):
     """live/logic: the headline KPI for the past and next 24 hours and the current alerts."""
     from datetime import datetime
     from sct import live, scenario as S
@@ -136,7 +133,7 @@ async def live_route(request: Request):
         return JSONResponse(live.view(conn, datetime.now(S.SOFIA), service))
 
 
-async def job_file(request: Request):
+def job_file(request: Request):
     """The file an export job made (export/logic)."""
     job_id = request.path_params["job_id"]
     with _conn() as conn:

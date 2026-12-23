@@ -18,18 +18,18 @@ def record_fetch(conn: psycopg.Connection, source: str, fetched_at: datetime, re
     return row[0]
 
 
-def create_version(conn: psycopg.Connection, osm_fetch_id: int, on: date) -> str:
+def create_version(conn: psycopg.Connection, osm_fetch_id: int, on: date, ready: bool = True) -> str:
     """An OSM sync creates a new data version (rule 2).
 
     The version holds the given OSM fetch and the newest good fetch of every
     other source at this moment. Failed fetches are never part of a version,
-    so the last good data stays (rule 6).
+    so the last good data stays (rule 6). `ready=False`: nobody uses it until its data is loaded.
     """
     status, source = conn.execute("SELECT status, source FROM source_fetch WHERE id = %s", (osm_fetch_id,)).fetchone()
     if status != "ok":
         raise ValueError("a failed fetch cannot make a data version")
     version_id = on.isoformat()
-    conn.execute("INSERT INTO data_version (id) VALUES (%s)", (version_id,))
+    conn.execute("INSERT INTO data_version (id, ready) VALUES (%s, %s)", (version_id, ready))
     conn.execute(
         """
         INSERT INTO data_version_fetch (data_version, source, fetch_id)
@@ -46,7 +46,7 @@ def create_version(conn: psycopg.Connection, osm_fetch_id: int, on: date) -> str
 
 
 def newest_version(conn: psycopg.Connection) -> str | None:
-    row = conn.execute("SELECT id FROM data_version ORDER BY id DESC LIMIT 1").fetchone()
+    row = conn.execute("SELECT id FROM data_version WHERE ready ORDER BY id DESC LIMIT 1").fetchone()
     return row[0] if row else None
 
 

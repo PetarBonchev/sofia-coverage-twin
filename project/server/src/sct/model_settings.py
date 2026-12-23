@@ -134,7 +134,7 @@ def update(conn, patch=None):
                 saved[k] = x
         limits = saved.get("limit_s", PARAMETERS["limit_s"].default)
         if (
-            max(limits.values()) >= saved.get("cutoff", 2400)
+            max(limits.values()) >= saved.get("cutoff", PARAMETERS["cutoff"].default)
             or limits["ambulance"] >= limits["ambulance_long"]
         ):
             reject("limit_s")

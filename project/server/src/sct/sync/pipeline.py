@@ -34,8 +34,29 @@ def osm_version(conn: psycopg.Connection, on: date, source: str | Path = osm.GEO
         log.info("districts loaded")
     if population.ensure_loaded(conn, now):
         log.info("population points loaded")
-    ex = osm.sync(conn, osm_dir or data_dir() / "osm", on, source)
+    conn.execute("DELETE FROM data_version WHERE id = %s AND NOT ready", (on.isoformat(),))   # a load that was cut off
+    ex = osm.sync(conn, osm_dir or data_dir() / "osm", on, source, ready=False)
     log.info("osm sync: data version %s", ex.data_version)
+    try:
+        _load(conn, ex, now)
+    except osm.SyncError:
+        raise
+    except Exception as e:
+        conn.rollback()
+        _drop(conn, ex, f"load: {e}")
+        raise osm.SyncError(f"load: {e}") from e
+    return ex.data_version
+
+
+def _drop(conn: psycopg.Connection, ex: osm.Extract, error: str) -> None:
+    """Rule 6: the version goes, the fetch is a failed one."""
+    conn.execute("DELETE FROM data_version WHERE id = %s", (ex.data_version,))
+    conn.execute("UPDATE source_fetch SET status = 'failed', error = %s WHERE id = %s", (error[:1000], ex.fetch_id))
+    conn.commit()
+    osm.remove_files(ex.path.parent.parent, [ex.data_version])
+
+
+def _load(conn: psycopg.Connection, ex: osm.Extract, now: datetime) -> None:
     p = defaults(conn)
     v = ex.data_version
     road_network.load(conn, v)
@@ -47,11 +68,7 @@ def osm_version(conn: psycopg.Connection, on: date, source: str | Path = osm.GEO
     conn.commit()
     if quality.failed(checks):
         err = quality.QualityError(checks)
-        conn.execute("DELETE FROM data_version WHERE id = %s", (v,))
-        conn.execute("UPDATE source_fetch SET status = 'failed', error = %s WHERE id = %s",
-                     (("quality: " + str(err))[:1000], ex.fetch_id))
-        conn.commit()
-        osm.remove_files(ex.path.parent.parent, [v])
+        _drop(conn, ex, f"quality: {err}")
         log.error("osm load failed its quality checks, last good data stays: %s", err)
         raise osm.SyncError(f"quality: {err}")
     hospitals.load(conn, v, p["match_radius"])
@@ -59,17 +76,21 @@ def osm_version(conn: psycopg.Connection, on: date, source: str | Path = osm.GEO
     landuse.load(conn, v)
     trees.load(conn, v)
     presets.load(conn, v, p)
-    return v
+    conn.execute("UPDATE data_version SET ready = true WHERE id = %s", (v,))
+    conn.commit()
 
 
 def resolve(conn: psycopg.Connection, wanted: str,
             restore: Callable[[psycopg.Connection, date], str] | None = None) -> tuple[str | None, dict | None]:
     """Rule 5: the version a link needs. If it is gone, download the OSM data for that date
     again; if that fails, use the newest version and say so."""
-    if conn.execute("SELECT 1 FROM data_version WHERE id = %s", (wanted,)).fetchone():
+    row = conn.execute("SELECT ready FROM data_version WHERE id = %s", (wanted,)).fetchone()
+    if row and row[0]:
         return wanted, None
     restore = restore or (lambda c, d: osm_version(c, d, dated_url(d)))
     try:
+        if row:
+            raise osm.SyncError("still loading")
         on = date.fromisoformat(wanted)
         return restore(conn, on), None
     except (ValueError, osm.SyncError, OSError) as e:

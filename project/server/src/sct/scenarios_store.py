@@ -64,6 +64,8 @@ def delete(conn: psycopg.Connection, sid: str) -> None:
 def update(conn: psycopg.Connection, sid: str, body: dict) -> dict:
     """Rename or mark as reference (compare/logic rule 5); the inputs never change."""
     get(conn, sid)
+    if body.get("name") is not None and not isinstance(body["name"], str):
+        raise ApiError(400, "invalid_name")
     if "name" in body:
         conn.execute("UPDATE scenario SET name = %s WHERE id = %s", (body["name"], sid))
     if "is_reference" in body:

@@ -93,7 +93,7 @@ def osm_timestamp(path: Path) -> datetime | None:
 
 
 def sync(conn: psycopg.Connection, data_dir: Path, on: date, source: str | Path = GEOFABRIK_URL,
-         boundary: Path | None = None, now: datetime | None = None) -> Extract:
+         boundary: Path | None = None, now: datetime | None = None, ready: bool = True) -> Extract:
     """One OSM sync. `source` is the Geofabrik URL or, for tests, a local .osm.pbf.
     `boundary` is an .osm file with the municipality relation; by default it is
     taken from the download itself."""
@@ -122,7 +122,7 @@ def sync(conn: psycopg.Connection, data_dir: Path, on: date, source: str | Path 
         shutil.rmtree(work, ignore_errors=True)
 
     fetch_id = record_fetch(conn, SOURCE, now, ref=ref)
-    version = create_version(conn, fetch_id, on)
+    version = create_version(conn, fetch_id, on, ready)
     conn.execute(
         "INSERT INTO data.osm_extract (data_version, fetch_id, path, bytes, osm_timestamp, boundary) "
         "VALUES (%s, %s, %s, %s, %s, ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326))",

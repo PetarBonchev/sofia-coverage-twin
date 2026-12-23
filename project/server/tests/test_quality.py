@@ -127,7 +127,7 @@ def test_rule2_failed_osm_load_is_dropped_and_last_good_data_stays(db, tmp_path,
     good, _ = store_test_city(db, city())
     fake = osm.Extract("2026-12-14", tmp_path / "osm" / "2026-12-14" / "sofia.osm.pbf", 0)
 
-    def fake_sync(conn, d, on, source):
+    def fake_sync(conn, d, on, source, ready):
         nonlocal fake
         v, _ = store_test_city(conn, city(), on=on)
         f = conn.execute("SELECT fetch_id FROM data.road_node WHERE data_version = %s LIMIT 1", (v,)).fetchone()[0]
@@ -189,3 +189,29 @@ def test_rule5_reports_of_the_version_in_use(db):
     Q.record(db, f, v, Q.roads(db, v, P))
     r = Q.reports(db, v)
     assert {x["check"] for x in r} >= {"geometry", "provenance", "length_change", "largest_component"}
+
+
+def test_rule2_a_version_is_used_only_when_loaded_and_a_crash_leaves_none(db, tmp_path, monkeypatch):
+    from sct.sync import osm, pipeline
+    good, _ = store_test_city(db, city())
+    seen = []
+
+    def fake_sync(conn, d, on, source, ready):
+        v, _ = store_test_city(conn, city(), on=on)
+        conn.execute("UPDATE data_version SET ready = %s WHERE id = %s", (ready, v))
+        conn.commit()
+        f = conn.execute("SELECT fetch_id FROM data.road_node WHERE data_version = %s LIMIT 1", (v,)).fetchone()[0]
+        return osm.Extract(v, tmp_path / "osm" / v / "sofia.osm.pbf", f)
+
+    def broken(conn, *a, **k):
+        seen.append(newest_version(conn))
+        raise ValueError("bad file")
+
+    monkeypatch.setattr(pipeline.osm, "sync", fake_sync)
+    monkeypatch.setattr(pipeline.districts, "ensure_loaded", lambda *a: False)
+    monkeypatch.setattr(pipeline.population, "ensure_loaded", lambda *a: False)
+    monkeypatch.setattr(pipeline.road_network, "load", broken)
+    with pytest.raises(osm.SyncError, match="bad file"):
+        pipeline.osm_version(db, date(2026, 12, 14), osm_dir=tmp_path / "osm")
+    assert seen == [good] and newest_version(db) == good
+    assert db.execute("SELECT count(*) FROM data_version").fetchone() == (1,)

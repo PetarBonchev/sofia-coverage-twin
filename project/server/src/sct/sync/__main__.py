@@ -38,7 +38,7 @@ def weather_sync() -> None:
             log.info("weather sync done")
         except QualityError as e:   # recorded as a failed fetch by refresh
             log.error("weather sync failed its quality check: %s", e)
-        except OSError as e:   # network errors: the stored forecast stays
+        except (OSError, ValueError, KeyError) as e:   # network errors, a broken answer: the stored forecast stays
             conn.rollback()
             record_fetch(conn, weather.SOURCE, datetime.now(SOFIA), status="failed", error=str(e)[:1000])
             conn.commit()
@@ -55,6 +55,12 @@ def live_run() -> None:
         conn.commit()
 
 
+def housekeeping() -> None:
+    from sct import jobs
+    with psycopg.connect(database_url()) as conn:
+        log.info("old jobs and results deleted: %s", jobs.prune(conn))
+
+
 def schedule(scheduler, first_install: bool, now: datetime, interval=None) -> None:
     """The table of data-sync/data: OSM weekly, Open-Meteo every weather_refresh hours;
     once-only sources load with the first OSM sync (rule 1)."""
@@ -64,6 +70,7 @@ def schedule(scheduler, first_install: bool, now: datetime, interval=None) -> No
     scheduler.add_job(weather_sync, "interval", hours=interval or defaults()["weather_refresh"], max_instances=1,
                       coalesce=True, next_run_time=now, id="weather")
     scheduler.add_job(live_run, "cron", minute=0, max_instances=1, coalesce=True, id="live")
+    scheduler.add_job(housekeeping, "cron", hour=4, minute=30, max_instances=1, coalesce=True, id="housekeeping")
     if first_install:
         scheduler.add_job(osm_sync, max_instances=1, id="osm_install", next_run_time=now)
 

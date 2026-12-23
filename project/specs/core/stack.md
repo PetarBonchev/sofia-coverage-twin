@@ -67,3 +67,11 @@ with code `superseded`), checked on progress and completion. Live runs and
 exports are independent. District previews go first, then FIFO. Claim
 starts at 3%, routing ends at 80%, storage starts at 95%. Queued means
 waiting for a worker. Only completed output reaches 100%.
+
+A job whose worker stopped goes back to the queue once; the second time it
+fails (`internal_error`), so a job that kills the worker cannot loop. The
+worker holds a database lock per running job, and a running job without its
+lock is one whose worker is gone. All other waiting jobs run between the
+hours of a live run. Finished jobs, their files and stored results are
+deleted after 7 days (starting value: a tab left open over a weekend can
+still export).

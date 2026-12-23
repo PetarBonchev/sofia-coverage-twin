@@ -18,6 +18,7 @@ class Context:
     data_version: str | None
     report: Callable[[float], None]   # progress 0..1
     job_id: str | None = None
+    pause: Callable[[], Any] = lambda: None      # let waiting interactive jobs run
 
 
 @dataclass
@@ -227,8 +228,7 @@ def _kpis(inputs: dict, ctx: Context) -> dict:
         out = {"scenario": s.to_json(), "kpis": K.rounded(k), "district_names": names,
                **({"notices": r.notices} if r.notices else {})}
         if base:
-            rb = compute.run(ctx.conn, state, base[1], lambda *_: None, crews)
-            kb = compute.kpis(ctx.conn, state, rb, base[1], rounded=False)
+            kb = compute.scenario_kpis(ctx.conn, state, base[1], crews)
             out["baseline"] = {"name": base[0], "scenario": base[1].to_json(),
                                "kpis": C.kpi_table({"city": k["city"], "districts": k["districts"]},
                                                    {"city": kb["city"], "districts": kb["districts"]})}
@@ -293,7 +293,7 @@ def _live(inputs: dict, ctx: Context) -> dict:
     from sct.station_settings import base_crews
     now = datetime.fromisoformat(inputs["now"]) if inputs.get("now") else datetime.now(S.SOFIA)
     state = _state().get(ctx.conn, ctx.data_version)
-    return plain(live.run_hour(ctx.conn, state, now, defaults(), base_crews(ctx.conn), ctx.report))
+    return plain(live.run_hour(ctx.conn, state, now, defaults(), base_crews(ctx.conn), ctx.report, ctx.pause))
 
 
 def _areas(inputs: dict, ctx: Context) -> dict:
@@ -430,7 +430,10 @@ def _export(inputs: dict, ctx: Context) -> dict:
         s, r, k = run_of(after)
         data = X.gpkg_bytes(X.run_layers(conn, state, r, s, k, rec if content == "recommend" else None))
     else:                                                           # rules 1-2
-        png = base64.b64decode(inputs["map_png"]) if inputs.get("map_png") else None
+        try:
+            png = base64.b64decode(inputs["map_png"], validate=True) if inputs.get("map_png") else None
+        except (TypeError, ValueError):
+            raise ProcessError("invalid_input", {"field": "map_png"})
         if content == "compare":
             body = {"scenario_a": cmp["scenario_a"], "scenario_b": cmp["scenario_b"], "data_version": v, "compare": cmp}
         elif content == "recommend":

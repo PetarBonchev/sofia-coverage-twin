@@ -153,3 +153,9 @@ def test_the_sync_service_submits_the_run_every_hour_on_the_hour():
     nxt = t.get_next_fire_time(None, NOW)
     assert (nxt.hour, nxt.minute) == (11, 0)
     assert t.get_next_fire_time(None, nxt + timedelta(seconds=1)) - nxt == timedelta(hours=1)
+
+
+@pytest.mark.parametrize("now", ["2026-03-28T20:00+02:00", "2026-10-24T20:00+03:00"])
+def test_rule1_live_hours_are_25_in_a_row_when_the_clocks_change(now):
+    at = [s.time.astimezone(timezone.utc) for s in live.scenarios(datetime.fromisoformat(now))]
+    assert [b - a for a, b in zip(at, at[1:])] == [timedelta(hours=1)] * 24
