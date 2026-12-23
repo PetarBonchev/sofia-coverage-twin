@@ -85,6 +85,10 @@ test("choose a preset, turn it, place it; its gates connect; turn, move and remo
   const list = page.getByTestId("scenario-list");
   await expect(list).toContainText("Block quarter");
   await page.waitForFunction(() => (window as unknown as W).__sctDistrict === "1|3|1");   // 3 access roads, 1 gate left
+  // placed, it does not open: no gates, no legend, and the placing box counts what is missing
+  await expect(page.getByTestId("district-legend")).toHaveCount(0);
+  await expect(page.getByTestId("district-last")).toHaveText("Last placed: 1 of 4 gates not connected");
+  await page.mouse.click(p.x, p.y);                                                    // a click on it opens it
   await expect(page.getByTestId("district-legend")).toBeVisible();                     // usability rule 14
   const summary = page.getByTestId("district-notices").locator("summary");
   await expect(summary).toHaveText("1 of 4 gates not connected");
@@ -123,6 +127,42 @@ test("choose a preset, turn it, place it; its gates connect; turn, move and remo
   await expect(page.getByTestId("change-count")).toHaveText("1 change");
   await bar.getByRole("button", { name: "District" }).click();
   await expect(picker.getByRole("option", { selected: true })).toContainText("Block quarter");
+});
+
+// F2: clicks queue; a slow server never makes the next one wait.
+test("several districts in a row while the server is slow", async ({ page }) => {
+  const room = { built: 0 };
+  const asked = await mockDistrict(page, PRESETS, answer, room);
+  let release!: () => void;
+  const held = new Promise<void>((r) => { release = r; });
+  await page.route("**/api/v1/district-space", async (r) => {
+    await held;
+    const west = (r.request().postDataJSON() as { ring: [number, number][] }).ring[0][0] < 23.30;   // the first is refused
+    await r.fulfill({ json: { built_share: west ? 0.3 : 0, limit: 0.05, free: !west } });
+  });
+  await page.goto("/");
+  await idle(page);
+  await page.getByTestId("task-district").click();
+  await page.getByRole("button", { name: "District", exact: true }).click();
+  await page.getByTestId("district-picker").getByRole("option").filter({ hasText: "Block quarter" }).click();
+  const zoom = () => page.evaluate(() => (window as unknown as W).__sctMap.getZoom());
+  const before = await zoom();
+  const spots: [number, number][] = [[23.295, 42.70], [23.315, 42.70], [23.335, 42.70], [23.315, 42.685]];
+  for (const at of spots) { const p = await px(page, at); await page.mouse.click(p.x, p.y); }
+  const again = await px(page, spots[3]);
+  await page.mouse.click(again.x, again.y);                                             // a double click places one
+  await expect(page.locator(".district-loading")).toHaveCount(4);                       // all four show before any answer
+  await expect(page.getByTestId("change-count")).toHaveText("0 changes");
+  release();
+  await expect(page.getByTestId("change-count")).toHaveText("3 changes");
+  await expect(page.getByTestId("district-refused")).toBeVisible();
+  await page.waitForFunction(() => (window as unknown as W).__sctDistrict === "3|9|3");
+  await expect(page.locator(".district-loading")).toHaveCount(0);
+  expect(asked.at(-1)!.map((a) => Math.round(a.location[0] * 1000) / 1000)).toEqual([23.315, 23.335, 23.315]);   // click order
+  expect(await zoom()).toBe(before);                                                    // the map stays put
+  await page.screenshot({ path: "../board/shots/F2/several.png" });
+  await page.getByRole("button", { name: /Undo/ }).click();                             // each is its own step
+  await expect(page.getByTestId("change-count")).toHaveText("2 changes");
 });
 
 // A real preset of Sofia placed where one of its gates finds no street. Opt in with SCT_E2E_PRESETS_FILE,

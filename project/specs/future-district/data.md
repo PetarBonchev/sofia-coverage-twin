@@ -97,7 +97,7 @@
 
    **Several in a row** (F2): placing never waits for the one before. Every click on open ground shows its square at once and queues it; the room checks run side by side and the districts join the scenario in the order of the clicks, each as its own undo step. A refused one drops out and the others stay. A placed district is not opened by placing it. A click on a placed square opens it, also while a layout is chosen; a click on open ground with one open places the next. A click inside a square still in the queue does nothing, so a double click places one.
 
-   **Working out the connections** (F2): one `additions` job runs at a time. When it ends its result is drawn, and if the list has changed since, the next job takes the newest list, skipping those between. Districts that did not change stay drawn meanwhile.
+   **Working out the connections** (F2): every change sends the newest list at once and replaces the job before it, ahead of coverage in the queue (core/stack). Districts that did not change stay drawn meanwhile.
 
 The map stays where it is on placement, so the next click lands where the user aims (F2). The preset stores centres, areas and levels. Draw a schematic square of equivalent area at each centre, rotated with the layout, with 3 m per level in 3D. Missing attributes fall back to 100 m² and 1.5 levels. These display defaults do not change population or routing.
 

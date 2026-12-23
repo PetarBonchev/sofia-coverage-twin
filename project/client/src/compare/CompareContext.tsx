@@ -5,22 +5,26 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { ApiError } from "../api/client";
 import { scenariosApi } from "../api/scenarios";
 import { runJob, runsApi } from "../run/runs";
+import { useMapView } from "../map/MapViewContext";
 import { useScenario } from "../scenario/ScenarioContext";
 import type { SavedScenario } from "../scenario/model";
 import { compareInputs, savedOrder, twinAvailable, type CompareResult, type Side } from "./compare";
 
 type Ctx = {
-  active: boolean; open: () => void; close: () => void;
+  active: boolean;
+  /** The map shows the comparison only in Explore, Streets; the editing tasks and other views keep their own colours. */
+  onMap: boolean; open: () => void; close: () => void;
   side: Side; setSide: (s: Side) => void; saved: SavedScenario[];
   twinOk: boolean; loading: boolean; result: CompareResult | null; error: ApiError | null;
 };
-const NONE: Ctx = { active: false, open: () => {}, close: () => {}, side: { kind: "twin" }, setSide: () => {}, saved: [],
+const NONE: Ctx = { active: false, onMap: false, open: () => {}, close: () => {}, side: { kind: "twin" }, setSide: () => {}, saved: [],
   twinOk: false, loading: false, result: null, error: null };
 const CompareCtx = createContext<Ctx>(NONE);
 
 export function CompareProvider({ children, api = runsApi, list = scenariosApi.list, pollMs = 400 }: {
   children: ReactNode; api?: typeof runsApi; list?: () => Promise<SavedScenario[]>; pollMs?: number }) {
   const { scenario } = useScenario();
+  const { task, setTask, view, setView } = useMapView();
   const [active, setActive] = useState(false);
   const [side, setSide] = useState<Side>({ kind: "twin" });
   const [saved, setSaved] = useState<SavedScenario[]>([]);
@@ -33,8 +37,10 @@ export function CompareProvider({ children, api = runsApi, list = scenariosApi.l
   const open = useCallback(() => {
     if (!active) setSide(twinOk ? { kind: "twin" } : { kind: "reference", name: "now" });
     setActive(true);
+    setTask("explore");
+    setView("streets");
     list().then((l) => setSaved(savedOrder(l)), () => setSaved([]));
-  }, [active, twinOk, list]);
+  }, [active, twinOk, list, setTask, setView]);
   const close = useCallback(() => { seq.current++; setActive(false); setResult(null); setError(null); setLoading(false); }, []);
 
   const key = JSON.stringify(scenario) + "|" + useModel()?.revision;
@@ -53,8 +59,8 @@ export function CompareProvider({ children, api = runsApi, list = scenariosApi.l
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, key, side, twinOk, api, pollMs]);
 
-  const ctx = useMemo<Ctx>(() => ({ active, open, close, side, setSide, saved, twinOk, loading, result, error }),
-    [active, open, close, side, saved, twinOk, loading, result, error]);
+  const ctx = useMemo<Ctx>(() => ({ active, onMap: active && task === "explore" && view === "streets", open, close, side, setSide, saved, twinOk, loading, result, error }),
+    [active, task, view, open, close, side, saved, twinOk, loading, result, error]);
   return <CompareCtx.Provider value={ctx}>{children}</CompareCtx.Provider>;
 }
 

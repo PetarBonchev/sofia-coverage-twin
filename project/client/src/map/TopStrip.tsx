@@ -2,6 +2,7 @@
 // the left; the limit with the time scale (core/view/time-scale) on the right.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useCompare } from "../compare/CompareContext";
 import { useRun } from "../run/RunContext";
 import { useScenario } from "../scenario/ScenarioContext";
 import { Glyph, type GlyphName } from "../style/glyphs";
@@ -141,7 +142,7 @@ export function LimitBox() {
 export function TopStrip() {
   const { t } = useTranslation();
   const v = useMapView();
-
+  const cmp = useCompare();   // its colours are not times: the time scale would say the wrong thing
   const pop = usePopulation();
   // the second choice of the view sits in the same dropdown: the service, or people present or residents
   // (population/view rule 2); the Routes view shows both services and has none
@@ -157,7 +158,7 @@ export function TopStrip() {
           name={(x) => t(`map.views.${x}`)} onChange={v.setView} footer={<OutlinesToggle />} section={section} />
       </div>
       <div className="top-right" data-testid="top-strip-right">
-        {v.view === "population" ? <PopulationBox /> : v.view === "routes" ? <RoutesBox /> : <LimitBox key={v.service} />}
+        {v.view === "population" ? <PopulationBox /> : v.view === "routes" ? <RoutesBox /> : cmp.onMap && cmp.result ? null : <LimitBox key={v.service} />}
       </div>
     </div>
   );

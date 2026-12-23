@@ -6,9 +6,11 @@ import { useHistory } from "../ui/history";
 import { pinVersion } from "../api/pin";
 import { emptyScenario, fromSaved, type SavedScenario, type ScenarioBody } from "./model";
 
+type Patch = Partial<ScenarioBody>;
 type Ctx = {
   scenario: ScenarioBody;
-  edit: (patch: Partial<ScenarioBody>) => void;
+  /** A patch, or a function of the scenario as it is when the edit is applied (for edits that waited on the server). */
+  edit: (patch: Patch | ((s: ScenarioBody) => Patch)) => void;
   undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean;
   name: string; setName: (n: string) => void;
   saved: SavedScenario | null; dirty: boolean;
@@ -34,9 +36,9 @@ export function ScenarioProvider({ children, api = scenariosApi }: { children: R
   const [error, setError] = useState<ApiError | null>(null);
   const [session, setSession] = useState<Session>({ n: 0, kind: "start" });
   const next = useCallback((kind: Session["kind"]) => setSession((s) => ({ n: s.n + 1, kind })), []);
-  const { set, value, reset } = h;
+  const { update, value, reset } = h;
 
-  const edit = useCallback((patch: Partial<ScenarioBody>) => set({ ...value, ...patch }), [set, value]);
+  const edit = useCallback<Ctx["edit"]>((patch) => update((s) => ({ ...s, ...(typeof patch === "function" ? patch(s) : patch) })), [update]);
 
   const save = useCallback(async () => {
     setSaving(true);

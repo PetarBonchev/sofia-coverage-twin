@@ -121,7 +121,7 @@ export function MapArea({ fullScreen, onFullScreen, buttonsHidden, onToggleButto
       {shown && !rec.formOpen && !st.selected && st.mode === null && <IncidentEditor />}
       {shown && !st.selected && st.mode === null && inc.selected === null && inc.mode === null && <DistrictEditor />}
       {shown && <div className="map-legends">
-        <CompareLegend /><WorksLegend /><DistrictLegend />
+        <div className="legends box"><CompareLegend /><WorksLegend /><DistrictLegend /></div>
         <div className="feedback"><ChangeFeedback /><Activity /></div>
       </div>}
       <Outlines />

@@ -32,6 +32,14 @@ export function removeAddition(list: Addition[], i: number): Addition[] {
   return list.filter((_, j) => j !== i);
 }
 
+/** Whether a point lies in a placed preset's square. */
+export function inSquare(p: [number, number], a: { type: PresetType; at: [number, number]; rotation: number }): boolean {
+  const r = (a.rotation * Math.PI) / 180, cos = Math.cos(r), sin = Math.sin(r);
+  const dx = (p[0] - a.at[0]) * 111_320 * Math.cos((a.at[1] * Math.PI) / 180), dy = (p[1] - a.at[1]) * 111_320;
+  const h = PRESET_SIZE_M[a.type] / 2;
+  return Math.abs(dx * cos - dy * sin) <= h && Math.abs(dx * sin + dy * cos) <= h;
+}
+
 /** Rule 7: the square of a placed preset, rotated clockwise about its centre (as the server places it). */
 export function presetSquare(type: PresetType, at: [number, number], rotation: number): [number, number][] {
   return square(at, PRESET_SIZE_M[type], rotation);

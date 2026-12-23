@@ -3,13 +3,13 @@
 import { createPortal } from "react-dom";
 import { useMapView } from "./MapViewContext";
 import { useMarkers } from "./markers";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "../style/glyphs";
 import { useScenario } from "../scenario/ScenarioContext";
 import { useDistrict } from "../scenario/DistrictContext";
-import { PRESET_SIZE_M, presetSquare, square, type PresetAddition, type PresetType } from "../scenario/additions";
+import { PRESET_SIZE_M, inSquare, presetSquare, square, type PresetAddition, type PresetType } from "../scenario/additions";
 import { largeNumber } from "../ui/format";
 import { useMap, whenReady } from "./MapContext";
 
@@ -31,9 +31,8 @@ export function DistrictLayer() {
   const { scenario } = useScenario();
   const d = useDistrict();
   const { t } = useTranslation();
-  const [drawn, setDrawn] = useState(d.added);
-  const pending = scenario.additions.flatMap((a, i) =>
-    a.kind === "preset" && (!d.added || drawn !== d.added) ? [{ key: String(i), at: a.location }] : []);
+  const pending = [...d.waiting.map((i) => ({ key: `a${i}`, at: (scenario.additions[i] as PresetAddition).location })),
+    ...d.queue.map((q) => ({ key: `q${q.id}`, at: q.at }))];
   const markers = useMarkers(map, pending, "district-loading");
   const ghostAt = useRef<[number, number] | null>(null);
 
@@ -52,7 +51,7 @@ export function DistrictLayer() {
         map.addLayer({ id: link ? "district-links" : "district-roads", type: "line", source: "district-roads",
           filter: ["==", ["get", "link"], link], layout: { "line-cap": "round" },
           paint: { "line-color": link ? DISTRICT_COLOURS.link : DISTRICT_COLOURS.road,
-            "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1.5, 16, 4],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.4, 13, 1, 16, 4],
             ...(link ? { "line-dasharray": [1.5, 1] } : {}) } });
       }
       map.addLayer({ id: "district-buildings", type: "fill", source: "district-buildings", maxzoom: 15,
@@ -60,7 +59,7 @@ export function DistrictLayer() {
       map.addLayer({ id: "district-blocks", type: "fill-extrusion", source: "district-buildings", minzoom: 15,
         paint: { "fill-extrusion-height": ["get", "height"], "fill-extrusion-color": DISTRICT_COLOURS.block } });
       map.addLayer({ id: "district-edges", type: "line", source: "district-buildings",
-        paint: { "line-color": DISTRICT_COLOURS.edge, "line-width": 1.5 } });
+        paint: { "line-color": DISTRICT_COLOURS.edge, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.2, 16, 1.5] } });
       map.addLayer({ id: "district-gates", type: "circle", source: "district-gates",
         paint: { "circle-radius": 5, "circle-color": "#FFFFFF", "circle-stroke-width": 2.5,
           "circle-stroke-color": ["case", ["get", "connected"], DISTRICT_COLOURS.gateOk, DISTRICT_COLOURS.gateOff] as never } });
@@ -73,16 +72,17 @@ export function DistrictLayer() {
   useEffect(() => {
     if (!map) return;
     let stale = false;
-    const finish = () => { if (!stale) setDrawn(d.added); };
-    whenReady(map, () => {
+    const draw = () => {
       if (stale) return;
       const squares = scenario.additions.map((a, i) => a.kind === "preset" ? {
         type: "Feature" as const, properties: { index: i, selected: d.selected === i },
         geometry: { type: "Polygon" as const, coordinates: [presetSquare(a.type, a.location, a.rotation)] } } : null)
         .filter((f): f is NonNullable<typeof f> => f !== null);
-      setData(map, "district-squares", fc(squares));
+      const queued = d.queue.map((q) => ({ type: "Feature" as const, properties: { selected: false },
+        geometry: { type: "Polygon" as const, coordinates: [presetSquare(q.type, q.at, q.rotation)] } }));
+      setData(map, "district-squares", fc([...squares, ...queued]));
       const ad = d.added;
-      setData(map, "district-roads", fc((ad?.roads ?? []).map((r) => ({ type: "Feature", properties: { link: r.link, addition: r.addition },
+      setData(map, "district-roads", fc((ad?.roads ?? []).filter((r) => !r.link || r.addition === d.selected).map((r) => ({ type: "Feature", properties: { link: r.link, addition: r.addition },
         geometry: { type: "LineString", coordinates: r.line } }))));
       // Presets store centres and areas. Rotate equivalent-area squares with the layout.
       setData(map, "district-buildings", fc((ad?.buildings ?? []).map(b => {
@@ -91,14 +91,15 @@ export function DistrictLayer() {
         return { type: "Feature", properties: { height: (b.levels || 1.5) * 3 },
           geometry: { type: "Polygon", coordinates: [ring] } };
       })));
-      if (ad) map.once("idle", finish);
-      setData(map, "district-gates", fc((ad?.gates ?? []).map((g) => ({ type: "Feature", properties: { connected: g.connected },
+      setData(map, "district-gates", fc((ad?.gates ?? []).filter((g) => g.addition === d.selected).map((g) => ({ type: "Feature", properties: { connected: g.connected },
         geometry: { type: "Point", coordinates: [g.lon, g.lat] } }))));
       (window as unknown as { __sctDistrict?: string }).__sctDistrict =
         `${squares.length}|${ad?.roads.filter((r) => r.link).length ?? "-"}|${ad?.gates.filter((g) => !g.connected).length ?? "-"}`;
-    });
-    return () => { stale = true; map.off("idle", finish); };
-  }, [map, scenario.additions, d.added, d.selected]);
+    };
+    // a click shows at once, also while the map's own tiles are loading
+    if (map.getSource("district-ghost")) draw(); else map.once("idle", draw);
+    return () => { stale = true; };
+  }, [map, scenario.additions, d.added, d.selected, d.queue]);
 
   // placing or moving: the square follows the pointer; a click puts it there
   useEffect(() => {
@@ -110,20 +111,22 @@ export function DistrictLayer() {
       if (mode?.kind === "move") { const a = scenario.additions[mode.index] as PresetAddition; return a ? [a.type, a.rotation] : null; }
       return null;
     };
-    const ghost = (at: [number, number] | null) => whenReady(map, () => {
+    const ghost = (at: [number, number] | null) => {
+      if (!map.getSource("district-ghost")) { map.once("idle", () => ghost(at)); return; }
       const tr = typeRot();
       (window as unknown as { __sctGhost?: number }).__sctGhost = at && tr ? 1 : 0;
       setData(map, "district-ghost", fc(at && tr ? [{ type: "Feature", properties: {},
         geometry: { type: "LineString", coordinates: presetSquare(tr[0], at, tr[1]) } }] : []));
-    });
+    };
     if (!placing) { ghost(null); return; }
     map.getCanvas().style.cursor = "crosshair";
     ghost(ghostAt.current ?? [map.getCenter().lng, map.getCenter().lat]);
     const moveH = (e: MapMouseEvent) => { ghostAt.current = [e.lngLat.lng, e.lngLat.lat]; ghost(ghostAt.current); };
     const click = (e: MapMouseEvent) => {
-      if (mode?.kind === "place" && d.selected !== null) { d.select(null); return; }   // a click first lets go of the placed one
-      const centre: [number, number] = [e.lngLat.lng, e.lngLat.lat];
-      d.place(centre).then((ok) => { if (ok && map.getZoom() < 14.5) map.easeTo({ center: centre, zoom: 14.5, duration: 450 }); });
+      const at: [number, number] = [e.lngLat.lng, e.lngLat.lat];
+      // a click on a placed one opens it; anywhere else it places the next
+      const on = mode?.kind === "place" ? scenario.additions.findLastIndex((a) => a.kind === "preset" && inSquare(at, { ...a, at: a.location })) : -1;
+      if (on >= 0) d.select(on); else d.place(at);
     };
     map.on("mousemove", moveH);
     map.on("click", click);
@@ -143,7 +146,8 @@ export function DistrictLayer() {
   }, [map, d, task]);
   return <>{pending.map(({key}) => {
     const el = markers.get(key)?.el;
-    return el ? createPortal(<span role="status">{t(d.failed ? "error.server" : "guide.drawing")}</span>, el, key) : null;
+    return el ? createPortal(d.failed ? <span role="status">{t("error.server")}</span>
+      : <span role="status" className="spinner" aria-label={t("guide.drawing")} />, el, key) : null;
   })}</>;
 }
 
@@ -197,11 +201,16 @@ export function DistrictEditor() {
   const i = d.selected;
   if (i === null && d.mode?.kind === "place") {
     const m = d.mode;
+    const latest = scenario.additions.findLastIndex((a) => a.kind === "preset");
+    const latestGates = (d.added?.gates ?? []).filter((g) => g.addition === latest);
+    const latestOff = latestGates.filter((g) => !g.connected).length;
     return (
       <div className="station-editor box" role="dialog" aria-label={t(`district.types.${m.type}`)} data-testid="district-editor">
         <strong><Glyph name="district" size={12} /> {t(`district.types.${m.type}`)}</strong>
         <Rotation value={m.rotation} onChange={(deg) => d.choose({ type: m.type, rotation: ((deg % 360) + 360) % 360 })} />
         <button type="button" className="btn" onClick={() => d.setMode({ kind: "choose" })}>{t("district.change")}</button>
+        {latest >= 0 && latestOff > 0 && <button type="button" className="link district-last" data-testid="district-last" onClick={() => d.select(latest)}>
+          {t("district.last_gates", { n: latestOff, total: latestGates.length })}</button>}
         {d.refused && <span className="status-warning" role="alert" data-testid="district-refused">
           {t("district.no_room", { share: Math.round(d.refused.built_share * 100), limit: Math.round(d.refused.limit * 100) })}</span>}
       </div>
@@ -236,16 +245,18 @@ export function DistrictEditor() {
   );
 }
 
-/** The legend of the district colours (usability rule 14), shown while there are additions. */
+/** The legend of the open district's gates and access roads (usability rule 14). */
 export function DistrictLegend() {
   const { t } = useTranslation();
-  const { scenario } = useScenario();
-  if (!scenario.additions.length) return null;
+  const { added, selected } = useDistrict();
+  const gates = selected === null ? [] : (added?.gates ?? []).filter((g) => g.addition === selected);
+  if (!gates.length) return null;
+  const ok = gates.some((g) => g.connected), off = gates.some((g) => !g.connected);
   return (
-    <div className="district-legend box" data-testid="district-legend">
-      <span><i className="line" style={{ borderColor: DISTRICT_COLOURS.link }} /> {t("district.legend.link")}</span>
-      <span><i className="dot" style={{ borderColor: DISTRICT_COLOURS.gateOk }} /> {t("district.legend.gate_ok")}</span>
-      <span><i className="dot" style={{ borderColor: DISTRICT_COLOURS.gateOff }} /> {t("district.legend.gate_off")}</span>
+    <div className="legend-row" data-testid="district-legend">
+      {ok && <span><i className="line" style={{ borderColor: DISTRICT_COLOURS.link }} /> {t("district.legend.link")}</span>}
+      {ok && <span><i className="ring" style={{ borderColor: DISTRICT_COLOURS.gateOk }} /> {t("district.legend.gate_ok")}</span>}
+      {off && <span><i className="ring" style={{ borderColor: DISTRICT_COLOURS.gateOff }} /> {t("district.legend.gate_off")}</span>}
     </div>
   );
 }

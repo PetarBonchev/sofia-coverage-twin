@@ -253,6 +253,9 @@ test("A8: place a future district: it connects and its people appear in the KPIs
   const [, links] = (await page.evaluate(() => (window as unknown as W).__sctDistrict!)).split("|").map(Number);
   await idle(page);
   await expect(page.locator(".district-loading")).toHaveCount(0);
+  await page.mouse.click(p.x, p.y);                                       // open it: its gates and access roads show
+  await expect(page.getByTestId("district-notices")).toBeVisible();
+  await idle(page);
   const drawn = await page.evaluate(() => ["district-roads", "district-buildings", "district-links"].map(layer =>
     (window as unknown as W).__sctMap.queryRenderedFeatures({ layers: [layer] }).length));
   expect(drawn.every(n => n > 0)).toBe(true);

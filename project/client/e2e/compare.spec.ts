@@ -123,15 +123,25 @@ test("a change against its unchanged twin: KPIs, the difference map, white spots
   const [r, , b] = [1, 3, 5].map((i) => parseInt(states[1].slice(i, i + 2), 16));
   expect(b).toBeGreaterThan(r);                                                     // 2 min faster: towards purple
   expect(states[1]).not.toBe("#5E3C99");
-  await expect(page.getByTestId("compare-legend")).toBeVisible();
+  const legend = page.getByTestId("compare-legend");
+  await expect(legend).toContainText("Compared with: Unchanged twin");
+  await expect(legend).toContainText("New white spots");                              // F1: the dots are explained
+  await expect(page.getByTestId("limit-box")).toHaveCount(0);                         // the time scale would say the wrong thing
   await page.evaluate(() => (window as unknown as W).__sctMap.jumpTo({ center: [23.32, 42.695], zoom: 13.5 }));
   await idle(page);
   const circles = await page.evaluate(() => (window as unknown as W).__sctMap.queryRenderedFeatures({ layers: ["compare-white"] }).length);
   expect(circles).toBe(3);
   await page.screenshot({ path: "../board/shots/P6-11/compare.png" });
 
-  // a change to A compares again
+  // F1: an editing task shows the normal map; Explore brings the comparison back
+  await page.getByTestId("task-stations").click();
+  await expect(legend).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as W).__sctMap.queryRenderedFeatures({ layers: ["compare-white"] }).length)).toBe(0);
+  await expect(panel).toBeVisible();
   await page.getByTestId("task-explore").click();
+  await expect(legend).toBeVisible();
+
+  // a change to A compares again
   await page.getByTestId("scenario-list").getByRole("button", { name: /Live weather/ }).click();
   await page.getByRole("radio", { name: "Snow" }).check();
   await expect.poll(() => asked.length).toBe(2);
@@ -147,7 +157,8 @@ test("a change against its unchanged twin: KPIs, the difference map, white spots
   await full.getByRole("button", { name: "Back to map" }).click();
 
   // closing compare brings the time colours back
-  await page.getByTestId("compare-panel").getByRole("button", { name: "Close comparison" }).click();
+  await legend.getByRole("button", { name: "Close comparison" }).click();
+  await expect(page.getByTestId("compare-panel")).toHaveCount(0);
   await expect(page.getByTestId("compare-legend")).toHaveCount(0);
   await idle(page);
   const after = await page.evaluate(() => (window as unknown as W).__sctMap.queryRenderedFeatures({ layers: ["compare-white"] }).length);

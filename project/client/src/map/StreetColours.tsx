@@ -36,7 +36,7 @@ export function StreetColours() {
   const { scenario } = useScenario();
   const { limit, max, metric } = useLimits(scenario.parameters, service, long);
   const cmp = useCompare();
-  const diff = cmp.active && cmp.result ? cmp.result.street_diff_s[service] : null;
+  const diff = cmp.onMap && cmp.result ? cmp.result.street_diff_s[service] : null;
 
   // Idle callbacks can fire out of order on slow tiles. Only the current scenario may paint.
   useEffect(() => {

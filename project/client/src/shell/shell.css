@@ -224,9 +224,6 @@
 .segmented button.on { background: var(--color-accent-light); font-weight: 500; }
 
 /* works (core/logic/travel-time/works; usability rule 14) */
-.works-legend { display: flex; gap: 12px; padding: 6px 10px; font-size: 12px; }
-.works-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.works-legend i { display: inline-block; width: 18px; border-top: 3px dashed; }
 
 /* incidents and routes (scenarios/view) */
 .incident-marker { background: none; border: 0; padding: 0; cursor: pointer; color: var(--color-text); display: grid; place-items: center;
@@ -241,11 +238,17 @@
 .route-key i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; box-shadow: 0 0 0 1px #fff; }
 
 /* future districts (future-district/data) */
+.legends { display: grid; gap: 6px; padding: 7px 10px; font-size: 12px; max-width: 340px; }
+.legends:empty { display: none; }
+.legend-row { display: flex; align-items: center; gap: 12px; }
+.legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-row i.line { width: 18px; border-top: 3px dashed; }
+.legend-row i.ring { width: 8px; height: 8px; border-radius: 50%; border: 2.5px solid; background: #fff; }
+.legend-row .compare-scale { gap: 0; }
+.legend-head { justify-content: space-between; }
+.legend-row i.dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend-group { display: grid; gap: 6px; }
 .map-legends { position: absolute; left: 16px; top: 64px; z-index: 2; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-.district-legend { display: flex; gap: 12px; padding: 6px 10px; font-size: 12px; }
-.district-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.district-legend i.line { display: inline-block; width: 18px; border-top: 3px dashed; }
-.district-legend i.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 2.5px solid; background: #fff; }
 .district-picker { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 3; padding: 8px; width: 460px; max-height: 60%;
   overflow: auto; display: flex; flex-direction: column; gap: 6px; }
 .district-picker ul { list-style: none; margin: 0; padding: 0; }
@@ -297,7 +300,6 @@
 .compare-note { margin: 0; }
 .compare-white { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
 .compare-white .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
-.compare-legend { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12px; }
 .compare-scale { display: flex; }
 .compare-scale i { display: block; width: 22px; height: 10px; }
 .full-results-body .compare-picker { margin-bottom: 12px; }
@@ -375,7 +377,10 @@
 .place-popup .link { float: right; padding: 0 2px 0 10px; font-size: 18px; }
 .district-label { display:none; pointer-events:none; font: 600 12px var(--font-sans); text-shadow: 0 0 3px white, 0 0 4px white, 0 1px 2px white; color:var(--color-text); }
 .show-districts .district-label { display:block; }
-.district-loading { pointer-events: none; z-index: 1; background: var(--color-accent); color: white; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+.district-loading { pointer-events: none; z-index: 1; }
+.district-loading span:not(.spinner) { background: var(--color-accent); color: white; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+.spinner { display: block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--color-accent-light); border-top-color: var(--color-accent); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .district-notices summary { cursor: pointer; color: var(--color-warning); font-weight: 600; }
 .district-notices ul { max-height: 100px; overflow-y: auto; margin: 4px; text-align: left; }
 .feedback:empty { display: none; }

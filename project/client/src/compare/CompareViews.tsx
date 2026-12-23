@@ -196,7 +196,7 @@ export function FullCompare({ onClose }: { onClose: () => void }) {
 export function CompareLayer() {
   const map = useMap();
   const c = useCompare();
-  const r = c.active ? c.result : null;
+  const r = c.onMap ? c.result : null;
   useEffect(() => {
     if (!map) return;
     whenReady(map, () => {
@@ -204,8 +204,9 @@ export function CompareLayer() {
         map.addSource("compare-white", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({ id: "compare-white", type: "circle", source: "compare-white", paint: {
           "circle-color": ["case", ["get", "entered"], SLOWER, FASTER] as never,
-          "circle-radius": ["interpolate", ["linear"], ["get", "people"], 0, 3, 200, 9] as never,
-          "circle-opacity": 0.85, "circle-stroke-width": 1, "circle-stroke-color": "#FFFFFF" } });
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, ["interpolate", ["linear"], ["get", "people"], 0, 1.5, 200, 4],
+            15, ["interpolate", ["linear"], ["get", "people"], 0, 4, 200, 11]] as never,
+          "circle-opacity": 0.55 } });
       }
       const f = (list: CompareResult["white_spots"]["entered"], entered: boolean) => list.map((p) => ({ type: "Feature" as const,
         properties: { entered, people: p.people }, geometry: { type: "Point" as const, coordinates: p.location } }));
@@ -216,18 +217,28 @@ export function CompareLayer() {
   return null;
 }
 
-/** The legend of the difference scale (usability rule 14), while compare is on. */
+/** What the comparison colours mean (usability rule 14) and the way out, while it is on the map. */
 export function CompareLegend() {
   const { t } = useTranslation();
   const c = useCompare();
-  if (!c.active) return null;
+  if (!c.onMap) return null;
+  const other = c.side.kind === "twin" ? t("compare.twin") : c.side.kind === "reference" ? t(`results.reference.${c.side.name}`)
+    : c.saved.find((s) => c.side.kind === "saved" && s.id === c.side.id)?.name ?? t("compare.saved");
   return (
-    <div className="compare-legend box" data-testid="compare-legend">
+    <div className="legend-group" data-testid="compare-legend">
+      <div className="legend-row legend-head"><strong>{t("compare.with")}: {other}</strong>
+        <GlyphButton name="close" label={t("compare.close")} onClick={c.close} /></div>
+      <div className="legend-row">
       <span className="muted">{t("compare.faster")}</span>
       <span className="compare-scale">
         {LEGEND_S.map((s) => <i key={s} style={{ background: diffColour(s)! }} title={s === 0 ? "0" : timeDiff(s)} />)}
       </span>
       <span className="muted">{t("compare.slower")}</span>
+      </div>
+      <div className="legend-row">
+        <span><i className="dot" style={{ background: SLOWER }} /> {t("compare.spots_new")}</span>
+        <span><i className="dot" style={{ background: FASTER }} /> {t("compare.spots_gone")}</span>
+      </div>
     </div>
   );
 }

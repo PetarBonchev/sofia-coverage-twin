@@ -43,7 +43,7 @@
     "hint_explore": "Click the map for local data. Edit time or weather to update coverage.",
     "hint_stations": "Click the map to add a station; click a station to edit its crews.",
     "hint_works": "Click a street to close it, click it again to open it. The buttons below set closure and direction.",
-    "hint_district": "Choose a layout below; each map click then places it. Built-up places are refused.",
+    "hint_district": "Choose a layout below; each map click then places it, several in a row. Click a placed one to open it. Built-up places are refused.",
     "hint_incident": "Set the crews needed below; each map click then places an incident. Click an incident to change it.",
     "hint_recommend": "Finds the best places for new or moved stations. Using a result adds its stations to This scenario, marked \"from Recommend\"; a new search replaces them and keeps your own changes.",
     "outlines": "Street outlines",
@@ -257,7 +257,9 @@
     "expand": "Open full comparison",
     "close": "Close comparison",
     "faster": "Faster",
-    "slower": "Slower"
+    "slower": "Slower",
+    "spots_new": "New white spots",
+    "spots_gone": "White spots gone"
   },
   "district": {
     "choose": "District type",
@@ -271,6 +273,7 @@
     "rotation": "Rotation",
     "change": "Change layout",
     "no_room": "No room here: {{share}} % of the square is built up (at most {{limit}} %).",
+    "last_gates": "Last placed: {{n}} of {{total}} gates not connected",
     "rotate_left": "Turn left",
     "rotate_right": "Turn right",
     "close": "Close district",

@@ -110,15 +110,15 @@ export function WorksLayer() {
   return null;
 }
 
-/** The legend of the works colours (usability rule 14), shown while there are works. */
+/** The legend of the works colours (usability rule 14), shown while there are works: only the kinds there are. */
 export function WorksLegend() {
   const { t } = useTranslation();
   const { scenario } = useScenario();
   if (!scenario.works.length) return null;
   return (
-    <div className="works-legend box" data-testid="works-legend">
-      {(["full", "partial"] as const).map((s) => (
-        <span key={s}><i style={{ borderColor: WORKS_COLOURS[s] }} /> {t(`works.${s}`)}</span>
+    <div className="legend-row" data-testid="works-legend">
+      {(["full", "partial"] as const).filter((s) => scenario.works.some((x) => x.state === s)).map((s) => (
+        <span key={s}><i className="line" style={{ borderColor: WORKS_COLOURS[s] }} /> {t(`works.${s}`)}</span>
       ))}
     </div>
   );
