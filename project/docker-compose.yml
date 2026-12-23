@@ -73,8 +73,9 @@ services:
       DATABASE_URL: postgresql://sct:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/sct
     ports:
       - "3000:3000"
+    # Martin lists its tables once, at start: the API's migrations must have made them
     depends_on:
-      db:
+      api:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "/busybox", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/health"]
