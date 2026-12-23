@@ -75,8 +75,9 @@ function WhiteSpotChanges({ r }: { r: CompareResult }) {
   const w = r.white_spots;
   return (
     <ul className="compare-white num" data-testid="compare-white-spots">
-      <li><i className="dot" style={{ background: SLOWER }} /> {t("compare.entered", { people: largeNumber(w.entered_people, lang), count: w.entered.length })}</li>
-      <li><i className="dot" style={{ background: FASTER }} /> {t("compare.left", { people: largeNumber(w.left_people, lang), count: w.left.length })}</li>
+      {!w.entered.length && !w.left.length && <li className="muted">{t("compare.no_change")}</li>}
+      {w.entered.length > 0 && <li><i className="dot" style={{ background: SLOWER }} /> {t("compare.entered", { people: largeNumber(w.entered_people, lang), count: w.entered.length })}</li>}
+      {w.left.length > 0 && <li><i className="dot" style={{ background: FASTER }} /> {t("compare.left", { people: largeNumber(w.left_people, lang), count: w.left.length })}</li>}
     </ul>
   );
 }
@@ -235,10 +236,10 @@ export function CompareLegend() {
       </span>
       <span className="muted">{t("compare.slower")}</span>
       </div>
-      <div className="legend-row">
-        <span><i className="dot" style={{ background: SLOWER }} /> {t("compare.spots_new")}</span>
-        <span><i className="dot" style={{ background: FASTER }} /> {t("compare.spots_gone")}</span>
-      </div>
+      {c.result && (c.result.white_spots.entered.length > 0 || c.result.white_spots.left.length > 0) && <div className="legend-row">
+        {c.result.white_spots.entered.length > 0 && <span><i className="dot" style={{ background: SLOWER }} /> {t("compare.spots_new")}</span>}
+        {c.result.white_spots.left.length > 0 && <span><i className="dot" style={{ background: FASTER }} /> {t("compare.spots_gone")}</span>}
+      </div>}
     </div>
   );
 }

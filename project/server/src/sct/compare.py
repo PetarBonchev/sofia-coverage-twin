@@ -108,6 +108,10 @@ def time_diff(a: dict, b: dict) -> dict:
     return out
 
 
+SAME_S = 10              # rule 5, small changes: closer than this is the same time
+WHITE_CHANGE_MIN = 50    # fewer people than this on a side is not a finding
+
+
 def white(q: dict, limits: dict, cutoff: float) -> np.ndarray:
     amb, fire = q["time"]["ambulance"], q["time"]["fire"]
     late_a = ~(np.isfinite(amb) & (amb <= min(limits["ambulance"], cutoff)))
@@ -117,18 +121,27 @@ def white(q: dict, limits: dict, cutoff: float) -> np.ndarray:
 
 def white_spot_changes(qa: dict, qb: dict, pa: dict, pb: dict) -> dict:
     """Points that entered the white spots in A (white in A, not in B) or left
-    them (white in B, not in A), with their people present."""
+    them (white in B, not in A), with their people present. Small changes are left out (rule 5)."""
     wa = dict(zip(qa["id"], white(qa, pa["limit_s"], pa["cutoff"]).tolist()))
     wb = dict(zip(qb["id"], white(qb, pb["limit_s"], pb["cutoff"]).tolist()))
     at_a = {i: (lo, la, p) for i, lo, la, p in zip(qa["id"], qa["lon"], qa["lat"], qa["present"])}
     at_b = {i: (lo, la, p) for i, lo, la, p in zip(qb["id"], qb["lon"], qb["lat"], qb["present"])}
 
+    times = [{svc: _capped_by_id(q["id"], q["time"][svc], p["cutoff"]) for svc in ("ambulance", "fire")}
+             for q, p in ((qa, pa), (qb, pb))]
+
+    def moved(i):
+        return i not in wa or i not in wb or any(abs(times[0][v][i] - times[1][v][i]) >= SAME_S for v in times[0])
+
+    def side(entries):
+        return entries if sum(e["people"] for e in entries) >= WHITE_CHANGE_MIN else []
+
     def entry(i, where):
         lo, la, p = where[i]
         return {"id": i, "location": [round(float(lo), 7), round(float(la), 7)], "people": int(np.floor(p + 0.5))}
 
-    entered = [entry(i, at_a) for i, w in wa.items() if w and not wb.get(i, False)]
-    left = [entry(i, at_b) for i, w in wb.items() if w and not wa.get(i, False)]
+    entered = side([entry(i, at_a) for i, w in wa.items() if w and not wb.get(i, False) and moved(i)])
+    left = side([entry(i, at_b) for i, w in wb.items() if w and not wa.get(i, False) and moved(i)])
     return {"entered": entered, "left": left,
             "entered_people": sum(e["people"] for e in entered), "left_people": sum(e["people"] for e in left)}
 

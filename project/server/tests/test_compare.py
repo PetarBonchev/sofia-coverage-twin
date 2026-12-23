@@ -1,6 +1,7 @@
 """compare/logic rules 1-6 and the example (P3-02)."""
 from datetime import datetime
 
+import numpy as np
 import pytest
 
 from fixture_data import test_city as city, test_city_expected as expected
@@ -95,6 +96,21 @@ def test_points_entering_the_white_spots(town):
     ws = out["white_spots"]
     assert ws["entered"] and ws["left"] == []
     assert ws["entered_people"] == pytest.approx(out["kpis"]["city"]["white_spot_people"]["diff"], abs=len(ws["entered"]))
+
+
+@pytest.mark.parametrize("people, before, after, shown", [
+    (3, 500, 400, 0),          # three people: not a finding
+    (80, 484, 478, 0),         # over the limit by 4 s, now under it by 2: the same time
+    (80, 500, 400, 1),
+])
+def test_rule5_small_white_spot_changes_are_left_out(people, before, after, shown):
+    def q(t):
+        return {"id": ["1"], "lon": [23.3], "lat": [42.7], "present": [float(people)],
+                "time": {"ambulance": np.array([float(t)]), "fire": np.array([900.0])}}
+    p = {"limit_s": {"ambulance": 480, "fire": 600}, "cutoff": 2400}
+    ws = C.white_spot_changes(q(after), q(before), p, p)
+    assert (len(ws["left"]), ws["left_people"]) == (shown, people * shown)
+    assert ws["entered"] == []
 
 
 def test_compare_with_an_addition_marks_new_streets(town):

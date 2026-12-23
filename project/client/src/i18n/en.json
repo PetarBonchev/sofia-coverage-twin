@@ -166,6 +166,8 @@
     "scale": "Time scale: coloured up to the limit of {{limit}} min, grey to {{max}} min, white beyond"
   },
   "actions": {
+    "put_down": "Put the tool down (right click or Esc)",
+    "take_up": "Take the tool up again",
     "label": "Scenario actions",
     "station": "Station",
     "crews": "Crews",
@@ -258,6 +260,7 @@
     "close": "Close comparison",
     "faster": "Faster",
     "slower": "Slower",
+    "no_change": "No notable change in white spots",
     "spots_new": "New white spots",
     "spots_gone": "White spots gone"
   },
