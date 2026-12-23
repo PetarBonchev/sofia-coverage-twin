@@ -13,24 +13,30 @@ ADDRESS_CELLS = 200
 
 
 def demand(points, s, p, added):
+    """Address cells and their weights: the city's, a district's, and the district's share of all people.
+
+    Kept apart so that a district adds calls without moving where the city's own are (rule 5)."""
     xy = np.column_stack((points["lon"], points["lat"]))
     w = people_present(
         points["residents"], points["day_ratio"][:, s.month - 1], s.hour, s.day_type, p["hour_curve"]
     )
-    if added and added.population:
-        extra = added.population
-        xy = np.vstack([xy, [[q["lon"], q["lat"]] for q in extra]])
-        w = np.r_[
-            w,
-            people_present(
-                [q["residents"] for q in extra],
-                [q["day_ratio"][s.month - 1] for q in extra],
-                s.hour,
-                s.day_type,
-                p["hour_curve"],
-            ),
-        ]
-    if not len(w) or w.sum() <= 0:
+    city = _cells(xy, w)
+    extra = added.population if added else []
+    if not extra:
+        return city, _cells(np.empty((0, 2)), np.empty(0)), 0.0
+    more = people_present(
+        [q["residents"] for q in extra],
+        [q["day_ratio"][s.month - 1] for q in extra],
+        s.hour,
+        s.day_type,
+        p["hour_curve"],
+    )
+    total = np.sum(w) + np.sum(more)
+    return city, _cells(np.array([[q["lon"], q["lat"]] for q in extra]), more), float(np.sum(more) / total) if total else 0.0
+
+
+def _cells(xy, w):
+    if not len(w) or np.sum(w) <= 0:
         return np.empty((0, 2)), np.empty(0)
     # Stratified sampling from the actual population cells, preserving repeated draws.
     order = np.lexsort((xy[:, 0], xy[:, 1]))
@@ -233,7 +239,10 @@ def send(g, seconds, p, target, locations, snaps, names, draws, need):
 def simulate(state, g, snapper, seconds, p, s, stations, points, added, report):
     homes = [st for st in stations if st.service == "ambulance"]
     hospitals = state.hospitals or []
-    addr, prob = demand(points, s, p, added)
+    (city, city_prob), (new, new_prob), share = demand(points, s, p, added)
+    if not len(city):
+        city, city_prob, new, new_prob, share = new, new_prob, city, city_prob, 0.0
+    addr, prob = np.vstack([city, new]), np.r_[city_prob * (1 - share), new_prob * share]
     if not len(addr):
         return None
     h = len(homes)
@@ -275,8 +284,12 @@ def simulate(state, g, snapper, seconds, p, s, stations, points, added, report):
         # Stable independent streams keep unaffected crews paired across edits.
         seed = int.from_bytes(hashlib.blake2s(home.id.encode(), digest_size=4).digest(), "little")
         rng = np.random.default_rng([SEED, seed])
+        extra_rng = np.random.default_rng([SEED, seed, 1])
         for crew in range(home.crews_free):
-            a = rng.choice(len(addr), size=n, p=prob)
+            a = rng.choice(len(city), size=n, p=city_prob)
+            if share:                                  # its own stream: the city's draws stay as they are without it
+                there = extra_rng.random(n) < share
+                a = np.where(there, len(city) + extra_rng.choice(len(new), size=n, p=new_prob), a)
             origin = h + k + a
             if k:
                 choice = (dest[a].cumsum(axis=1) < rng.random((n, 1))).sum(axis=1).clip(max=k - 1)

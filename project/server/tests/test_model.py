@@ -165,3 +165,28 @@ def test_calibration_keeps_improvements_separate_from_settings(town, monkeypatch
 def test_scenario_rejects_invalid_fleet_inputs(patch):
     with pytest.raises(S.ScenarioError):
         S.parse({"parameters": patch})
+
+
+def test_a_district_leaves_the_other_crews_where_they_are(town):
+    """ambulance-availability rule 5: two scenarios differ only by what was changed."""
+    from types import SimpleNamespace
+    from sct import fleet
+
+    c, db, v, _ = town
+    state = loader(db, v)
+    state.hospitals = [dict(id="h", location=[state.graph.node_lon[0], state.graph.node_lat[0]], share=None)]
+    s = S.parse({"weather": "clear", "parameters": {"ambulance_snapshots": 1000, "ambulance_crews_on_duty": 3}})
+    # so many calls that hardly any crew gets back to its station: they stand where their last call was
+    r = compute.run(db, state, s)
+    r.params["ambulance_calls_per_year"] = 5e7
+    points = compute.kpi_base(db, state)["points"]
+    people = float(np.sum(points["residents"]))
+    at = dict(lon=float(points["lon"][0]), lat=float(points["lat"][0]), day_ratio=[1.0] * 12)
+    added = SimpleNamespace(population=[dict(at, residents=people * 0.05)])
+    old, new = (fleet.simulate(state, state.graph, state.snapper, r.seg_time, r.params, s, r.stations, points, a, lambda x: None)
+                for a in (None, added))
+    where = lambda fl: np.where(fl.draws[..., None] < 0, -1, fl.locations[fl.draws])
+    free = (old.draws >= 0) & (new.draws >= 0)
+    same = (where(old) == where(new)).all(axis=-1)[free].mean()
+    assert 0.9 < same < 1                      # only the district's own calls moved a crew
+    assert new.metrics["address_weights"][-1] == pytest.approx(0.05 / 1.05, abs=0.03)
