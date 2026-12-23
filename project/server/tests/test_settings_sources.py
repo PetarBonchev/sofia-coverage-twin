@@ -74,7 +74,7 @@ def test_data_sources_screen(db):
     r = data_status.sources(db, now=datetime(2026, 12, 11, 10, tzinfo=timezone.utc))
     s = {x["source"]: x for x in r["sources"]}
     assert [x["source"] for x in r["sources"]] == ["osm", "station_list", "population", "districts", "congestion",
-                                                   "open_meteo", "routes_api"]
+                                                   "open_meteo"]
     assert s["osm"]["status"] == "ok" and s["osm"]["age_s"] == 7 * 3600 and s["osm"]["interval_s"] == 7 * 86400
     assert s["open_meteo"]["status"] == "failed" and s["open_meteo"]["error"] == "timeout"
     assert s["open_meteo"]["stale"] is True                         # 7 h > 6 h

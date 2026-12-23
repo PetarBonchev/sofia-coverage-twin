@@ -11,7 +11,6 @@ test("data sources show sync status and age", async ({ page }) => {
   const table = page.getByTestId("sources-table");
   await expect(table.getByRole("row", { name: /OpenStreetMap/ })).toContainText("Synced");
   await expect(table.getByRole("row", { name: /Open-Meteo/ })).toContainText("every 6 h");
-  await expect(table.getByRole("row", { name: /Google Maps/ })).toContainText("Not loaded");
   await expect(page.getByText("Station check against OpenStreetMap")).toBeVisible();
   await page.screenshot({ path: "../board/shots/P6-13/data-sources.png" });
 });

@@ -44,7 +44,7 @@
    | id | target | measured by |
    |---|---|---|
    | T1 | Recommendations cut `white_spot_people` by at least one fifth with at most 2 added or moved stations | recommend, `k = 2`, on each reference scenario; the achieved cut is reported as it is |
-   | T2 | Travel times close to Google Maps (D2: within 20%; current aim: median error around 15%) | validation/logic |
+   | T2 | Travel times close to real car drives (D2 said Google Maps, within 20%, but its terms forbid keeping the times; current aim: median error around 15%) | validation/logic |
    | T3 | Every value can be traced to its source and fetch time | core/data/quality |
 
 ## Examples

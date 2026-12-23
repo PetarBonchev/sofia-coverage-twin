@@ -15,6 +15,7 @@ Overview of all external data and what it is used for. Each source has its own l
 | Day/night population ratio per month, 1 km grid | ENACT-POP (EU JRC) | people present → ambulance coverage |
 | Congestion by day of week and hour | TomTom Traffic Index | time-of-day slowdown |
 | Current weather and forecast | Open-Meteo | weather factor |
-| Sample routes with travel times | Google Maps Routes API | validation only (validation/logic) |
+| Bus and trolleybus positions, 45 s | Sofia public transport archive (Zenodo, CC BY 4.0) | validation only (validation/logic) |
+| Recorded car drives | GPX files | validation only (validation/logic) |
 
 Values that come from research, not from a data source, are parameters in the specs that use them.

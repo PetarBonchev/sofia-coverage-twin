@@ -1,9 +1,7 @@
 """Explicit validation runs. See specs/validation/logic and README."""
 import argparse
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import datetime
 import json
-import os
-from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -14,78 +12,11 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 
 from sct import parameters, settings, model_settings
-from sct.data.population import points
 from sct.db.versions import newest_version
 from sct.logic import graph, snapping, travel_time as tt
 from sct.logic.routing import _min_edges
 
 SOFIA = ZoneInfo("Europe/Sofia")
-
-
-def plan(pts, day, count=100):
-    if day.weekday() > 4 or count < 2:
-        raise ValueError("Choose a workday and at least two pairs")
-    p = parameters.defaults()
-    lo, hi = p["validation_pair_distance_m"]
-    rng = np.random.default_rng(42)
-    weights = np.asarray(pts["residents"], float)
-    x, y = snapping._TO_METRIC.transform(pts["lon"], pts["lat"])
-    pairs = {}
-    for i, j in rng.choice(len(weights), size=(count * 100, 2), p=weights / weights.sum()):
-        if lo <= np.hypot(x[i]-x[j], y[i]-y[j]) <= hi:
-            pairs[i, j] = None
-        if len(pairs) == count:
-            break
-    if len(pairs) != count:
-        raise ValueError("Insufficient eligible population pairs")
-    def at(i):
-        return [float(pts["lon"][i]), float(pts["lat"][i])]
-    return [dict(start=at(i), end=at(j), check=k % 5 == 0,
-                 departure=datetime.combine(day, time.fromisoformat(hour), SOFIA).isoformat())
-            for k, (i, j) in enumerate(pairs) for _, hour in p["validation_departures"]]
-
-
-def request_body(trip):
-    def point(ll):
-        return {"location": {"latLng": {"latitude": ll[1], "longitude": ll[0]}}}
-    when = datetime.fromisoformat(trip["departure"]).astimezone(UTC)
-    return dict(origin=point(trip["start"]), destination=point(trip["end"]), travelMode="DRIVE",
-                routingPreference="TRAFFIC_AWARE", departureTime=when.isoformat().replace("+00:00", "Z"))
-
-
-def request_route(trip, key):
-    req = Request("https://routes.googleapis.com/directions/v2:computeRoutes",
-                  data=json.dumps(request_body(trip)).encode(),
-                  headers={"Content-Type": "application/json", "X-Goog-Api-Key": key,
-                           "X-Goog-FieldMask": "routes.duration"})
-    with urlopen(req, timeout=30) as response:
-        return json.load(response)
-
-
-def collect(db, version, trips):
-    key = os.getenv("GOOGLE_ROUTES_API_KEY")
-    if not key:
-        raise ValueError("GOOGLE_ROUTES_API_KEY is missing")
-    db.execute("INSERT INTO validation_sample VALUES (%s,%s) ON CONFLICT DO NOTHING", (version, Jsonb(trips)))
-    db.commit()
-    for trip in trips:
-        if "real" in trip:
-            continue
-        row = db.execute("""INSERT INTO validation_usage VALUES (date_trunc('month', now())::date, 1)
-            ON CONFLICT (month) DO UPDATE SET attempts=validation_usage.attempts+1
-            WHERE validation_usage.attempts < 330 RETURNING attempts""").fetchone()
-        db.commit()  # count failed requests too
-        if not row:
-            raise ValueError("Monthly validation budget exhausted")
-        answer = request_route(trip, key)
-        if not answer.get("routes"):
-            raise ValueError("No route returned, sample is incomplete")
-        real = float(answer["routes"][0]["duration"].removesuffix("s"))
-        if not np.isfinite(real) or real <= 0:
-            raise ValueError("Invalid driving duration")
-        trip["real"] = real
-        db.execute("UPDATE validation_sample SET trips=%s WHERE data_version=%s", (Jsonb(trips), version))
-        db.commit()
 
 
 def measure(g, trips, overrides):
@@ -194,9 +125,8 @@ def calibrate(db, version, g, trips, fitter=fit, score=measure):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["ambulance-report", "ambulance-calibrate", "plan", "collect", "report", "calibrate", "history"])
+    parser.add_argument("action", choices=["ambulance-report", "ambulance-calibrate", "report", "calibrate", "history"])
     parser.add_argument("--version")
-    parser.add_argument("--date", type=date.fromisoformat, help="future Sofia workday")
     args = parser.parse_args()
     with psycopg.connect(settings.database_url()) as db, model_settings.scope(db):
         if args.action == "history":
@@ -210,27 +140,8 @@ def main():
             print(json.dumps(run(db, version, args.action == "ambulance-calibrate"), ensure_ascii=False, indent=2))
             return
         row = db.execute("SELECT trips FROM validation_sample WHERE data_version=%s", (version,)).fetchone()
-        if args.action in ("plan", "collect"):
-            day = args.date or (datetime.now(SOFIA).date() + timedelta(days=7))
-            if not args.date:
-                while day.weekday() > 4:
-                    day += timedelta(days=1)
-            if row and args.date and any("real" not in t for t in row[0]):
-                if day.weekday() > 4:
-                    parser.error("Choose a workday")
-                for t in row[0]:
-                    if "real" not in t:
-                        hour = time.fromisoformat(t["departure"][11:16])
-                        t["departure"] = datetime.combine(day, hour, SOFIA).isoformat()
-            trips = row[0] if row else plan(points(db, version), day, parameters.defaults()["validation_pairs"])
-            if args.action == "collect":
-                if any("real" not in t and datetime.fromisoformat(t["departure"]) <= datetime.now(UTC) for t in trips):
-                    parser.error("A pending departure has expired")
-                collect(db, version, trips)
-            print(json.dumps(trips))
-            return
         if not row or not all("real" in t for t in row[0]):
-            parser.error("Collect the full sample first")
+            parser.error("No recorded car drives yet")
         g = graph.load(db, version)
         if args.action == "calibrate":
             out = calibrate(db, version, g, row[0])

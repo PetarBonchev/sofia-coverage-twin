@@ -47,7 +47,6 @@ SOURCES = [
     ("districts", "file", None),
     ("congestion", "repo_table", None),
     ("open_meteo", "api", None),          # interval from weather_refresh
-    ("routes_api", "api", None),
 ]
 
 

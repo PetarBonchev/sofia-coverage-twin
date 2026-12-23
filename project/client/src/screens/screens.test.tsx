@@ -25,7 +25,7 @@ test("data sources: status in words, age in the warning colour when stale, stati
       row("open_meteo", { interval_s: 21600, age_s: 7 * 3600, stale: true, status: "failed" as const, error: "timeout",
         fetched_at: "2026-12-11T03:00:00Z" }),
       row("population", { how: "file", age_s: 3600, status: "ok" as const, fetched_at: "2026-12-11T09:00:00Z" }),
-      row("routes_api", {}),
+      row("districts", {}),
     ],
     versions: [{ id: "2026-12-07", saved_scenarios: 2 }], keep_weeks: 8,
   });

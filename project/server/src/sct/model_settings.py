@@ -18,10 +18,10 @@ GROUPS = {
 }
 GROUP = {k: g for g, names in GROUPS.items() for k in names.split()}
 READ_ONLY = set(
-    "city_congestion hour_curve preset_criteria degurba fog_weather_codes season_dates ideal_road_types validation_departures".split()
+    "city_congestion hour_curve preset_criteria degurba fog_weather_codes season_dates ideal_road_types".split()
 )
 INTEGER = set(
-    "ambulance_crews_on_duty ambulance_snapshots ambulance_calls_per_year k new_crews spot_count runner_up_count crews_total_default quality_district_count quality_forecast_hours keep_weeks weather_refresh weather_forecast_days ice_lookback live_history_days validation_pairs levels_tagged_min default_levels".split()
+    "ambulance_crews_on_duty ambulance_snapshots ambulance_calls_per_year k new_crews spot_count runner_up_count crews_total_default quality_district_count quality_forecast_hours keep_weeks weather_refresh weather_forecast_days ice_lookback live_history_days levels_tagged_min default_levels".split()
 )
 RANGES = dict(
     walk_speed=(1, 10),
@@ -41,7 +41,6 @@ RANGES = dict(
     weather_elevation=(-500, 9000),
     ice_temp_max=(-50, 50),
     ice_lookback=(1, 168),
-    validation_pairs=(2, 100),
     ideal_spacing=(100, 5000),
     spot_count=(1, 20),
     runner_up_count=(1, 20),
@@ -116,8 +115,6 @@ def update(conn, patch=None):
                     reject(k)
                 total = sum(x)
                 x = [a / total for a in x]
-            if k == "validation_pair_distance_m" and x[0] >= x[1]:
-                reject(k)
             if k == "quality_largest_component_share" and x["fail"] > x["warning"]:
                 reject(k)
             if k == "quality_forecast_hours" and x["fail"] > x["warning"]:

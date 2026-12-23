@@ -52,17 +52,13 @@ project/
 
 ## Travel-time validation
 
-Run these commands from `project/`. The plan uses imported Sofia residents and makes no network requests. Collection needs a server-side `GOOGLE_ROUTES_API_KEY` in the ignored `.env` and available request quota. Recreate the API container when changing its environment. Pick a future non-holiday weekday with `--date YYYY-MM-DD` if needed.
+Traffic by hour and road type is checked against archived bus positions ([validation rules](specs/validation/logic.md), [results](research/validation.md)). Download a month of `sofia-rt_*.zip` from [Zenodo](https://doi.org/10.5281/zenodo.22285128) and mount its folder into a one-off container from `project/`:
 
 ```sh
-docker compose exec -T api python -m sct.validation plan
-docker compose exec -T api python -m sct.validation collect
-docker compose exec -T api python -m sct.validation report
-docker compose exec -T api python -m sct.validation calibrate
-docker compose exec -T api python -m sct.validation history
+docker compose run --rm --no-deps -v /path/to/archive:/in:ro api python -m sct.bus_traffic /in/sofia-rt_2026-11-01_2026-11-30.zip
 ```
 
-Re-running collection resumes the same sample. Supply a new date for expired pending trips. Each successful duration is saved immediately. The local limit is 330 attempts per database month including failures. Use `--version` to target a specific imported version. Reports include trip errors as fractions, unreachable counts, road and hour breakdowns, held-out scores and calibration history. See [validation rules](specs/validation/logic.md).
+`--out` saves the full report. Travel times themselves need recorded car drives, which are not loaded yet; `python -m sct.validation report|calibrate|history` works on them.
 
 ## Ambulance coverage and shared settings
 

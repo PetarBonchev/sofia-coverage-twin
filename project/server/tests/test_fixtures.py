@@ -52,4 +52,3 @@ def test_recorded_responses():
     assert set(f["hourly"]) >= {"temperature_2m", "precipitation", "snow_depth", "weather_code"}
     a = recorded("open_meteo_archive")
     assert len(a["hourly"]["time"]) == 14 * 24
-    assert recorded("routes_api_compute_routes")["calls"][0]["response"]["routes"][0]["duration"].endswith("s")

@@ -24,7 +24,7 @@ Where each requirement of the course and each promise of D2 (scope) and D3 (plan
 | KPIs: share within 8 and 15 min (ambulance), 10 min (fire), weighted average, 90th percentile, people in white spots; limits editable | kpis/logic | ambulance weighs people present by hour, fire weighs residents |
 | Baselines: empty roads, rush hour, snow | compare/logic rule 5 | `now` added |
 | White spots cut by one fifth with at most 2 stations | kpis/logic T1 | — |
-| Times within 20% of Google Maps | kpis/logic T2, validation/logic | aim now around 15% median |
+| Times within 20% of Google Maps | kpis/logic T2, validation/logic | aim now around 15% median, on recorded car drives: Google's terms forbid keeping its times |
 | One scenario under half a minute | — | dropped: no time limit; speed is measured, not targeted |
 | At least 3 sources: OSM, NSI and Sofiaplan, Open-Meteo | core/data/sources | GHS-POP, ENACT-POP and TomTom added |
 | Stations checked against the services' public lists | core/data/stations | the repo list decides |
@@ -42,4 +42,4 @@ Where each requirement of the course and each promise of D2 (scope) and D3 (plan
 |---|---|---|
 | Components: data loading, storage, analysis, API, web client | core/stack | worker, sync and tiles services named |
 | PostGIS, pygeoapi, MapLibre, Docker Compose | core/stack | SciPy routing, HiGHS, React, Martin added |
-| Rush hour from TomTom, Google Maps only for checking | core/logic/travel-time/time-of-day, validation/logic | — |
+| Rush hour from TomTom, Google Maps only for checking (now buses and car drives) | core/logic/travel-time/time-of-day, validation/logic | — |

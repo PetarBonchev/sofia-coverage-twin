@@ -1,4 +1,45 @@
-# Travel-time validation, 13 December 2026
+# Travel-time validation
+
+## Traffic pattern against buses, 23 December 2026
+
+Source: Stanislav Suslov, *Sofia public transport: raw GTFS-Realtime feeds and
+static feed snapshots*, 2026-11-01 to 2026-11-30, Zenodo record 25096648,
+vehicle positions, CC BY 4.0. The positions were aggregated here. Full
+table: [bus-traffic.json](bus-traffic.json). Method: validation/logic.
+
+12.1 million samples over 2.8 million km, trams left out. Extra time over
+the quiet hours, in seconds per km, weighted by distance:
+
+| | buses | model |
+|---|---|---|
+| Mon–Fri | 27.2 | 27.4 |
+| Mon–Fri 08:00 | 46.0 | 44.6 |
+| Mon–Fri 13:00 | 27.8 | 29.2 |
+| Mon–Fri 17:00 | 64.2 | 54.4 |
+| Saturday | 16.0 | 11.3 |
+| Sunday | 11.5 | 6.8 |
+
+Mon–Fri by road type:
+
+| | buses | model |
+|---|---|---|
+| trunk | 22.6 | 23.2 |
+| primary | 32.3 | 31.5 |
+| secondary | 37.8 | 29.1 |
+| tertiary | 19.7 | 26.0 |
+| residential | 21.9 | 17.3 |
+
+- The common factor `k` is 1.03.
+- **Road weights stay.** Fitted weights (secondary 1.31, tertiary 0.61) gave a
+  mean held-out error of 8.05 s/km against 7.96 for the current ones, over 25
+  splits. The first version of the rule used one split, where the fit won
+  (9.56 against 10.26); it was replaced because that did not hold up.
+- The model shows less extra time than buses at weekends and at 17:00. Longer
+  boarding could explain part of it, so the TomTom table stays.
+- This checks the pattern of slowdown, not the travel time of a car. Streets
+  without buses are not covered. November only: no summer or holiday season.
+
+# Earlier: the Google sample, 13 December 2026 (dropped)
 
 ## Offline checks
 

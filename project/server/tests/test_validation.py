@@ -1,36 +1,8 @@
-from datetime import date
-
-import numpy as np
 import pytest
 
-from fixture_data import recorded
 from sct import validation as v
 from sct.logic.graph import build
 from sct.parameters import defaults
-
-
-def test_sample_and_resume(db, monkeypatch):
-    points = {"lon": np.array([23.30, 23.33, 23.36, 24.9]),
-              "lat": np.full(4, 42.7), "residents": np.array([2, 1, 1, 0])}
-    trips = v.plan(points, date(2026, 12, 14), count=3)
-    assert len(trips) == 9
-    assert {x["departure"][11:16] for x in trips} == {"08:00", "17:30", "03:00"}
-    for x in trips:
-        assert x["start"] != x["end"] and x["end"][0] < 24
-    assert sum(x["check"] for x in trips) == 3
-    with pytest.raises(ValueError):
-        v.plan(points, date(2026, 12, 13))
-    monkeypatch.delenv("GOOGLE_ROUTES_API_KEY", raising=False)
-    with pytest.raises(ValueError, match="GOOGLE_ROUTES_API_KEY"):
-        v.collect(db, "v", trips)
-    answer = recorded("routes_api_compute_routes")["calls"][0]["response"]
-    monkeypatch.setenv("GOOGLE_ROUTES_API_KEY", "fixture")
-    monkeypatch.setattr(v, "request_route", lambda trip, key: answer)
-    v.collect(db, "v", trips)
-    v.collect(db, "v", trips)
-    assert db.execute("SELECT attempts FROM validation_usage").fetchone()[0] == 9
-    assert all(t["real"] == 1094 for t in trips)
-    assert v.request_body(trips[0])["departureTime"] == "2026-12-14T06:00:00Z"
 
 
 def test_car_routing_and_report():

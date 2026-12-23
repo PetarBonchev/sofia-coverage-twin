@@ -1,10 +1,10 @@
 ---
 id: P7-02
-title: Validation: Routes API sample, car-mode comparison, report
-specs: validation/logic (rules 1–3, 8)
+title: Validation: bus traffic pattern, car-mode comparison, report
+specs: validation/logic (rules 1–3, 6, 9)
 needs: P2-03
-status: blocked
+status: done
 owner: codex
-updated: 2026-12-13
+updated: 2026-12-23
 ---
-Live measurements and recorded responses await GOOGLE_ROUTES_API_KEY (Q1). The offline Sofia run found 297 routes and three disconnected trips. See research/validation.md.
+Built: `sct.bus_traffic` compares the traffic model with a month of bus positions; results in research/validation.md. The Google sample is gone: its terms forbid keeping the times. Car drives: P7-04.

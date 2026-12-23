@@ -439,8 +439,7 @@
       "population": "GHS-POP and ENACT-POP",
       "districts": "Districts and census 2021",
       "congestion": "TomTom congestion",
-      "open_meteo": "Open-Meteo weather",
-      "routes_api": "Google Maps sample routes"
+      "open_meteo": "Open-Meteo weather"
     },
     "via": {
       "geofabrik": "Geofabrik extract",
@@ -733,18 +732,6 @@
       "park_edge_band": {
         "name": "Park perimeter",
         "meaning": "Width of the strip along a park edge."
-      },
-      "validation_pairs": {
-        "name": "Validation pairs",
-        "meaning": "Number of sampled origin and destination pairs."
-      },
-      "validation_pair_distance_m": {
-        "name": "Trip distance",
-        "meaning": "Minimum and maximum distance for validation trips."
-      },
-      "validation_departures": {
-        "name": "Departure times",
-        "meaning": "Days and hours used to check journey times."
       }
     },
     "shortlist": "Expected coverage across {{n}} shortlisted sites. Other sites may perform better.",

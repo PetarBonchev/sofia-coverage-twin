@@ -42,4 +42,3 @@ Each scenario stores `segment_time_s`, `node_time_s` and `point_time_s` and `bui
 
 - `open_meteo_forecast.json`: forecast for 7 days from 2026-12-11, Sofia centre, `elevation=550`, hourly `temperature_2m, precipitation, snow_depth, weather_code`, time zone Europe/Sofia. It has snow and fog hours.
 - `open_meteo_archive.json`: archive for 2026-01-05 to 2026-01-18 with the same fields. It has snow.
-- `routes_api_compute_routes.json`: **a stand-in**, not a recording. No Routes API key was available, so it is hand-made in the documented response shape and marked `"recorded": false`. See board question Q1.

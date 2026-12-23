@@ -439,8 +439,7 @@
       "population": "GHS-POP и ENACT-POP",
       "districts": "Райони и преброяване 2021",
       "congestion": "Натовареност TomTom",
-      "open_meteo": "Време от Open-Meteo",
-      "routes_api": "Примерни маршрути от Google Maps"
+      "open_meteo": "Време от Open-Meteo"
     },
     "via": {
       "geofabrik": "извадка от Geofabrik",
@@ -733,18 +732,6 @@
       "park_edge_band": {
         "name": "Периферия на парк",
         "meaning": "Ширина на ивицата край парк."
-      },
-      "validation_pairs": {
-        "name": "Двойки за проверка",
-        "meaning": "Брой извадки от начална и крайна точка."
-      },
-      "validation_pair_distance_m": {
-        "name": "Дължина на маршрут",
-        "meaning": "Минимално и максимално разстояние за проверка."
-      },
-      "validation_departures": {
-        "name": "Тръгвания",
-        "meaning": "Дни и часове за проверка на времето за път."
       }
     },
     "shortlist": "Очаквано покритие за {{n}} подбрани места. Възможно е други места да са по-добри.",

@@ -146,10 +146,6 @@ _PARAMS: list[Parameter] = [
     Parameter("apartment_footprint_min", 300, "m2: building=yes in residential land use from this size is an apartment building, else a house", "future-district/data"),
     Parameter("levels_tagged_min", 3, "buildings with building:levels in a square for their median to be its height", "future-district/data"),
     Parameter("park_edge_band", 50, "m inside the square's edge where a park's roads may run", "future-district/data"),
-    # validation/logic
-    Parameter("validation_pairs", 100, "start-end pairs", "validation/logic"),
-    Parameter("validation_pair_distance_m", [2000, 15000], "m straight line", "validation/logic"),
-    Parameter("validation_departures", [["workday", "08:00"], ["workday", "17:30"], ["night", "03:00"]], "day kind, hour", "validation/logic"),
 ]
 
 PARAMETERS: dict[str, Parameter] = {p.name: p for p in _PARAMS}

@@ -20,7 +20,7 @@
 | NSI census 2021, Sofiaplan district borders | file download | once |
 | TomTom congestion (7 × 24) | table entered by hand into the repo | once a year |
 | Open-Meteo | API (see weather/data) | every 6 h |
-| Google Maps sample routes | Routes API, validation only (validation/logic) | once |
+| Bus position archive | file outside the repo, validation only (validation/logic) | per run |
 
 1. "Once" sources are loaded at install and reloaded only by hand.
 
