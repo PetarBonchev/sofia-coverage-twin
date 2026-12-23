@@ -28,7 +28,7 @@
    - Ambulance routes use `#234EA0` and fire routes use `#AE350A`. Keep a white casing around routes.
    - Population uses ten linear sRGB steps through `#E9F5FB`, `#7599DA` and `#482779`, sampled at k/9.
    - Follow core/view/map for terrain and core/view/time-scale for travel time. Check separation at the limit under simulated protanopia and deuteranopia, alongside the divider and words.
-   - Compare shows A minus B. Differences within ±10 s are grey `#F2F2F2`. Mix towards purple `#5E3C99` for faster or orange `#E66101` for slower, beginning a quarter of the way along the ramp and reaching full strength at ±5 minutes. Streets present on one side only stay neutral. Size white-spot changes by people, orange for entering and purple for leaving.
+   - Compare shows A minus B. Differences within ±10 s are grey `#F2F2F2`. Mix towards purple `#5E3C99` for faster or orange `#E66101` for slower, beginning a quarter of the way along the ramp and reaching full strength at ±5 minutes. Streets present on one side only stay neutral. Size white-spot changes by people, orange for entering and purple for leaving, half transparent without an outline and smaller when zoomed out, so the streets stay readable under them.
 9. Use thin concentric rings in the logo, empty states and incident symbols.
 
 ## Themes (P10-05)

@@ -19,7 +19,7 @@
 
 5. Choose the active task in the left panel. Explore edits time and weather. Stations, Works, District, Incident and Recommend each expose their own map actions. Switching tasks preserves the scenario and cancels placement. Follow core/view/layout for the visible controls and core/view/usability for immediate feedback.
 6. In the Stations task adding is always on: the action bar holds Ambulance, Fire station and the crews of the next station (2 by default), kept between placements; a map click adds that station and adding goes on. Clicking a station opens it for crews, move and remove; while it is open, a map click only closes it. Click a station to inspect its service, crew availability and coverage. Edit crews focuses the input. Move station takes the next click. During ordinary inspection, the place popup summarizes local changes. Close it before choosing the next place.
-7. On district placement show a loading marker and bring the square into view. Draw its buildings, roads, gate links and connection states. Summarize missing connections in one line and expand for gate numbers and the search radius.
+7. On district placement show the square with a loading marker at once and leave the map where it is. Draw its buildings and roads, and its gates and access roads while it is open (future-district/data). Summarize missing connections in one line and expand for gate numbers and the search radius.
 
 ## Examples
 - A sends 2 fire crews (240 s), B sends 1 (400 s) → two highlighted routes A → incident and B → incident. With "all stations" on, station C (520 s) is shown faded.

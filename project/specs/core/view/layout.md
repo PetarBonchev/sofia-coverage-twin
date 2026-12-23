@@ -39,6 +39,7 @@
 8. **Full-screen map**
    - Hides the left panel and the results panel; the map buttons stay unless they are hidden with their own control (rule 6).
    - The full-screen control keeps its place among the map controls and brings the panels back.
+   **Legends** (F1): all legends share one box at the top left, one line per layer, and name only what is on the map now (no "Partly closed" without such a street, no gates without an open district).
 9. **Progress line.** The line that shows work in progress runs along the top edge of the loading notes box, from its left edge to its right edge, only while the box is shown; it never spans the map.
 10. **Panel widths.** The left and right panels can be resized by dragging their inner edge (a thin handle that shows on hover, with a resize cursor), between a minimum and a maximum that keep their content readable. Double-clicking the handle restores the default width. Widths are remembered in the browser. The defaults are chosen so the two panels look balanced next to each other.
 

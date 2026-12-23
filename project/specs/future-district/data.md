@@ -93,9 +93,13 @@
 7. The user places a preset by location and rotation. Everything in it moves and rotates together.
 8. A preset goes only on open ground: the footprints of real buildings whose points lie in its square may cover at most `district_built_limit` of it (starting value 5 %: the centre is 30–40 % built, estates and house quarters 10–18 %, fields under 1 %). A refused place tells the user the built share and the limit, and nothing is added. Real roads under a placed preset stay; the preset is added on top.
 
-   Readings: the check is `POST /api/v1/district-space` with the square's ring; if it cannot be made, the place is taken. Once a layout is chosen, the District task keeps placing it with its rotation until another is chosen; the action shows its name and the picker marks it. A click while a placed one is open only lets go of it.
+   Readings: the check is `POST /api/v1/district-space` with the square's ring; if it cannot be made, the place is taken. Once a layout is chosen, the District task keeps placing it with its rotation until another is chosen; the action shows its name and the picker marks it.
 
-The map zooms in to at least 14.5 on placement. This starting value makes roads readable while keeping a flat view. The preset stores centres, areas and levels. Draw a schematic square of equivalent area at each centre, rotated with the layout, with 3 m per level in 3D. Missing attributes fall back to 100 m² and 1.5 levels. These display defaults do not change population or routing.
+   **Several in a row** (F2): placing never waits for the one before. Every click on open ground shows its square at once and queues it; the room checks run side by side and the districts join the scenario in the order of the clicks, each as its own undo step. A refused one drops out and the others stay. A placed district is not opened by placing it. A click on a placed square opens it, also while a layout is chosen; a click on open ground with one open places the next. A click inside a square still in the queue does nothing, so a double click places one.
+
+   **Working out the connections** (F2): one `additions` job runs at a time. When it ends its result is drawn, and if the list has changed since, the next job takes the newest list, skipping those between. Districts that did not change stay drawn meanwhile.
+
+The map stays where it is on placement, so the next click lands where the user aims (F2). The preset stores centres, areas and levels. Draw a schematic square of equivalent area at each centre, rotated with the layout, with 3 m per level in 3D. Missing attributes fall back to 100 m² and 1.5 levels. These display defaults do not change population or routing.
 
 ### Connecting
 9. Each gate is joined to the nearest point on a road segment (real or added earlier in the scenario) within `gate_radius` (parameter, default 200 m) by a new two-way segment of type `residential`.
@@ -103,7 +107,9 @@ The map zooms in to at least 14.5 on placement. This starting value makes roads 
 11. A gate with no road within `gate_radius` stays unconnected, and the user is told (notice `gate_unconnected`, with the addition and gate number).
 12. If no gate is connected, the preset is unreachable, and the user is told (notice `addition_unreachable`).
 
-Show the count of unconnected gates out of the total for that addition. Expand for individual notices. A site with few streets can miss many gates. Keep the configured search radius and let the planner move or rotate the district.
+Show the count of unconnected gates out of the total for that addition. Expand for individual notices. While placing, the same count for the last placed district stands in the placing box and opens that district.
+
+Gates and access roads are drawn for the open district only (F1): a large preset has up to 70 gates, and several districts bury the map under them. The others show their square, streets and buildings, with thinner lines when zoomed out. A site with few streets can miss many gates. Keep the configured search radius and let the planner move or rotate the district.
 
 ### Single buildings and roads
 13. A single building has a location, `building_type` and a number of residents typed by the user. It is snapped to streets like any building. Its residents get `day_ratio` 1.
